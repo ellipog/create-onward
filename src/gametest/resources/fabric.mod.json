@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "gearwright-gametest",
+  "version": "1",
+  "name": "Gearwright game tests",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "preLaunch": [
+      "com.zurrtum.create.gametest.MixinAudit"
+    ],
+    "fabric-gametest": [
+      "com.zurrtum.create.gametest.tests.TestContraptions",
+      "com.zurrtum.create.gametest.tests.TestFluids",
+      "com.zurrtum.create.gametest.tests.TestItems",
+      "com.zurrtum.create.gametest.tests.TestMisc",
+      "com.zurrtum.create.gametest.tests.TestProcessing",
+      "com.zurrtum.create.gametest.tests.TestRegressions",
+      "com.zurrtum.create.gametest.tests.TestStructures"
+    ]
+  },
+  "mixins": [
+    "gearwright-gametest.mixins.json"
+  ],
+  "depends": {
+    "gearwright": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

@@ -1,0 +1,38 @@
+{
+    DataVersion: 5141,
+    size: [6, 7, 3],
+    data: [
+        {pos: [0, 0, 0], state: "create:brass_casing"},
+        {pos: [0, 0, 1], state: "create:brass_casing"},
+        {pos: [0, 0, 2], state: "create:brass_casing"},
+        {pos: [1, 0, 0], state: "create:brass_casing"},
+        {pos: [1, 0, 1], state: "create:brass_casing"},
+        {pos: [1, 0, 2], state: "create:brass_casing"},
+        {pos: [2, 0, 0], state: "create:brass_casing"},
+        {pos: [2, 0, 1], state: "create:brass_casing"},
+        {pos: [2, 0, 2], state: "create:brass_casing"},
+        {pos: [3, 0, 0], state: "create:brass_casing"},
+        {pos: [3, 0, 1], state: "create:brass_casing"},
+        {pos: [3, 0, 2], state: "create:brass_casing"},
+        {pos: [4, 0, 0], state: "create:brass_casing"},
+        {pos: [4, 0, 1], state: "create:brass_casing"},
+        {pos: [4, 0, 2], state: "create:brass_casing"},
+        {pos: [5, 0, 0], state: "create:brass_casing"},
+        {pos: [5, 0, 1], state: "create:brass_casing"},
+        {pos: [5, 0, 2], state: "create:brass_casing"},
+        {pos: [1, 5, 1], state: "create:stockpile_switch{facing:east,level:0,target:wall}", nbt: {Current: 0.0f, FilterAmount: 64, Inverted: 0b, OffBelow: 0.25f, OnAbove: 0.75f, Powered: 0b, PoweredAfterDelay: 0b, UpTo: 1b, id: "create:stockpile_switch"}},
+        {pos: [2, 5, 1], state: "create:rope_pulley{axis:x}", nbt: {InitialOffset: 0, Offset: 0.0f, Owner: [I; 564141544, 189019011, -1180565084, 1500659169], Running: 0b, ScrollValue: 0, Speed: 0.0f, Waiting: 0b, id: "create:rope_pulley"}},
+        {pos: [3, 5, 1], state: "create:sequenced_gearshift{axis:x,state:0,vertical:false}", nbt: {HasAttachedComputer: 0b, InstructionDuration: -1, InstructionIndex: -1, InstructionProgress: 0.0f, Instructions: [{Modifier: "forward", Type: "turn_distance", Value: 4}, {Modifier: "forward", Type: "end", Value: 1}], Network: {Capacity: 0.0f, Id: -1099511934915L, Size: 2, Stress: 0.0f}, PrevPowered: 0b, Source: [I; -5, 61, -75], Speed: 64.0f, Timer: 0, id: "create:sequenced_gearshift"}},
+        {pos: [4, 5, 1], state: "create:creative_motor{facing:west}", nbt: {Network: {AddedCapacity: 16384.0f, Capacity: 1048576.0f, Id: -1099511934915L, Size: 2, Stress: 0.0f}, ScrollValue: -64, Speed: 64.0f, id: "create:motor"}},
+        {pos: [3, 6, 1], state: "minecraft:lever{face:floor,facing:west,powered:false}"}
+    ],
+    entities: [],
+    palette: [
+        "create:brass_casing",
+        "minecraft:lever{face:floor,facing:west,powered:false}",
+        "create:stockpile_switch{facing:east,level:0,target:wall}",
+        "create:rope_pulley{axis:x}",
+        "create:sequenced_gearshift{axis:x,state:0,vertical:false}",
+        "create:creative_motor{facing:west}"
+    ]
+}

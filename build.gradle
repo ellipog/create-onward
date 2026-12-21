@@ -35,10 +35,58 @@ base {
 loom {
     splitEnvironmentSourceSets()
     accessWidenerPath = file("src/main/resources/create.classtweaker")
+}
+
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+    clientGametest {
+        compileClasspath += client.compileClasspath + client.output + gametest.compileClasspath + gametest.output
+        runtimeClasspath += client.runtimeClasspath + client.output + gametest.runtimeClasspath + gametest.output
+    }
+}
+
+loom {
     mods {
         create {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
+        }
+        gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        configureEach {
+            // Startup errors go to the log, not to a window
+            vmArg "-Dfabric.noGui"
+        }
+        gametest {
+            server()
+            name = "Game Test"
+            source = sourceSets.gametest
+            runDir = "build/gametest"
+            vmArgs "-Xmx3G", "-XX:-OmitStackTraceInFastThrow", "-Dfabric-api.gametest", "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("gametest-report.xml").get().asFile}"
+            if (project.hasProperty("dumpFailures")) {
+                vmArg "-Dgearwright.dumpFailures=true"
+            }
+            if (project.hasProperty("tests")) {
+                vmArg "-Dfabric-api.gametest.filter=$tests"
+            }
+        }
+        auditServerMixins {
+            server()
+            source = sourceSets.gametest
+            runDir = "build/gametest"
+            vmArg "-Dgearwright.auditMixins"
+        }
+        auditClientMixins {
+            client()
+            source = sourceSets.clientGametest
+            runDir = "build/gametest"
+            vmArg "-Dgearwright.auditMixins"
         }
     }
 }
@@ -157,6 +205,21 @@ dependencies {
     clientCompileOnly "eu.pb4:trinkets:${project.trinkets_version}"
     clientCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
     clientCompileOnly "maven.modrinth:iris:${project.iris_version}"
+    gametestImplementation fabricApi.module("fabric-gametest-api-v1", project.fabric_version)
+}
+
+tasks.named("runGametest") {
+    def world = layout.buildDirectory.dir("gametest/world").get().asFile
+    doFirst {
+        world.deleteDir()
+    }
+}
+
+// Turns Create's NeoForge test structures into the ones in src/gametest: gradle convertStructures -Pfrom=<create>/src/main/resources/data/create/structure/gametest
+tasks.register("convertStructures", JavaExec) {
+    classpath = sourceSets.gametest.runtimeClasspath
+    mainClass = "com.zurrtum.create.gametest.StructureConverter"
+    args project.findProperty("from") ?: "", file("src/gametest/resources/data/create/gametest/structure")
 }
 
 processResources {

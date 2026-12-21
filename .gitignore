@@ -42,3 +42,7 @@ replay_*.log
 # fetched by Gradle
 
 create-assets/
+
+# written by tools run from the project folder
+
+logs/

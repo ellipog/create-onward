@@ -1,0 +1,43 @@
+{
+    DataVersion: 5141,
+    size: [3, 6, 5],
+    data: [
+        {pos: [0, 0, 0], state: "create:brass_casing"},
+        {pos: [0, 0, 1], state: "create:brass_casing"},
+        {pos: [0, 0, 2], state: "create:brass_casing"},
+        {pos: [0, 0, 3], state: "create:brass_casing"},
+        {pos: [0, 0, 4], state: "create:brass_casing"},
+        {pos: [1, 0, 0], state: "create:brass_casing"},
+        {pos: [1, 0, 1], state: "create:brass_casing"},
+        {pos: [1, 0, 2], state: "create:brass_casing"},
+        {pos: [1, 0, 3], state: "create:brass_casing"},
+        {pos: [1, 0, 4], state: "create:brass_casing"},
+        {pos: [2, 0, 0], state: "create:brass_casing"},
+        {pos: [2, 0, 1], state: "create:brass_casing"},
+        {pos: [2, 0, 2], state: "create:brass_casing"},
+        {pos: [2, 0, 3], state: "create:brass_casing"},
+        {pos: [2, 0, 4], state: "create:brass_casing"},
+        {pos: [1, 1, 1], state: "minecraft:chest{facing:north,type:single,waterlogged:false}", nbt: {Items: [], id: "minecraft:chest"}},
+        {pos: [1, 1, 2], state: "create:brass_casing"},
+        {pos: [1, 1, 3], state: "create:brass_casing"},
+        {pos: [1, 2, 1], state: "create:chute{facing:down,shape:window,waterlogged:false}", nbt: {BottomAirFlowDistance: 0.0f, ItemPosition: 0.20000003f, Pull: 0.0f, Push: 0.0f, id: "create:chute"}},
+        {pos: [1, 2, 2], state: "create:content_observer{facing:north,powered:false,target:wall}", nbt: {Filter: {count: 1, id: "minecraft:diamond_block"}, FilterAmount: 64, TurnOff: 0, UpTo: 1b, id: "create:content_observer"}},
+        {pos: [1, 2, 3], state: "minecraft:piston{extended:false,facing:up}"},
+        {pos: [1, 3, 1], state: "create:chute{facing:down,shape:window,waterlogged:false}", nbt: {BottomAirFlowDistance: 0.0f, ItemPosition: 1.0f, Pull: 0.0f, Push: 0.0f, id: "create:chute"}},
+        {pos: [1, 3, 3], state: "minecraft:diamond_block"},
+        {pos: [1, 4, 1], state: "create:smart_chute{powered:true}", nbt: {BottomAirFlowDistance: 0.0f, FilterAmount: 1, ItemPosition: 1.0f, Pull: 0.0f, Push: 0.0f, UpTo: 0b, id: "create:smart_chute"}},
+        {pos: [1, 4, 2], state: "minecraft:lever{face:wall,facing:south,powered:true}"},
+        {pos: [1, 5, 1], state: "minecraft:chest{facing:north,type:single,waterlogged:false}", nbt: {Items: [{Slot: 0b, count: 1, id: "minecraft:diamond_block"}], id: "minecraft:chest"}}
+    ],
+    entities: [],
+    palette: [
+        "create:brass_casing",
+        "minecraft:piston{extended:false,facing:up}",
+        "minecraft:diamond_block",
+        "minecraft:lever{face:wall,facing:south,powered:true}",
+        "minecraft:chest{facing:north,type:single,waterlogged:false}",
+        "create:chute{facing:down,shape:window,waterlogged:false}",
+        "create:content_observer{facing:north,powered:false,target:wall}",
+        "create:smart_chute{powered:true}"
+    ]
+}
