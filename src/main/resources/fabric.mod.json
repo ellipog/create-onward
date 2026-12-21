@@ -3,7 +3,7 @@
   "id": "gearwright",
   "version": "${version}",
   "name": "Gearwright",
-  "description": "Unofficial Fabric port of the Create mod's code, with its own art, models and sounds. Not made or supported by the Create team.",
+  "description": "Unofficial Fabric port of Create for local testing. Not made or supported by the Create team.",
   "authors": [
     "Elliot"
   ],

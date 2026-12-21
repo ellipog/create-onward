@@ -75,6 +75,47 @@ sourceSets {
     }
 }
 
+// Create's assets are All Rights Reserved. They are fetched for local builds and never committed.
+abstract class FetchCreateAssets extends DefaultTask {
+    @Input
+    abstract Property<String> getCommit()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutput()
+
+    @Inject
+    abstract FileSystemOperations getFs()
+
+    @Inject
+    abstract ArchiveOperations getArchives()
+
+    @TaskAction
+    void fetch() {
+        def zip = new File(temporaryDir, "create-fly.zip")
+        new URI("https://github.com/ZurrTum/Create-Fly/archive/${commit.get()}.zip").toURL().withInputStream { input ->
+            zip.withOutputStream { it << input }
+        }
+        def root = "Create-Fly-${commit.get()}/src/client/resources/"
+        fs.sync {
+            from(archives.zipTree(zip)) {
+                include "${root}assets/create/**", "${root}assets/minecraft/**", "${root}assets/pack.png"
+                include "${root}holdmyitems/**", "${root}legacy_copper/**"
+                eachFile { it.path = it.path.substring(root.length()) }
+                includeEmptyDirs = false
+            }
+            into output
+        }
+        zip.delete()
+    }
+}
+
+def fetchCreateAssets = tasks.register("fetchCreateAssets", FetchCreateAssets) {
+    commit = project.create_assets_commit
+    output = layout.projectDirectory.dir("create-assets")
+}
+
+sourceSets.client.resources.srcDir(fetchCreateAssets)
+
 tasks.register("serverJar", Jar) {
     archiveClassifier = "server"
     from sourceSets.main.output
