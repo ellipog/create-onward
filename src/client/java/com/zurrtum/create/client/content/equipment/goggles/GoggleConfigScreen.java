@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.equipment.goggles;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
@@ -94,8 +96,8 @@ public class GoggleConfigScreen extends AbstractSimiScreen {
             }
         }
 
-        offsetX = Mth.clamp(offsetX, -(width / 2) - 5, width / 2 - tooltipTextWidth - 20);
-        offsetY = Mth.clamp(offsetY, -(height / 2) + 17, height / 2 - tooltipHeight + 5);
+        offsetX = Clamp.clamp(offsetX, -(width / 2) - 5, width / 2 - tooltipTextWidth - 20);
+        offsetY = Clamp.clamp(offsetY, -(height / 2) + 17, height / 2 - tooltipHeight + 5);
     }
 
     @Override

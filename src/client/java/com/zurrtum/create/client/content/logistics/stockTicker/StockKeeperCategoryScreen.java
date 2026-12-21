@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.logistics.stockTicker;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.zurrtum.create.AllItems;
@@ -495,7 +497,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
         max += schedule.size() * CARD_HEADER + 24;
         if (max > 0) {
             chaseTarget -= (float) (scrollY * 12);
-            chaseTarget = Mth.clamp(chaseTarget, 0, max);
+            chaseTarget = Clamp.clamp(chaseTarget, 0, max);
             scroll.chase((int) chaseTarget, 0.7f, Chaser.EXP);
         } else {
             scroll.chase(0, 0.7f, Chaser.EXP);

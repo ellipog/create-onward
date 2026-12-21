@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.contraptions.chassis;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.foundation.block.*;
@@ -167,12 +169,12 @@ public class StickerBlock extends WrenchableDirectionalBlock implements IBE<Stic
             double e = entity.getZ() + (entity.getRandom().nextDouble() - 0.5) * entity.getBbWidth();
             int x = pos.getX();
             if (blockPos.getX() != x) {
-                d = Mth.clamp(d, x, x + 1.0);
+                d = Clamp.clamp(d, x, x + 1.0);
             }
 
             int z = pos.getZ();
             if (blockPos.getZ() != z) {
-                e = Mth.clamp(e, z, z + 1.0);
+                e = Clamp.clamp(e, z, z + 1.0);
             }
             world.addParticle(
                 new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SLIME_BLOCK.defaultBlockState()),

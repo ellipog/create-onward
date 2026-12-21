@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.redstone.displayLink.source;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
 import com.zurrtum.create.content.redstone.displayLink.target.DisplayTargetStats;
 import com.zurrtum.create.content.trains.display.FlapDisplayBlockEntity;
@@ -35,7 +37,7 @@ public abstract class PercentOrProgressBarDisplaySource extends NumericSingleLin
         }
 
         // clamp just in case - #7371
-        float currentLevel = Mth.clamp(rawProgress, 0, 1);
+        float currentLevel = Clamp.clamp(rawProgress, 0, 1);
         int filledLength = (int) (currentLevel * length);
 
         if (length < 1) {
@@ -48,7 +50,7 @@ public abstract class PercentOrProgressBarDisplaySource extends NumericSingleLin
     }
 
     protected MutableComponent formatNumeric(DisplayLinkContext context, Float currentLevel) {
-        return Component.literal(Mth.clamp((int) (currentLevel * 100), 0, 100) + "%");
+        return Component.literal(Clamp.clamp((int) (currentLevel * 100), 0, 100) + "%");
     }
 
     @Nullable

@@ -9,23 +9,26 @@ import com.zurrtum.create.api.registry.SimpleRegistry;
 import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
+import net.minecraft.core.dispenser.EquipSulfurCubeDispenseBehavior;
+import net.minecraft.core.dispenser.ShootProjectileDispenseBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 public enum DispenserBehaviorConverter implements SimpleRegistry.Provider<Item, MountedDispenseBehavior> {
     INSTANCE;
@@ -34,16 +37,16 @@ public enum DispenserBehaviorConverter implements SimpleRegistry.Provider<Item, 
     @Nullable
     @SuppressWarnings("deprecation")
     public MountedDispenseBehavior get(Item item, Level world) {
-        DispenseItemBehavior vanilla = ((DispenserBlock) Blocks.DISPENSER).getDispenseMethod(
-            world,
-            item.getDefaultInstance()
-        );
-        if (vanilla == null) {
+        ItemStack stack = new ItemStack(item);
+        if (!stack.isItemEnabled(world.enabledFeatures())) {
             return null;
         }
 
-        // when the default, return null. The default will be used anyway, avoid caching it for no reason.
-        if (vanilla.getClass() == DefaultDispenseItemBehavior.class) {
+        Holder<List<DispenseBehavior>> holder = stack.get(DataComponents.DISPENSE_BEHAVIOR);
+        List<DispenseBehavior> behaviors = holder == null ? List.of() : holder.value();
+
+        // when the item is only dropped or given to a sulfur cube, return null. The default will be used anyway, avoid caching it for no reason.
+        if (behaviors.stream().allMatch(DispenserBehaviorConverter::isDefault)) {
             return null;
         }
 
@@ -52,13 +55,17 @@ public enum DispenserBehaviorConverter implements SimpleRegistry.Provider<Item, 
             return null;
         }
 
-        if (vanilla instanceof ProjectileDispenseBehavior projectile) {
-            return MountedProjectileDispenseBehavior.of(projectile);
+        if (item instanceof ProjectileItem projectile && behaviors.getFirst() instanceof ShootProjectileDispenseBehavior shoot) {
+            return MountedProjectileDispenseBehavior.of(projectile, shoot);
         }
 
-        // other behaviors are more dangerous due to BlockPointer providing a BlockEntity, which contraptions can't do.
+        // other behaviors are more dangerous due to BlockSource providing a BlockEntity, which contraptions can't do.
         // wrap in a fallback that will watch for errors.
-        return new FallbackBehavior(item, vanilla);
+        return new FallbackBehavior(item, behaviors);
+    }
+
+    private static boolean isDefault(DispenseBehavior behavior) {
+        return behavior instanceof DropItemDispenseBehavior || behavior instanceof EquipSulfurCubeDispenseBehavior;
     }
 
     @Override
@@ -81,22 +88,19 @@ public enum DispenserBehaviorConverter implements SimpleRegistry.Provider<Item, 
 
     private static final class FallbackBehavior extends DefaultMountedDispenseBehavior {
         private final Item item;
-        private final DispenseItemBehavior wrapped;
+        private final List<DispenseBehavior> wrapped;
         private boolean hasErrored;
 
-        private FallbackBehavior(Item item, DispenseItemBehavior wrapped) {
+        private FallbackBehavior(Item item, List<DispenseBehavior> wrapped) {
             this.item = item;
             this.wrapped = wrapped;
         }
 
         @Override
         protected ItemStack execute(ItemStack stack, MovementContext context, BlockPos pos, Vec3 facing) {
-            if (hasErrored) {
+            if (hasErrored || !(context.world instanceof ServerLevel serverLevel)) {
                 return stack;
             }
-
-            MinecraftServer server = context.world.getServer();
-            ServerLevel serverLevel = server != null ? server.getLevel(context.world.dimension()) : null;
 
             Direction nearestFacing = MountedDispenseBehavior.getClosestFacingDirection(facing);
             BlockState state = context.state;
@@ -108,7 +112,7 @@ public enum DispenserBehaviorConverter implements SimpleRegistry.Provider<Item, 
 
             try {
                 // use a copy in case of implosion after modifying it
-                return wrapped.dispense(source, stack.copy());
+                return DispenseBehavior.dispense(wrapped, source, stack.copy());
             } catch (NullPointerException e) {
                 // likely due to the lack of a BlockEntity
                 Identifier itemId = BuiltInRegistries.ITEM.getKey(item);

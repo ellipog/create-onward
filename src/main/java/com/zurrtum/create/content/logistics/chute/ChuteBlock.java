@@ -1,5 +1,8 @@
 package com.zurrtum.create.content.logistics.chute;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
@@ -8,7 +11,6 @@ import com.zurrtum.create.content.logistics.funnel.FunnelBlock;
 import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -131,7 +133,7 @@ public class ChuteBlock extends AbstractChuteBlock implements ProperWaterloggedB
         }
 
         level.setBlockAndUpdate(pos, state.setValue(SHAPE, Shape.ENCASED));
-        level.playSound(null, pos, SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.BLOCKS, 0.5f, 1.05f);
+        level.playSound(null, pos, BlockSounds.event(level, BlockSoundSets.NETHERITE_BLOCK, BlockSoundSet::hitSound), SoundSource.BLOCKS, 0.5f, 1.05f);
         return InteractionResult.SUCCESS;
     }
 

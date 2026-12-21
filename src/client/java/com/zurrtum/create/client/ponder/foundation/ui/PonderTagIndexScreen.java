@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.ponder.foundation.ui;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.platform.Window;
 import com.zurrtum.create.client.catnip.gui.ScreenOpener;
 import com.zurrtum.create.client.catnip.gui.UIRenderHelper;
@@ -100,7 +102,7 @@ public class PonderTagIndexScreen extends AbstractPonderScreen {
         int xOffset = (int) (width * 0.5) + 4;
 
         Map.Entry<String, List<PonderTag>> entry = sortedModTags.get(currentPage);
-        String modName = FabricLoader.getInstance().getModContainer(entry.getKey())
+        String modName = FabricLoader.getInstance().getModContainer(entry.getKey().equals(com.zurrtum.create.Create.MOD_ID) ? com.zurrtum.create.Create.CONTAINER_ID : entry.getKey())
             .map(mod -> mod.getMetadata().getName()).orElseGet(entry::getKey);
         //TODO
         //                .orElse(ConfigScreen.toHumanReadable(modId));
@@ -238,7 +240,7 @@ public class PonderTagIndexScreen extends AbstractPonderScreen {
         Rect2i layoutArea = currentEntry.layoutArea;
         int layoutWidth = layoutArea.getWidth();
         int layoutHeight = layoutArea.getHeight();
-        int extraLength = Mth.clamp(currentEntry.tagCount, 2, 8);
+        int extraLength = Clamp.clamp(currentEntry.tagCount, 2, 8);
         UIRenderHelper.streak(graphics, 0, 0, layoutHeight / 2, layoutHeight + 6, layoutWidth / 2 + extraLength * 15);
         UIRenderHelper.streak(graphics, 180, 0, layoutHeight / 2, layoutHeight + 6, layoutWidth / 2 + extraLength * 15);
         poseStack.popMatrix();

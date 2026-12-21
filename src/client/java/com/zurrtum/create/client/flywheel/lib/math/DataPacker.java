@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.flywheel.lib.math;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import net.minecraft.util.Mth;
 
 public final class DataPacker {
@@ -10,7 +12,7 @@ public final class DataPacker {
      * Pack a float as an unsigned, normalized byte.
      */
     public static byte packNormU8(float f) {
-        return (byte) (int) (Mth.clamp(f, 0.0f, 1.0f) * 255);
+        return (byte) (int) (Clamp.clamp(f, 0.0f, 1.0f) * 255);
     }
 
     /**
@@ -24,7 +26,7 @@ public final class DataPacker {
      * Pack a float as a signed, normalized byte.
      */
     public static byte packNormI8(float f) {
-        return (byte) (Mth.clamp(f, -1.0f, 1.0f) * 127);
+        return (byte) (Clamp.clamp(f, -1.0f, 1.0f) * 127);
     }
 
     /**
@@ -38,7 +40,7 @@ public final class DataPacker {
      * Pack a float as an unsigned, normalized short.
      */
     public static short packNormU16(float f) {
-        return (short) (int) (Mth.clamp(f, 0.0f, 1.0f) * 65535);
+        return (short) (int) (Clamp.clamp(f, 0.0f, 1.0f) * 65535);
     }
 
     /**
@@ -52,7 +54,7 @@ public final class DataPacker {
      * Pack a float as a signed, normalized byte.
      */
     public static short packNormI16(float f) {
-        return (short) (Mth.clamp(f, -1.0f, 1.0f) * 32767);
+        return (short) (Clamp.clamp(f, -1.0f, 1.0f) * 32767);
     }
 
     /**

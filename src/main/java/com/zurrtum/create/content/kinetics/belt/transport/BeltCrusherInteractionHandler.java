@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.belt.transport;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.content.kinetics.belt.BeltHelper;
 import com.zurrtum.create.content.kinetics.crusher.CrushingWheelControllerBlock;
 import com.zurrtum.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
@@ -21,7 +23,7 @@ public class BeltCrusherInteractionHandler {
         boolean beltMovementPositive = beltInventory.beltMovementPositive;
         int firstUpcomingSegment = (int) Math.floor(currentItem.beltPosition);
         int step = beltMovementPositive ? 1 : -1;
-        firstUpcomingSegment = Mth.clamp(firstUpcomingSegment, 0, beltInventory.belt.beltLength - 1);
+        firstUpcomingSegment = Clamp.clamp(firstUpcomingSegment, 0, beltInventory.belt.beltLength - 1);
 
         for (int segment = firstUpcomingSegment;
              beltMovementPositive ? segment <= nextOffset : segment + 1 >= nextOffset; segment += step) {

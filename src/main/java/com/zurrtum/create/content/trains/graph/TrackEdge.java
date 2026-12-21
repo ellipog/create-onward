@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.trains.graph;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
@@ -95,7 +97,7 @@ public class TrackEdge {
 
     public Vec3 getPosition(@Nullable TrackGraph trackGraph, double t) {
         if (isTurn()) {
-            return turn.getPosition(Mth.clamp(t, 0, 1));
+            return turn.getPosition(Clamp.clamp(t, 0, 1));
         }
         if (trackGraph != null && (node1.location.yOffsetPixels != 0 || node2.location.yOffsetPixels != 0)) {
             Vec3 positionSmoothed = getPositionSmoothed(trackGraph, t);
@@ -108,7 +110,7 @@ public class TrackEdge {
 
     public Vec3 getNormal(@Nullable TrackGraph trackGraph, double t) {
         if (isTurn()) {
-            return turn.getNormal(Mth.clamp(t, 0, 1));
+            return turn.getNormal(Clamp.clamp(t, 0, 1));
         }
         if (trackGraph != null && (node1.location.yOffsetPixels != 0 || node2.location.yOffsetPixels != 0)) {
             Vec3 normalSmoothed = getNormalSmoothed(trackGraph, t);

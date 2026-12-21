@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
@@ -101,8 +102,12 @@ public class DeployerFabricFakePlayer extends FakePlayer implements DeployerPlay
     }
 
     @Override
-    public boolean canBeAffected(MobEffectInstance effect) {
+    public boolean addEffect(MobEffectInstance effect, @Nullable Entity source) {
         return false;
+    }
+
+    @Override
+    public void forceAddEffect(MobEffectInstance effect, @Nullable Entity source) {
     }
 
     @Override

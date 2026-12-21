@@ -1,5 +1,9 @@
 package com.zurrtum.create.content.kinetics.base;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.OrientedContraptionEntity;
@@ -81,7 +85,7 @@ public class BlockBreakingMovementBehaviour extends MovementBehaviour {
             }
 
             if (damageSource != null && !world.isClientSide()) {
-                float damage = (float) Mth.clamp(6 * Math.pow(context.relativeMotion.length(), 0.4) + 1, 2, 10);
+                float damage = (float) Clamp.clamp(6 * Math.pow(context.relativeMotion.length(), 0.4) + 1, 2, 10);
                 entity.hurtServer((ServerLevel) world, damageSource, damage);
             }
             if (throwsEntities(world) && world.isClientSide() == entity instanceof Player) {
@@ -198,8 +202,8 @@ public class BlockBreakingMovementBehaviour extends MovementBehaviour {
         }
 
         float breakSpeed = getBlockBreakingSpeed(context);
-        destroyProgress += Mth.clamp((int) (breakSpeed / blockHardness), 1, 10 - destroyProgress);
-        world.playSound(null, breakingPos, stateToBreak.getSoundType().getHitSound(), SoundSource.NEUTRAL, 0.25f, 1);
+        destroyProgress += Clamp.clamp((int) (breakSpeed / blockHardness), 1, 10 - destroyProgress);
+        BlockSounds.play(world, null, breakingPos, stateToBreak.getSounds(world).hitSound(), SoundSource.NEUTRAL, 0.25f, 1);
 
         if (destroyProgress >= 10) {
             world.destroyBlockProgress(id, breakingPos, -1);
@@ -243,7 +247,7 @@ public class BlockBreakingMovementBehaviour extends MovementBehaviour {
         if (context.contraption instanceof CarriageContraption) {
             lowerLimit = 2.0f;
         }
-        return Mth.clamp(Math.abs(context.getAnimationSpeed()) / 500.0f, lowerLimit, 16.0f);
+        return Clamp.clamp(Math.abs(context.getAnimationSpeed()) / 500.0f, lowerLimit, 16.0f);
     }
 
     protected boolean shouldDestroyStartBlock(BlockState stateToBreak) {

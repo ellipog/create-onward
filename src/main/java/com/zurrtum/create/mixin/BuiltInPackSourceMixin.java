@@ -26,6 +26,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+import static com.zurrtum.create.Create.CONTAINER_ID;
 import static com.zurrtum.create.Create.MOD_ID;
 
 @Mixin(BuiltInPackSource.class)
@@ -36,7 +37,7 @@ public class BuiltInPackSourceMixin {
             FabricLoader loader = FabricLoader.getInstance();
             if (!loader.isModLoaded("fabric-api")) {
                 String directory = PackType.SERVER_DATA.getDirectory();
-                ModContainer mod = loader.getModContainer(MOD_ID).orElseThrow();
+                ModContainer mod = loader.getModContainer(CONTAINER_ID).orElseThrow();
                 List<Path> paths = mod.getRootPaths();
                 addDataPack(
                     result,

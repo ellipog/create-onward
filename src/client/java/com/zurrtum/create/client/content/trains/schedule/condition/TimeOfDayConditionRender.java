@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.trains.schedule.condition;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.google.common.collect.ImmutableList;
 import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.client.content.trains.schedule.IScheduleInput;
@@ -60,7 +62,7 @@ public class TimeOfDayConditionRender implements IScheduleInput<TimeOfDayConditi
     private Identifier getClockTextureId(TimeOfDayCondition input) {
         int displayHr = (input.intData("Hour") + 12) % 24;
         float progress = (displayHr * 60.0f + input.intData("Minute")) / (24 * 60);
-        return Identifier.withDefaultNamespace("textures/item/clock_" + twoDigits(Mth.clamp(
+        return Identifier.withDefaultNamespace("textures/item/clock_" + twoDigits(Clamp.clamp(
             (int) (progress * 64),
             0,
             63

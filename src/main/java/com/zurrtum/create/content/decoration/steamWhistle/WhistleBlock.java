@@ -1,5 +1,9 @@
 package com.zurrtum.create.content.decoration.steamWhistle;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import com.zurrtum.create.foundation.block.BlockSounds;
+
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
@@ -140,14 +144,14 @@ public class WhistleBlock extends Block implements IBE<WhistleBlockEntity>, IWre
             return;
         }
         WhistleSize size = base.getValue(SIZE);
-        SoundType soundtype = base.getSoundType();
+        BlockSoundSet soundtype = base.getSounds(pLevel);
         BlockPos currentPos = pPos.above();
 
         for (int i = 1; i <= 6; i++) {
             BlockState blockState = pLevel.getBlockState(currentPos);
-            float pVolume = (soundtype.getVolume() + 1.0F) / 2.0F;
+            float pVolume = (soundtype.volume() + 1.0F) / 2.0F;
             SoundEvent growSound = SoundEvents.NOTE_BLOCK_XYLOPHONE.value();
-            SoundEvent hitSound = soundtype.getHitSound();
+            SoundEvent hitSound = BlockSounds.event(soundtype.hitSound());
 
             if (blockState.is(AllBlocks.STEAM_WHISTLE_EXTENSION)) {
                 if (blockState.getValue(WhistleExtenderBlock.SHAPE) == WhistleExtenderShape.SINGLE) {

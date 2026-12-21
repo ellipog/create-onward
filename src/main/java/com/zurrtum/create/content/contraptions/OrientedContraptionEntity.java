@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.contraptions;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllEntityTypes;
 import com.zurrtum.create.AllSynchedDatas;
 import com.zurrtum.create.api.contraption.storage.item.MountedItemStorageWrapper;
@@ -413,7 +415,7 @@ public class OrientedContraptionEntity extends AbstractContraptionEntity {
             ));
             float yawHint = AngleHelper.getShortestAngleDiff(yaw, yawFromVector(locationDiff));
             float approach = AngleHelper.getShortestAngleDiff(yaw, targetYaw, yawHint);
-            approach = Mth.clamp(approach, -maxApproachSpeed, maxApproachSpeed);
+            approach = Clamp.clamp(approach, -maxApproachSpeed, maxApproachSpeed);
             yaw += approach;
             if (Math.abs(AngleHelper.getShortestAngleDiff(yaw, targetYaw)) < 1.0f) {
                 yaw = targetYaw;

@@ -32,6 +32,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -320,7 +321,7 @@ public class PackageItem extends Item implements EntityItem {
                 }
 
                 if (itemstack.getItem() instanceof SpawnEggItem && worldIn instanceof ServerLevel sl) {
-                    EntityType<?> entitytype = SpawnEggItem.getType(itemstack);
+                    EntityType<?> entitytype = TypedEntityData.getType(itemstack);
                     if (entitytype != null) {
                         Entity entity = entitytype.spawn(
                             sl,

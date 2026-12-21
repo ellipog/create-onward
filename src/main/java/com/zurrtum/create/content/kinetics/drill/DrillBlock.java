@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.drill;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.*;
 import com.zurrtum.create.catnip.placement.IPlacementHelper;
 import com.zurrtum.create.catnip.placement.PlacementHelpers;
@@ -117,7 +119,7 @@ public class DrillBlock extends DirectionalKineticBlock implements IBE<DrillBloc
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) :
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() :
             Fluids.EMPTY.defaultFluidState();
     }
 
@@ -156,7 +158,7 @@ public class DrillBlock extends DirectionalKineticBlock implements IBE<DrillBloc
         double sub1 = Math.min(speedAbs / 16, 2);
         double sub2 = Math.min(speedAbs / 32, 4);
         double sub3 = Math.min(speedAbs / 64, 4);
-        return Mth.clamp(sub1 + sub2 + sub3, 1, 10);
+        return Clamp.clamp(sub1 + sub2 + sub3, 1, 10);
     }
 
     @Override

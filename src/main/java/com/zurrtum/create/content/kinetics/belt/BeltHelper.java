@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.belt;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllItemTags;
 import com.zurrtum.create.catnip.math.VecHelper;
 import com.zurrtum.create.foundation.fluid.FluidHelper;
@@ -82,7 +84,7 @@ public class BeltHelper {
 
         return pos.offset(
             offset * vec.getX(),
-            Mth.clamp(offset, 0, controller.beltLength - 1) * verticality,
+            Clamp.clamp(offset, 0, controller.beltLength - 1) * verticality,
             offset * vec.getZ()
         );
     }

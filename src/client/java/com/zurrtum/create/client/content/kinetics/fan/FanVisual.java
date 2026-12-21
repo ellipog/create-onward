@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.kinetics.fan;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityVisual;
 import com.zurrtum.create.client.content.kinetics.base.RotatingInstance;
@@ -47,10 +49,10 @@ public class FanVisual extends KineticBlockEntityVisual<EncasedFanBlockEntity> {
     private float getFanSpeed() {
         float speed = blockEntity.getSpeed() * 5;
         if (speed > 0) {
-            speed = Mth.clamp(speed, 80, 64 * 20);
+            speed = Clamp.clamp(speed, 80, 64 * 20);
         }
         if (speed < 0) {
-            speed = Mth.clamp(speed, -64 * 20, -80);
+            speed = Clamp.clamp(speed, -64 * 20, -80);
         }
         return speed;
     }

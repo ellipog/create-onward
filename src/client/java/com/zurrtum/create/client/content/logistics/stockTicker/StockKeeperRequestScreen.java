@@ -1,5 +1,10 @@
 package com.zurrtum.create.client.content.logistics.stockTicker;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.zurrtum.create.AllItemTags;
@@ -562,7 +567,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
                 50,
                 0,
                 mouseX,
-                Mth.clamp(mouseY, entityY - 50, entityY + 10),
+                Clamp.clamp(mouseY, entityY - 50, entityY + 10),
                 keeper
             );
             ms.popMatrix();
@@ -636,7 +641,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             encodeRequester ? "gui.stock_keeper.configure" : "gui.stock_keeper.send").component();
 
         if (justSent) {
-            float alpha = Mth.clamp((successTicks + partialTicks - 5.0f) / 5.0f, 0.0f, 1.0f);
+            float alpha = Clamp.clamp((successTicks + partialTicks - 5.0f) / 5.0f, 0.0f, 1.0f);
             ms.pushMatrix();
             ms.translate(alpha * alpha * 50, 0);
             if (successTicks < 10) {
@@ -665,7 +670,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
         // Request just sent
         if (justSent) {
             Component msg = CreateLang.translateDirect("gui.stock_keeper.request_sent");
-            float alpha = Mth.clamp((successTicks + partialTicks - 10.0f) / 5.0f, 0.0f, 1.0f);
+            float alpha = Clamp.clamp((successTicks + partialTicks - 10.0f) / 5.0f, 0.0f, 1.0f);
             int msgX = x + imageWidth / 2 - (font.width(msg) + 10) / 2;
             int msgY = orderY + 5;
             if (alpha > 0) {
@@ -727,7 +732,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
         }
         if (allEmpty) {
             Component msg = getTroubleshootingMessage();
-            float alpha = Mth.clamp((emptyTicks - 10.0f) / 5.0f, 0.0f, 1.0f);
+            float alpha = Clamp.clamp((emptyTicks - 10.0f) / 5.0f, 0.0f, 1.0f);
             if (alpha > 0) {
                 List<FormattedCharSequence> split = font.split(msg, 160);
                 for (int i = 0; i < split.size(); i++) {
@@ -1363,7 +1368,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
                 return true;
             }
             itemsToOrder.add(existingOrder = new BigItemStack(itemStack.copyWithCount(1), 0));
-            playUiSound(SoundEvents.WOOL_STEP, 0.75f, 1.2f);
+            playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.WOOL, BlockSoundSet::stepSound), 0.75f, 1.2f);
             playUiSound(SoundEvents.BAMBOO_WOOD_STEP, 0.75f, 0.8f);
         }
 
@@ -1373,7 +1378,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             existingOrder.count = current - transfer;
             if (existingOrder.count <= 0) {
                 itemsToOrder.remove(existingOrder);
-                playUiSound(SoundEvents.WOOL_STEP, 0.75f, 1.8f);
+                playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.WOOL, BlockSoundSet::stepSound), 0.75f, 1.8f);
                 playUiSound(SoundEvents.BAMBOO_WOOD_STEP, 0.75f, 1.8f);
             }
             return true;
@@ -1410,7 +1415,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
         if (noHover || hoveredSlot.getFirst() >= 0 && !mc.hasShiftDown() && getMaxScroll() != 0) {
             int maxScroll = getMaxScroll();
             int direction = (int) (Math.ceil(Math.abs(scrollY)) * -Math.signum(scrollY));
-            float newTarget = Mth.clamp(Math.round(itemScroll.getChaseTarget() + direction), 0, maxScroll);
+            float newTarget = Clamp.clamp(Math.round(itemScroll.getChaseTarget() + direction), 0, maxScroll);
             itemScroll.chase(newTarget, 0.5, Chaser.EXP);
             return true;
         }
@@ -1435,7 +1440,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
                 return true;
             }
             itemsToOrder.add(existingOrder = new BigItemStack(entry.stack.copyWithCount(1), 0));
-            playUiSound(SoundEvents.WOOL_STEP, 0.75f, 1.2f);
+            playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.WOOL, BlockSoundSet::stepSound), 0.75f, 1.2f);
             playUiSound(SoundEvents.BAMBOO_WOOD_STEP, 0.75f, 0.8f);
         }
 
@@ -1445,7 +1450,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             existingOrder.count = current - transfer;
             if (existingOrder.count <= 0) {
                 itemsToOrder.remove(existingOrder);
-                playUiSound(SoundEvents.WOOL_STEP, 0.75f, 1.8f);
+                playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.WOOL, BlockSoundSet::stepSound), 0.75f, 1.8f);
                 playUiSound(SoundEvents.BAMBOO_WOOD_STEP, 0.75f, 1.8f);
             } else if (existingOrder.count != current) {
                 playUiSound(AllSoundEvents.SCROLL_VALUE.getMainEvent(), 0.25f, 1.2f);
@@ -1468,7 +1473,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
     private void clampScrollBar() {
         int maxScroll = getMaxScroll();
         float prevTarget = itemScroll.getChaseTarget();
-        float newTarget = Mth.clamp(prevTarget, 0, maxScroll);
+        float newTarget = Clamp.clamp(prevTarget, 0, maxScroll);
         if (prevTarget != newTarget) {
             itemScroll.startWithValue(newTarget);
         }
@@ -1514,11 +1519,11 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
         int barX = itemsX + cols * colWidth;
         double target = (click.y() - topPos - 15 - barSize / 2.0) * totalH / (windowH - 2) / rowHeight;
-        itemScroll.chase(Mth.clamp(target, 0, getMaxScroll()), 0.8, Chaser.EXP);
+        itemScroll.chase(Clamp.clamp(target, 0, getMaxScroll()), 0.8, Chaser.EXP);
 
         if (minecraft.isWindowActive()) {
             double forceX = (barX + 2) / scaleX;
-            double forceY = Mth.clamp(click.y(), minY, maxY) / scaleY;
+            double forceY = Clamp.clamp(click.y(), minY, maxY) / scaleY;
             SDLMouse.SDL_WarpMouseInWindow(window.handle(), (float) forceX, (float) forceY);
         }
 

@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.redstone.displayLink;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.math.Axis;
@@ -60,7 +62,7 @@ public class LinkBulbRenderer implements BlockEntityRenderer<LinkWithBulbBlockEn
             return;
         }
         glow = (float) (1 - 2 * Math.pow(glow - 0.75f, 2));
-        glow = Mth.clamp(glow, -1, 1);
+        glow = Clamp.clamp(glow, -1, 1);
         int color = (int) (200 * glow);
         state.glow = CachedBuffers.partial(AllPartialModels.DISPLAY_LINK_GLOW, state.blockState)
             .cardinalLighting(cardinalLighting).light(state.lightCoords).color(color, color, color, 255)

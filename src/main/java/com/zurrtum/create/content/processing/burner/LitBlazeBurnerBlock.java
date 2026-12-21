@@ -1,5 +1,8 @@
 package com.zurrtum.create.content.processing.burner;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
@@ -73,7 +76,7 @@ public class LitBlazeBurnerBlock extends Block implements IWrenchable {
                 level.playSound(
                     player,
                     pos,
-                    SoundEvents.SOUL_SAND_PLACE,
+                    BlockSounds.event(level, BlockSoundSets.SOUL_SAND, BlockSoundSet::placeSound),
                     SoundSource.BLOCKS,
                     1.0f,
                     level.getRandom().nextFloat() * 0.4F + 0.8F

@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
+import static com.zurrtum.create.Create.CONTAINER_ID;
 import static com.zurrtum.create.Create.MOD_ID;
 
 public class RecipeLoader {
@@ -28,7 +29,7 @@ public class RecipeLoader {
         Optional.of(new KnownPack(
             MOD_ID,
             "recipes",
-            FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow().getMetadata().getVersion()
+            FabricLoader.getInstance().getModContainer(CONTAINER_ID).orElseThrow().getMetadata().getVersion()
                 .getFriendlyString()
         )), Lifecycle.stable()
     );

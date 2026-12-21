@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.deployer;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+
 import com.google.common.collect.HashMultimap;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllItemTags;
@@ -296,7 +298,7 @@ public class DeployerHandler {
                 before = blockBreakingProgress.getValue();
             }
             progress += before;
-            level.playSound(null, clickedPos, clickedState.getSoundType().getHitSound(), SoundSource.NEUTRAL, 0.25f, 1);
+            BlockSounds.play(level, null, clickedPos, clickedState.getSounds(level).hitSound(), SoundSource.NEUTRAL, 0.25f, 1);
 
             if (progress >= 1) {
                 tryHarvestBlock(player, player.getInteractionManager(), clickedPos);
@@ -483,7 +485,7 @@ public class DeployerHandler {
 
         net.minecraft.world.level.block.Block.getDrops(blockstate, world, pos, blockEntity, player.cast(), prevHeldItem)
             .forEach(item -> serverPlayer.getInventory().placeItemBackInInventory(item, Prediction.SERVER_ONLY));
-        blockstate.spawnAfterBreak(world, pos, prevHeldItem, true);
+        blockstate.spawnAfterBreak(world, pos, prevHeldItem, true, player.cast());
         return true;
     }
 

@@ -355,17 +355,17 @@ public class BlockHelper {
             // Simulating IceBlock#playerDestroy. Not calling method directly as it would drop item
             // entities as a side-effect
             Registry<Enchantment> enchantmentRegistry = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-            if (state.getBlock() instanceof IceBlock && usedTool.getEnchantments()
+            if (state.getBlock() instanceof IceBlock iceBlock && usedTool.getEnchantments()
                 .getLevel(enchantmentRegistry.getOrThrow(Enchantments.SILK_TOUCH)) == 0) {
                 if (!world.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)) {
                     BlockState below = world.getBlockState(pos.below());
                     if (below.is(BlockTags.ICE_MELTS_WHEN_DESTROYED_ABOVE) || below.liquid()) {
-                        fluidState = IceBlock.meltsInto().getFluidState();
+                        fluidState = iceBlock.meltsInto().getFluidState();
                     }
                 }
             }
 
-            state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, true);
+            state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, true, null);
         }
 
         world.setBlockAndUpdate(pos, fluidState.createLegacyBlock());

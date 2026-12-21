@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.infrastructure.model;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.google.common.base.Suppliers;
 import com.mojang.serialization.MapCodec;
 import com.zurrtum.create.client.Create;
@@ -83,7 +85,7 @@ public class PotatoCannonModel implements ItemModel {
                     inMainHand ^ leftHanded,
                     AnimationTickHolder.getPartialTicks()
                 );
-                angle += 360 * Mth.clamp(speed * 5, 0, 1);
+                angle += 360 * Clamp.clamp(speed * 5, 0, 1);
             }
         }
         Matrix4f pose = cogLayer.localTransform;

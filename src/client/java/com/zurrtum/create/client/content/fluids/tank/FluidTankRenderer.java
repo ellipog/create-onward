@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.fluids.tank;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.math.Axis;
@@ -90,7 +92,7 @@ public class FluidTankRenderer implements BlockEntityRenderer<FluidTankBlockEnti
         state.lightCoords =
             world != null ? LightCoordsUtil.getLightCoords(world, state.blockPos) : LightCoordsUtil.FULL_BRIGHT;
         state.breakProgress = crumblingOverlay;
-        float clampedLevel = Mth.clamp(level * totalHeight, 0, totalHeight);
+        float clampedLevel = Clamp.clamp(level * totalHeight, 0, totalHeight);
         state.translate = clampedLevel - totalHeight;
 
         //TODO

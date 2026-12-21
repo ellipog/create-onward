@@ -1,5 +1,8 @@
 package com.zurrtum.create.content.contraptions;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllAdvancements;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllDamageSources;
@@ -203,7 +206,7 @@ public class ContraptionCollider {
                     entity.getX(),
                     entity.getY(),
                     entity.getZ(),
-                    SoundEvents.SLIME_BLOCK_FALL,
+                    BlockSounds.event(entity.level(), BlockSoundSets.SLIME_BLOCK, BlockSoundSet::fallSound),
                     SoundSource.BLOCKS,
                     0.5f,
                     1

@@ -1,0 +1,8 @@
+[
+  {
+    "type": "create:minecart_contraption"
+  },
+  {
+    "type": "minecraft:drop_item"
+  }
+]

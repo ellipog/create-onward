@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.saw;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.*;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.catnip.data.Pair;
@@ -127,7 +129,7 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
             return;
         }
 
-        float processingSpeed = Mth.clamp(Math.abs(getSpeed()) / 24, 1, 128);
+        float processingSpeed = Clamp.clamp(Math.abs(getSpeed()) / 24, 1, 128);
         inventory.remainingTime -= processingSpeed;
 
         if (inventory.remainingTime > 0) {

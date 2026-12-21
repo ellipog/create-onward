@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.ponder.foundation.ui;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.google.common.graph.ElementOrder;
 import com.google.common.graph.GraphBuilder;
 import com.google.common.graph.MutableGraph;
@@ -557,7 +559,7 @@ public class PonderUI extends AbstractPonderScreen {
     protected boolean scroll(boolean forward) {
         int prevIndex = index;
         index = forward ? index + 1 : index - 1;
-        index = Mth.clamp(index, 0, scenes.size() - 1);
+        index = Clamp.clamp(index, 0, scenes.size() - 1);
         if (prevIndex != index) {// && Math.abs(index - lazyIndex.getValue()) < 1.5f) {
             scenes.get(prevIndex).fadeOut();
             scenes.get(index).begin();

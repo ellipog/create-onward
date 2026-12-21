@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.schematics.client;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.Create;
@@ -54,7 +56,7 @@ public class SchematicAndQuillHandler {
             return false;
         }
         if (secondPos == null) {
-            range = (int) Mth.clamp(range + delta, 1, 100);
+            range = (int) Clamp.clamp(range + delta, 1, 100);
         }
         if (selectedFace == null) {
             return true;

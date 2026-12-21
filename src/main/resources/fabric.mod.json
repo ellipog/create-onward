@@ -1,19 +1,23 @@
 {
   "schemaVersion": 1,
-  "id": "create",
+  "id": "gearwright",
   "version": "${version}",
-  "name": "Create Fly",
-  "description": "Creators-of-Create/Create porting to fabric",
+  "name": "Gearwright",
+  "description": "Unofficial Fabric port of the Create mod's code, with its own art, models and sounds. Not made or supported by the Create team.",
   "authors": [
-    "ZurrTum"
+    "Elliot"
   ],
-  "contact": {
-    "homepage": "https://www.curseforge.com/minecraft/mc-mods/create-fly",
-    "sources": "https://github.com/ZurrTum/Create-Fly",
-    "issues": "https://github.com/ZurrTum/Create-Fly/issues"
-  },
-  "license": "CC0-1.0",
-  "icon": "assets/pack.png",
+  "contributors": [
+    "The Create Team (original code, MIT)",
+    "ZurrTum (Create Fly, the Fabric port this starts from)",
+    "Jozufozu (Flywheel)"
+  ],
+  "license": [
+    "MIT",
+    "CC0-1.0",
+    "Apache-2.0",
+    "LGPL-2.1-only"
+  ],
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -51,10 +55,11 @@
   ],
   "depends": {
     "fabricloader": "*",
-    "minecraft": ">=26.3- <26.4-",
+    "minecraft": ">=26.4- <26.5-",
     "java": ">=25"
   },
   "breaks": {
+    "create": "*",
     "rrv": "<9.0.1"
   }
 }

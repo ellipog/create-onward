@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.foundation.blockEntity.behaviour.audio;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllParticleTypes;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.catnip.math.AngleHelper;
@@ -43,7 +45,7 @@ public class WhistleAudioBehaviour extends AudioBehaviour<WhistleBlockEntity> {
         boolean particle = world.getGameTime() % 8 == 0;
         Minecraft mc = Minecraft.getInstance();
         Vec3 eyePosition = mc.getCameraEntity().getEyePosition();
-        float maxVolume = (float) Mth.clamp((64 - eyePosition.distanceTo(Vec3.atCenterOf(pos))) / 64, 0, 1);
+        float maxVolume = (float) Clamp.clamp((64 - eyePosition.distanceTo(Vec3.atCenterOf(pos))) / 64, 0, 1);
 
         WhistleSize size = blockEntity.getOctave();
         if (soundInstance == null || soundInstance.isStopped() || soundInstance.getOctave() != size) {

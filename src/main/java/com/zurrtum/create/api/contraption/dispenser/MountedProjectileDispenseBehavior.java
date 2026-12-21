@@ -3,17 +3,20 @@ package com.zurrtum.create.api.contraption.dispenser;
 import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
+import net.minecraft.core.dispenser.ShootProjectileDispenseBehavior;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A parallel to {@link ProjectileDispenseBehavior}, providing a base implementation for projectile-shooting behaviors.
+ * A parallel to {@link ShootProjectileDispenseBehavior}, providing a base implementation for projectile-shooting behaviors.
  */
 public abstract class MountedProjectileDispenseBehavior extends DefaultMountedDispenseBehavior {
     @Override
@@ -42,7 +45,7 @@ public abstract class MountedProjectileDispenseBehavior extends DefaultMountedDi
 
     @Override
     protected void playSound(LevelAccessor level, BlockPos pos) {
-        level.levelEvent(LevelEvent.SOUND_DISPENSER_PROJECTILE_LAUNCH, pos, 0);
+        level.playSound(null, pos, SoundEvents.DISPENSER_LAUNCH, SoundSource.BLOCKS, 1, 1.2f);
     }
 
     @Nullable
@@ -66,7 +69,7 @@ public abstract class MountedProjectileDispenseBehavior extends DefaultMountedDi
     /**
      * Create a mounted behavior wrapper from a vanilla projectile dispense behavior.
      */
-    public static MountedDispenseBehavior of(ProjectileDispenseBehavior vanillaBehaviour) {
+    public static MountedDispenseBehavior of(ProjectileItem item, ShootProjectileDispenseBehavior vanillaBehaviour) {
         return new MountedProjectileDispenseBehavior() {
             @Override
             protected Projectile getProjectile(
@@ -77,17 +80,34 @@ public abstract class MountedProjectileDispenseBehavior extends DefaultMountedDi
                 ItemStack stack,
                 Direction facing
             ) {
-                return vanillaBehaviour.projectileItem.asProjectile(level, new Vec3(x, y, z), stack, facing);
+                return item.asProjectile(level, new Vec3(x, y, z), stack, facing);
             }
 
             @Override
             protected float getUncertainty() {
-                return vanillaBehaviour.dispenseConfig.uncertainty();
+                return vanillaBehaviour.uncertainty();
             }
 
             @Override
             protected float getPower() {
-                return vanillaBehaviour.dispenseConfig.power();
+                return vanillaBehaviour.power();
+            }
+
+            @Override
+            protected void playSound(LevelAccessor level, BlockPos pos) {
+                vanillaBehaviour.sound().ifPresentOrElse(
+                    sound -> {
+                        RandomSource random = level.getRandom();
+                        level.playSound(
+                            null,
+                            pos,
+                            sound.sound(),
+                            SoundSource.BLOCKS,
+                            sound.volume().sample(random),
+                            sound.pitch().sample(random)
+                        );
+                    }, () -> super.playSound(level, pos)
+                );
             }
         };
     }

@@ -122,9 +122,8 @@ accessible field net/minecraft/client/resources/model/ModelBakery DESTROY_STAGE_
 accessible field net/minecraft/commands/synchronization/ArgumentTypeInfos BY_CLASS Ljava/util/Map;
 accessible field net/minecraft/core/component/DataComponentPatch map Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;
 accessible field net/minecraft/core/component/PatchedDataComponentMap patch Lit/unimi/dsi/fastutil/objects/Reference2ObjectMap;
-accessible field net/minecraft/core/dispenser/ProjectileDispenseBehavior dispenseConfig Lnet/minecraft/world/item/ProjectileItem$DispenseConfig;
-accessible field net/minecraft/core/dispenser/ProjectileDispenseBehavior projectileItem Lnet/minecraft/world/item/ProjectileItem;
-accessible field net/minecraft/core/registries/BuiltInRegistries WRITABLE_REGISTRY Lnet/minecraft/core/WritableRegistry;
+accessible field net/minecraft/core/registries/BuiltInRegistries BUILDER Lnet/minecraft/core/registries/BuiltinRegistryBuilder;
+accessible field net/minecraft/core/registries/BuiltinRegistryBuilder registry Lnet/minecraft/core/WritableRegistry;
 accessible field net/minecraft/server/level/ServerLevel entityTickList Lnet/minecraft/world/level/entity/EntityTickList;
 accessible field net/minecraft/server/level/ServerPlayer containerCounter I
 accessible field net/minecraft/server/MinecraftServer storageSource Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;
@@ -223,7 +222,7 @@ accessible method net/minecraft/core/component/DataComponentPatch <init> (Lit/un
 accessible method net/minecraft/core/component/PatchedDataComponentMap ensureMapOwnership ()V
 accessible method net/minecraft/core/particles/SimpleParticleType <init> (Z)V
 accessible method net/minecraft/network/protocol/game/ClientboundAddEntityPacket <init> (Lnet/minecraft/network/RegistryFriendlyByteBuf;)V
-accessible method net/minecraft/resources/RegistryOps <init> (Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/resources/RegistryOps$RegistryInfoLookup;)V
+accessible method net/minecraft/resources/RegistryOps <init> (Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/core/HolderGetter$Provider;)V
 accessible method net/minecraft/server/level/ServerLevel getEntities ()Lnet/minecraft/world/level/entity/LevelEntityGetter;
 accessible method net/minecraft/server/level/ServerPlayer initMenu (Lnet/minecraft/world/inventory/AbstractContainerMenu;)V
 accessible method net/minecraft/server/level/ServerPlayer nextContainerCounter ()V
@@ -257,7 +256,6 @@ accessible method net/minecraft/world/level/block/Blocks register (Lnet/minecraf
 accessible method net/minecraft/world/level/block/Blocks register (Lnet/minecraft/references/BlockItemId;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/Block;
 accessible method net/minecraft/world/level/block/Blocks register (Lnet/minecraft/resources/ResourceKey;Ljava/util/function/Function;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/Block;
 accessible method net/minecraft/world/level/block/CropBlock getAgeProperty ()Lnet/minecraft/world/level/block/state/properties/IntegerProperty;
-accessible method net/minecraft/world/level/block/DispenserBlock getDispenseMethod (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/core/dispenser/DispenseItemBehavior;
 accessible method net/minecraft/world/level/block/entity/BlockEntityType <init> (Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;)V
 accessible method net/minecraft/world/level/block/IronBarsBlock <init> (Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
 accessible method net/minecraft/world/level/block/StairBlock <init> (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
@@ -266,9 +264,13 @@ accessible method net/minecraft/world/level/block/state/BlockBehaviour rotate (L
 accessible method net/minecraft/world/level/block/TransparentBlock <init> (Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
 accessible method net/minecraft/world/level/Level getEntities ()Lnet/minecraft/world/level/entity/LevelEntityGetter;
 accessible method net/minecraft/world/level/levelgen/feature/AbstractOreFeature shouldSkipAirCheck (Lnet/minecraft/util/RandomSource;F)Z
+accessible method net/minecraft/world/level/levelgen/feature/AbstractOreFeature isAdjacentToAir (Ljava/util/function/Function;Lnet/minecraft/core/BlockPos;)Z
 accessible method net/minecraft/world/level/lighting/LayerLightSectionStorage getDataLayer (JZ)Lnet/minecraft/world/level/chunk/DataLayer;
 accessible method net/minecraft/world/level/material/FlowingFluid getNewLiquid (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;
 accessible method net/minecraft/world/level/material/Fluids register (Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/material/Fluid;)Lnet/minecraft/world/level/material/Fluid;
+accessible method net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate <init> ()V
+accessible method net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate fillFromWorld (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Vec3i;ZLjava/util/List;)V
+accessible method net/minecraft/world/item/component/FireworkExplosion byFireworkTint (I)Lnet/minecraft/world/item/DyeColor;
 accessible method net/minecraft/world/level/storage/TagValueInput <init> (Lnet/minecraft/util/ProblemReporter;Lnet/minecraft/world/level/storage/ValueInputContextHelper;Lnet/minecraft/nbt/CompoundTag;)V
 accessible method net/minecraft/world/level/storage/TagValueOutput <init> (Lnet/minecraft/util/ProblemReporter;Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/nbt/CompoundTag;)V
 extendable class net/minecraft/world/item/crafting/Ingredient

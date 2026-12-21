@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.redstone.analogLever;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
@@ -71,7 +73,7 @@ public class AnalogLeverBlockEntity extends SmartBlockEntity {
     public void changeState(boolean back) {
         int prevState = state;
         state += back ? -1 : 1;
-        state = Mth.clamp(state, 0, 15);
+        state = Clamp.clamp(state, 0, 15);
         if (prevState != state) {
             lastChange = 15;
         }

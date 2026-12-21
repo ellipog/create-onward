@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.crusher;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllDamageSources;
 import com.zurrtum.create.AllRecipeTypes;
@@ -127,7 +129,7 @@ public class CrushingWheelControllerBlockEntity extends SmartBlockEntity impleme
 
         if (!hasEntity()) {
 
-            float processingSpeed = Mth.clamp(
+            float processingSpeed = Clamp.clamp(
                 speed / (!inventory.appliedRecipe ?
                     (float) Math.log(inventory.getItem(0).getCount()) / (float) Math.log(2) : 1), 0.25f, 20
             );

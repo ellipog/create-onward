@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.contraptions.actors.contraptionControls;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllClientHandle;
 import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
@@ -137,7 +139,7 @@ public class ContraptionControlsMovement extends MovementBehaviour {
             return;
         }
 
-        efs.currentIndex = Mth.clamp(efs.currentIndex, 0, ec.namesList.size() - 1);
+        efs.currentIndex = Clamp.clamp(efs.currentIndex, 0, ec.namesList.size() - 1);
         IntAttached<Couple<String>> entry = ec.namesList.get(efs.currentIndex);
         efs.currentTargetY = entry.getFirst();
         efs.currentShortName = entry.getSecond().getFirst();

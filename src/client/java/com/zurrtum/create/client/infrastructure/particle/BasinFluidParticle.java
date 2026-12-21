@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.infrastructure.particle;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.catnip.math.VecHelper;
 import com.zurrtum.create.client.AllFluidConfigs;
@@ -97,7 +99,7 @@ public class BasinFluidParticle extends SingleQuadParticle {
                 if (totalUnits < 1) {
                     totalUnits = 0;
                 }
-                float fluidLevel = Mth.clamp(totalUnits / 162000, 0, 1);
+                float fluidLevel = Clamp.clamp(totalUnits / 162000, 0, 1);
                 y = 2 / 16.0f + basinPos.getY() + 12 / 16.0f * fluidLevel + yOffset;
             }
 

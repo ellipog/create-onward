@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.fluids.pipes.valve;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
@@ -61,7 +63,7 @@ public class FluidValveBlockEntity extends KineticBlockEntity {
     }
 
     private float getChaseSpeed() {
-        return Mth.clamp(Math.abs(getSpeed()) / 16 / 20, 0, 1);
+        return Clamp.clamp(Math.abs(getSpeed()) / 16 / 20, 0, 1);
     }
 
     @Override

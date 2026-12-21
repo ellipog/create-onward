@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.belt.transport;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllClientHandle;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.content.kinetics.belt.BeltBlock;
@@ -184,7 +186,7 @@ public class BeltInventory {
             // Apply Movement
             currentItem.beltPosition += limitedMovement;
             float diffToMiddle = currentItem.getTargetSideOffset() - currentItem.sideOffset;
-            currentItem.sideOffset += Mth.clamp(
+            currentItem.sideOffset += Clamp.clamp(
                 diffToMiddle * Math.abs(limitedMovement) * 6.0f,
                 -Math.abs(diffToMiddle),
                 Math.abs(diffToMiddle)

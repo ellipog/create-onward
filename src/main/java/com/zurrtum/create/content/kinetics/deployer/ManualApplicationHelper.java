@@ -1,5 +1,8 @@
 package com.zurrtum.create.content.kinetics.deployer;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllAdvancements;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllRecipeSets;
@@ -10,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
@@ -67,7 +69,7 @@ public class ManualApplicationHelper {
             return null;
         }
 
-        level.playSound(null, pos, SoundEvents.COPPER_BREAK, SoundSource.PLAYERS, 1, 1.45f);
+        level.playSound(null, pos, BlockSounds.event(level, BlockSoundSets.COPPER, BlockSoundSet::breakSound), SoundSource.PLAYERS, 1, 1.45f);
         ManualApplicationRecipe recipe = foundRecipe.get().value();
         level.destroyBlock(pos, false);
 

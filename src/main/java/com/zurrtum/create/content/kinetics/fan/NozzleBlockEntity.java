@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.fan;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.catnip.math.VecHelper;
@@ -80,10 +82,10 @@ public class NozzleBlockEntity extends SmartBlockEntity {
         Vec3 center = VecHelper.getCenterOf(worldPosition);
         if (level.isClientSide() && range != 0) {
             if (level.getRandom()
-                .nextInt(Mth.clamp(AllConfigs.server().kinetics.fanPushDistance.get() - (int) range, 1, 10)) == 0) {
+                .nextInt(Clamp.clamp(AllConfigs.server().kinetics.fanPushDistance.get() - (int) range, 1, 10)) == 0) {
                 Vec3 start = VecHelper.offsetRandomly(center, level.getRandom(), pushing ? 1 : range / 2);
                 Vec3 motion = center.subtract(start).normalize()
-                    .scale(Mth.clamp(range * (pushing ? 0.025f : 1.0f), 0, 0.5f) * (pushing ? -1 : 1));
+                    .scale(Clamp.clamp(range * (pushing ? 0.025f : 1.0f), 0, 0.5f) * (pushing ? -1 : 1));
                 level.addParticle(ParticleTypes.POOF, start.x, start.y, start.z, motion.x, motion.y, motion.z);
             }
         }

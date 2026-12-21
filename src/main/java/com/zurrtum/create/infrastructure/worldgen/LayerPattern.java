@@ -106,12 +106,12 @@ public class LayerPattern {
         }
 
         public static class Builder {
-            private static final RuleTest STONE_ORE_REPLACEABLES = RuleTest.either(
+            private static final RuleTest STONE_ORE_REPLACEABLES = ifElse(
                 new TagMatchTest(BlockTags.HEIGHT_SPECIFIC_ORE_REPLACEABLES),
                 HeightMatchTest.min(0),
                 new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES)
             );
-            private static final RuleTest DEEPSLATE_ORE_REPLACEABLES = RuleTest.either(
+            private static final RuleTest DEEPSLATE_ORE_REPLACEABLES = ifElse(
                 new TagMatchTest(BlockTags.HEIGHT_SPECIFIC_ORE_REPLACEABLES),
                 HeightMatchTest.max(8),
                 new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES)
@@ -123,6 +123,13 @@ public class LayerPattern {
             private int maxSize = 1;
             private int weight = 1;
             private boolean netherMode;
+
+            private static RuleTest ifElse(RuleTest condition, RuleTest then, RuleTest otherwise) {
+                return RuleTest.anyOf(
+                    RuleTest.allOf(condition, then),
+                    RuleTest.allOf(RuleTest.not(condition), otherwise)
+                );
+            }
 
             public Builder block(Supplier<? extends Block> block) {
                 return block(block.get());

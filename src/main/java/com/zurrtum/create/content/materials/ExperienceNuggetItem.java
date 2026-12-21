@@ -1,8 +1,10 @@
 package com.zurrtum.create.content.materials;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -32,7 +34,7 @@ public class ExperienceNuggetItem extends Item {
             pLevel.playSound(
                 pPlayer,
                 pPlayer.blockPosition(),
-                SoundEvents.AMETHYST_BLOCK_BREAK,
+                BlockSounds.event(pLevel, BlockSoundSets.AMETHYST_BLOCK, BlockSoundSet::breakSound),
                 SoundSource.PLAYERS,
                 0.5f,
                 1

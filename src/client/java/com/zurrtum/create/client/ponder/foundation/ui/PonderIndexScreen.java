@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.ponder.foundation.ui;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.platform.Window;
 import com.zurrtum.create.catnip.registry.RegisteredObjectsHelper;
 import com.zurrtum.create.client.catnip.gui.NavigatableSimiScreen;
@@ -66,8 +68,8 @@ public class PonderIndexScreen extends AbstractPonderScreen {
 
         int centerX = width / 2;
         int centerY = height / 2;
-        int targetWidth = Mth.clamp(width - 180, 250, 400);
-        int targetHeight = Mth.clamp(height - 140, 150, 300);
+        int targetWidth = Clamp.clamp(width - 180, 250, 400);
+        int targetHeight = Clamp.clamp(height - 140, 150, 300);
 
         maxScreenArea = new Rect2i(centerX - targetWidth / 2, centerY - targetHeight / 2, targetWidth, targetHeight);
 
@@ -111,7 +113,7 @@ public class PonderIndexScreen extends AbstractPonderScreen {
         removeWidgets(paginatedWidgets);
 
         int itemCount = paginationState.getCurrentPageElementCount();
-        int actualItemRows = Mth.clamp((int) Math.ceil((double) itemCount / maxItemsPerRow), 1, maxItemRows);
+        int actualItemRows = Clamp.clamp((int) Math.ceil((double) itemCount / maxItemsPerRow), 1, maxItemRows);
         LayoutHelper layoutHelper = LayoutHelper.centeredHorizontal(itemCount, actualItemRows, 28, 28, 8);
         usedArea = layoutHelper.getArea();
 

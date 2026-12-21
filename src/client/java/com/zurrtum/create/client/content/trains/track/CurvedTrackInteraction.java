@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.trains.track;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+
 import com.zurrtum.create.AllItemTags;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.catnip.math.VecHelper;
@@ -23,7 +25,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -52,12 +54,12 @@ public class CurvedTrackInteraction {
             }
 
             if (breakTicks % 4.0F == 0.0F) {
-                SoundType soundtype = blockState.getSoundType();
+                BlockSoundSet soundtype = blockState.getSounds(level);
                 mc.getSoundManager().play(new SimpleSoundInstance(
-                    soundtype.getHitSound(),
+                    BlockSounds.event(soundtype.hitSound()),
                     SoundSource.BLOCKS,
-                    (soundtype.getVolume() + 1.0F) / 8.0F,
-                    soundtype.getPitch() * 0.5F,
+                    (soundtype.volume() + 1.0F) / 8.0F,
+                    soundtype.pitch() * 0.5F,
                     level.getRandom(),
                     BlockPos.containing(result.vec())
                 ));

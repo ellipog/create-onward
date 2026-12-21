@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.trains;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.catnip.animation.LerpedFloat.Chaser;
 import com.zurrtum.create.catnip.math.AngleHelper;
@@ -60,7 +62,7 @@ public class TrainHUD {
 
         Train train = carriage.train;
         double value = Math.abs(train.speed) / (train.maxSpeed() * AllConfigs.server().trains.manualTrainSpeedModifier.getF());
-        value = Mth.clamp(value + 0.05f, 0, 1);
+        value = Clamp.clamp(value + 0.05f, 0, 1);
 
         displayedSpeed.chase((int) (value * 18) / 18.0f, 0.5f, Chaser.EXP);
         displayedSpeed.tickChaser();
@@ -246,7 +248,7 @@ public class TrainHUD {
         }
 
         double prevThrottle = editedThrottle == null ? carriage.train.throttle : editedThrottle;
-        editedThrottle = Mth.clamp(prevThrottle + (delta > 0 ? 1 : -1) / 18.0f, 1 / 18.0f, 1);
+        editedThrottle = Clamp.clamp(prevThrottle + (delta > 0 ? 1 : -1) / 18.0f, 1 / 18.0f, 1);
         return true;
     }
 

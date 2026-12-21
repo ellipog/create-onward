@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+import static com.zurrtum.create.Create.CONTAINER_ID;
 import static com.zurrtum.create.Create.MOD_ID;
 
 @Mixin(ClientPackSource.class)
@@ -35,7 +36,7 @@ public abstract class ClientPackSourceMixin {
     @Inject(method = "populatePackList(Ljava/util/function/BiConsumer;)V", at = @At("TAIL"))
     private void loadResourcePack(BiConsumer<String, Function<String, Pack>> discoveredPacks, CallbackInfo ci) {
         FabricLoader loader = FabricLoader.getInstance();
-        ModContainer mod = loader.getModContainer(MOD_ID).orElseThrow();
+        ModContainer mod = loader.getModContainer(CONTAINER_ID).orElseThrow();
         List<Path> rootPaths = mod.getRootPaths();
         ModMetadata metadata = mod.getMetadata();
         String version = metadata.getVersion().getFriendlyString();

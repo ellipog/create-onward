@@ -1,5 +1,8 @@
 package com.zurrtum.create.client.content.logistics.factoryBoard;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -79,7 +82,7 @@ public class FactoryPanelConnectionHandler {
         connectingFromBox = null;
         player.level().playLocalSound(
             player.blockPosition(),
-            SoundEvents.AMETHYST_BLOCK_PLACE,
+            BlockSounds.event(player.level(), BlockSoundSets.AMETHYST_BLOCK, BlockSoundSet::placeSound),
             SoundSource.BLOCKS,
             0.5f,
             0.5f,
@@ -285,7 +288,7 @@ public class FactoryPanelConnectionHandler {
                 connectingFromBox = null;
                 player.level().playLocalSound(
                     player.blockPosition(),
-                    SoundEvents.AMETHYST_BLOCK_PLACE,
+                    BlockSounds.event(player.level(), BlockSoundSets.AMETHYST_BLOCK, BlockSoundSet::placeSound),
                     SoundSource.BLOCKS,
                     0.5f,
                     0.5f,

@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.contraptions.bearing;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllAdvancements;
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -71,7 +73,7 @@ public class WindmillBearingBlockEntity extends MechanicalBearingBlockEntity {
             return lastGeneratedSpeed;
         }
         int sails = ((BearingContraption) movedContraption.getContraption()).getSailBlocks() / AllConfigs.server().kinetics.windmillSailsPerRPM.get();
-        return Mth.clamp(sails, 1, 16) * getAngleSpeedDirection();
+        return Clamp.clamp(sails, 1, 16) * getAngleSpeedDirection();
     }
 
     @Override

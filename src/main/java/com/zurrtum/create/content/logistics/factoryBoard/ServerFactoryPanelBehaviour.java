@@ -1,5 +1,8 @@
 package com.zurrtum.create.content.logistics.factoryBoard;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.mojang.serialization.Codec;
@@ -273,7 +276,7 @@ public class ServerFactoryPanelBehaviour extends ServerFilteringBehaviour implem
         // Tell player
         player.sendOverlayMessage(Component.translatable("create.factory_panel.relocated")
             .withStyle(ChatFormatting.GREEN));
-        player.level().playSound(null, newPos.pos(), SoundEvents.COPPER_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
+        player.level().playSound(null, newPos.pos(), BlockSounds.event(player.level(), BlockSoundSets.COPPER, BlockSoundSet::breakSound), SoundSource.BLOCKS, 1.0f, 1.0f);
     }
 
     private void moveToSlot(PanelSlot slot) {

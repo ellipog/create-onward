@@ -1,6 +1,7 @@
 package com.zurrtum.create.infrastructure.fluids;
 
 import com.zurrtum.create.AllFluids;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +20,7 @@ public class BucketFluidInventory extends FluidItemInventoryWrapper {
         if (stack.isOf(AllFluids.MILK)) {
             return Items.MILK_BUCKET.getDefaultInstance();
         }
-        return stack.getFluid().getBucket().getDefaultInstance();
+        return new ItemStack(BuiltInRegistries.ITEM.getValueOrThrow(stack.getFluid().getBucket()));
     }
 
     public Fluid toFluid() {

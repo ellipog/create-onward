@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.equipment.goggles;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.platform.Window;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
@@ -195,7 +197,7 @@ public class GoggleOverlayRenderer {
         posX = Math.min(posX, width - tooltipTextWidth - 20);
         posY = Math.min(posY, height - tooltipHeight - 20);
 
-        float fade = Mth.clamp((hoverTicks + deltaTracker.getGameTimeDeltaPartialTick(false)) / 24.0f, 0, 1);
+        float fade = Clamp.clamp((hoverTicks + deltaTracker.getGameTimeDeltaPartialTick(false)) / 24.0f, 0, 1);
         Boolean useCustom = cfg.overlayCustomColor.get();
         Color colorBackground = useCustom ? new Color(cfg.overlayBackgroundColor.get()) :
             BoxElement.COLOR_VANILLA_BACKGROUND.scaleAlpha(0.75f);

@@ -1,5 +1,8 @@
 package com.zurrtum.create.content.kinetics.belt;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.catnip.math.VecHelper;
@@ -13,7 +16,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
@@ -259,7 +261,7 @@ public class BeltSlicer {
                 next,
                 world.getBlockState(next).setValue(BeltBlock.PART, towardPositive ? BeltPart.START : BeltPart.END)
             );
-            world.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.PLAYERS, 0.5F, 2.3F);
+            world.playSound(null, pos, BlockSounds.event(world, BlockSoundSets.WOOL, BlockSoundSet::hitSound), SoundSource.PLAYERS, 0.5F, 2.3F);
 
             // Transfer items to new controller
             BeltBlockEntity newController = towardPositive ? BeltHelper.getSegmentBE(world, next) : segmentBE;
@@ -395,7 +397,7 @@ public class BeltSlicer {
                 if (segmentBE != null) {
                     segmentBE.color = controllerBE.color;
                 }
-                world.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.5F, 1.0F);
+                world.playSound(null, pos, BlockSounds.event(world, BlockSoundSets.WOOL, BlockSoundSet::placeSound), SoundSource.PLAYERS, 0.5F, 1.0F);
 
                 // Transfer items to new controller
                 if (part == BeltPart.START && segmentBE != null && inventory != null) {
@@ -409,7 +411,7 @@ public class BeltSlicer {
             } else {
                 // Merge with other
                 BeltInventory mergedInventory = mergedController.inventory;
-                world.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.PLAYERS, 0.5F, 1.3F);
+                world.playSound(null, pos, BlockSounds.event(world, BlockSoundSets.WOOL, BlockSoundSet::hitSound), SoundSource.PLAYERS, 0.5F, 1.3F);
                 BeltBlockEntity segmentBE = BeltHelper.getSegmentBE(world, next);
                 KineticBlockEntity.switchToBlockState(
                     world,

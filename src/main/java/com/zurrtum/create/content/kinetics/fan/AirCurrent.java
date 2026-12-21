@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.fan;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllAdvancements;
 import com.zurrtum.create.AllBlockTags;
 import com.zurrtum.create.AllClientHandle;
@@ -87,14 +89,14 @@ public class AirCurrent {
             Vec3 previousMotion = entity.getDeltaMovement();
             float maxAcceleration = 5;
 
-            double xIn = Mth.clamp(flow.getX() * acceleration - previousMotion.x, -maxAcceleration, maxAcceleration);
-            double yIn = Mth.clamp(flow.getY() * acceleration - previousMotion.y, -maxAcceleration, maxAcceleration);
-            double zIn = Mth.clamp(flow.getZ() * acceleration - previousMotion.z, -maxAcceleration, maxAcceleration);
+            double xIn = Clamp.clamp(flow.getX() * acceleration - previousMotion.x, -maxAcceleration, maxAcceleration);
+            double yIn = Clamp.clamp(flow.getY() * acceleration - previousMotion.y, -maxAcceleration, maxAcceleration);
+            double zIn = Clamp.clamp(flow.getZ() * acceleration - previousMotion.z, -maxAcceleration, maxAcceleration);
 
             entity.setDeltaMovement(previousMotion.add(new Vec3(xIn, yIn, zIn).scale(1 / 8.0f)));
             entity.fallDistance = 0;
             if (world != null && world.isClientSide()) {
-                AllClientHandle.INSTANCE.enableClientPlayerSound(entity, Mth.clamp(speed / 128.0f * 0.4f, 0.01f, 0.4f));
+                AllClientHandle.INSTANCE.enableClientPlayerSound(entity, Clamp.clamp(speed / 128.0f * 0.4f, 0.01f, 0.4f));
             }
 
             if (entity instanceof ServerPlayer serverPlayer) {

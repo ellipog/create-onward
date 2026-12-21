@@ -1,5 +1,7 @@
 package com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.api.entity.FakePlayerHandler;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -34,7 +36,7 @@ public class ServerScrollValueBehaviour extends BlockEntityBehaviour<SmartBlockE
     }
 
     public void setValue(int value) {
-        value = Mth.clamp(value, min, max);
+        value = Clamp.clamp(value, min, max);
         if (value == this.value) {
             return;
         }

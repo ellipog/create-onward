@@ -1,5 +1,8 @@
 package com.zurrtum.create.content.logistics.box;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllEntityTypes;
 import com.zurrtum.create.AllSoundEvents;
@@ -33,6 +36,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -46,6 +50,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
+import java.util.function.BooleanSupplier;
 import java.util.List;
 
 public class PackageEntity extends LivingEntity {
@@ -314,8 +319,8 @@ public class PackageEntity extends LivingEntity {
     }
 
     @Override
-    protected void onInsideBlock(BlockState state) {
-        super.onInsideBlock(state);
+    protected void onInsideBlock(BlockState state, BooleanSupplier isInside) {
+        super.onInsideBlock(state, isInside);
         if (!isAlive()) {
             return;
         }
@@ -408,7 +413,7 @@ public class PackageEntity extends LivingEntity {
             ItemStack itemstack = contents.getItem(i);
 
             if (itemstack.getItem() instanceof SpawnEggItem) {
-                EntityType<?> entitytype = SpawnEggItem.getType(itemstack);
+                EntityType<?> entitytype = TypedEntityData.getType(itemstack);
                 if (entitytype != null) {
                     Entity entity = entitytype.spawn(
                         level,
@@ -492,7 +497,7 @@ public class PackageEntity extends LivingEntity {
 
     @Override
     public Fallsounds getFallSounds() {
-        return new Fallsounds(SoundEvents.CHISELED_BOOKSHELF_FALL, SoundEvents.CHISELED_BOOKSHELF_FALL);
+        return new Fallsounds(BlockSounds.event(level(), BlockSoundSets.CHISELED_BOOKSHELF, BlockSoundSet::fallSound), BlockSounds.event(level(), BlockSoundSets.CHISELED_BOOKSHELF, BlockSoundSet::fallSound));
     }
 
     @Override

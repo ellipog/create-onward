@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.fluids.pipes;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.catnip.data.Iterate;
@@ -125,7 +127,7 @@ public class GlassPipeVisual extends AbstractBlockEntityVisual<StraightPipeBlock
             }
 
             var yStart = inbound ? 0 : 0.5f;
-            var progressOffset = Mth.clamp(progress * 0.5f, 0, 1);
+            var progressOffset = Clamp.clamp(progress * 0.5f, 0, 1);
 
             var fluidInstance = stream.get(flowTexture);
 

@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.foundation.blockEntity.behaviour.audio;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.client.foundation.sound.SoundScapes;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.gearbox.GearboxBlock;
@@ -18,7 +20,7 @@ public class KineticAudioBehaviour<T extends KineticBlockEntity> extends AudioBe
         if (componentSpeed == 0) {
             return;
         }
-        float pitch = Mth.clamp(componentSpeed / 256.0f + 0.45f, 0.85f, 1.0f);
+        float pitch = Clamp.clamp(componentSpeed / 256.0f + 0.45f, 0.85f, 1.0f);
 
         if (blockEntity.isNoisy()) {
             SoundScapes.play(SoundScapes.AmbienceGroup.KINETIC, blockEntity.getBlockPos(), pitch);

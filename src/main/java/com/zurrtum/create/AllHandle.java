@@ -1,5 +1,8 @@
 package com.zurrtum.create;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import com.zurrtum.create.foundation.block.BlockSounds;
+
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.api.behaviour.display.DisplaySource;
 import com.zurrtum.create.catnip.math.AngleHelper;
@@ -116,7 +119,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -395,19 +398,7 @@ public class AllHandle {
                     }
 
                     bezierConnection.spawnDestroyParticles(world);
-                    SoundType soundtype = blockState.getSoundType();
-                    if (soundtype == null) {
-                        return true;
-                    }
-
-                    world.playSound(
-                        null,
-                        packet.soundSource(),
-                        soundtype.getBreakSound(),
-                        SoundSource.BLOCKS,
-                        (soundtype.getVolume() + 1.0F) / 2.0F,
-                        soundtype.getPitch() * 0.8F
-                    );
+                    BlockSounds.playBreak(world, null, packet.soundSource(), blockState);
                     return true;
                 }
                 return false;
@@ -661,7 +652,7 @@ public class AllHandle {
                             }
                         }
                         be.chainDestroyed(targetPos.subtract(be.getBlockPos()), false, true);
-                        world.playSound(null, player.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS);
+                        world.playSound(null, player.blockPosition(), BlockSounds.event(world, BlockSoundSets.CHAIN, BlockSoundSet::breakSound), SoundSource.BLOCKS);
                     }
 
                     if (connect) {

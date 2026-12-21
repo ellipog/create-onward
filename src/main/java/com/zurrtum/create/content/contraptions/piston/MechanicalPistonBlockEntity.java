@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.contraptions.piston;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.*;
 import com.zurrtum.create.content.contraptions.AssemblyException;
 import com.zurrtum.create.content.contraptions.ContraptionCollider;
@@ -126,7 +128,7 @@ public class MechanicalPistonBlockEntity extends LinearActuatorBlockEntity {
 
     @Override
     public float getMovementSpeed() {
-        float movementSpeed = Mth.clamp(convertToLinear(getSpeed()), -0.49f, 0.49f);
+        float movementSpeed = Clamp.clamp(convertToLinear(getSpeed()), -0.49f, 0.49f);
         if (level.isClientSide()) {
             movementSpeed *= AllClientHandle.INSTANCE.getServerSpeed();
         }
@@ -136,9 +138,9 @@ public class MechanicalPistonBlockEntity extends LinearActuatorBlockEntity {
         movementSpeed = movementSpeed * -movementModifier + clientOffsetDiff / 2.0f;
 
         int extensionRange = getExtensionRange();
-        movementSpeed = Mth.clamp(movementSpeed, 0 - offset, extensionRange - offset);
+        movementSpeed = Clamp.clamp(movementSpeed, 0 - offset, extensionRange - offset);
         if (sequencedOffsetLimit >= 0) {
-            movementSpeed = (float) Mth.clamp(movementSpeed, -sequencedOffsetLimit, sequencedOffsetLimit);
+            movementSpeed = (float) Clamp.clamp(movementSpeed, -sequencedOffsetLimit, sequencedOffsetLimit);
         }
         return movementSpeed;
     }

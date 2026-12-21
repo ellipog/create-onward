@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.waterwheel;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllAdvancements;
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllClientHandle;
@@ -242,7 +244,7 @@ public class WaterWheelBlockEntity extends GeneratingKineticBlockEntity {
 
     @Override
     public float getGeneratedSpeed() {
-        return Mth.clamp(flowScore, -1, 1) * 8 / getSize();
+        return Clamp.clamp(flowScore, -1, 1) * 8 / getSize();
     }
 
 }

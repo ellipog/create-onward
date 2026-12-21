@@ -5,6 +5,7 @@ import com.zurrtum.create.content.contraptions.bearing.BlankSailBlockItem;
 import com.zurrtum.create.content.contraptions.glue.SuperGlueItem;
 import com.zurrtum.create.content.contraptions.minecart.MinecartCouplingItem;
 import com.zurrtum.create.content.contraptions.mounted.CartAssemblerBlockItem;
+import com.zurrtum.create.content.contraptions.mounted.MinecartContraptionDispenseBehavior;
 import com.zurrtum.create.content.contraptions.mounted.MinecartContraptionItem;
 import com.zurrtum.create.content.decoration.MetalScaffoldingBlockItem;
 import com.zurrtum.create.content.decoration.bracket.BracketBlockItem;
@@ -60,6 +61,7 @@ import com.zurrtum.create.foundation.item.TagDependentIngredientItem;
 import com.zurrtum.create.foundation.item.UncontainableBlockItem;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.references.BlockItemId;
 import net.minecraft.resources.Identifier;
@@ -1955,15 +1957,15 @@ public class AllItems {
         AllBlocks.COPYCAT_PANEL
     );
 
-    public static final BucketItem HONEY_BUCKET = AllFluidEntries.HONEY.bucket = (BucketItem) registerItem(
+    public static final BucketItem HONEY_BUCKET = (BucketItem) registerItem(
         AllItemIds.HONEY_BUCKET,
         AllFluids::honeyBucket,
-        new Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+        new Properties().craftRemainder(Items.BUCKET).stacksTo(1).dispensed(DispenseBehaviorIds.FILLED_BUCKET)
     );
-    public static final BucketItem CHOCOLATE_BUCKET = AllFluidEntries.CHOCOLATE.bucket = (BucketItem) registerItem(
+    public static final BucketItem CHOCOLATE_BUCKET = (BucketItem) registerItem(
         AllItemIds.CHOCOLATE_BUCKET,
         AllFluids::chocolateBucket,
-        new Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+        new Properties().craftRemainder(Items.BUCKET).stacksTo(1).dispensed(DispenseBehaviorIds.FILLED_BUCKET)
     );
 
     public static final VerticalGearboxItem VERTICAL_GEARBOX = (VerticalGearboxItem) registerItem(
@@ -2052,13 +2054,16 @@ public class AllItems {
     );
     public static final MinecartContraptionItem MINECART_CONTRAPTION = (MinecartContraptionItem) registerItem(
         AllItemIds.MINECART_CONTRAPTION,
-        MinecartContraptionItem::rideable
+        MinecartContraptionItem::rideable,
+        new Properties().dispensed(MinecartContraptionDispenseBehavior.KEY)
     );
     public static final MinecartContraptionItem FURNACE_MINECART_CONTRAPTION = (MinecartContraptionItem) registerItem(AllItemIds.FURNACE_MINECART_CONTRAPTION,
-        MinecartContraptionItem::furnace
+        MinecartContraptionItem::furnace,
+        new Properties().dispensed(MinecartContraptionDispenseBehavior.KEY)
     );
     public static final MinecartContraptionItem CHEST_MINECART_CONTRAPTION = (MinecartContraptionItem) registerItem(AllItemIds.CHEST_MINECART_CONTRAPTION,
-        MinecartContraptionItem::chest
+        MinecartContraptionItem::chest,
+        new Properties().dispensed(MinecartContraptionDispenseBehavior.KEY)
     );
     public static final Item CINDER_FLOUR = registerItem(AllItemIds.CINDER_FLOUR);
     public static final Item BAR_OF_CHOCOLATE = registerItem(
@@ -2287,17 +2292,15 @@ public class AllItems {
         CardboardSwordItem::new,
         new Properties().cookingFuel(AllFuelTimes.CARDBOARD).durability(AllToolMaterials.CARDBOARD.durability())
             .repairable(AllToolMaterials.CARDBOARD.repairItems())
-            .enchantable(AllToolMaterials.CARDBOARD.enchantmentValue()).component(
-                DataComponents.TOOL, new Tool(
+            .enchantable(AllToolMaterials.CARDBOARD.enchantmentValue()).delayedComponent(
+                DataComponents.TOOL, provider -> new Tool(
                     List.of(
                         Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F),
                         Rule.overrideSpeed(
-                            BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK)
-                                .getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE
+                            provider.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE
                         ),
                         Rule.overrideSpeed(
-                            BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK)
-                                .getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F
+                            provider.getOrThrow(BlockTags.SWORD_EFFICIENT), 1.5F
                         )
                     ), 1.0F, 2, false
                 )

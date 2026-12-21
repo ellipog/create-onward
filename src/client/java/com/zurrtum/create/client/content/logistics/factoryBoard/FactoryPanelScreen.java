@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.logistics.factoryBoard;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
 import com.zurrtum.create.client.catnip.gui.element.GuiGameElement;
@@ -546,7 +548,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
                 if (itemStack.stack.isEmpty()) {
                     return true;
                 }
-                itemStack.count = Mth.clamp(
+                itemStack.count = Clamp.clamp(
                     (int) (itemStack.count + Math.signum(scrollY) * (minecraft.hasShiftDown() ?
                         10 : 1)), 1, 64
                 );
@@ -559,7 +561,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
             int outputY = y + 48;
             if (mouseX >= outputX && mouseX < outputX + 16 && mouseY >= outputY && mouseY < outputY + 16) {
                 BigItemStack itemStack = outputConfig;
-                itemStack.count = Mth.clamp(
+                itemStack.count = Clamp.clamp(
                     (int) (itemStack.count + Math.signum(scrollY) * (minecraft.hasShiftDown() ?
                         10 : 1)), 1, 64
                 );

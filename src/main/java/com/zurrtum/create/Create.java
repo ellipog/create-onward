@@ -7,6 +7,7 @@ import com.zurrtum.create.api.registry.CreateRegistries;
 import com.zurrtum.create.api.registry.CreateRegistryKeys;
 import com.zurrtum.create.api.stress.BlockStressValues;
 import com.zurrtum.create.compat.CompatMod;
+import com.zurrtum.create.content.contraptions.mounted.MinecartContraptionDispenseBehavior;
 import com.zurrtum.create.content.decoration.encasing.EncasingRegistry;
 import com.zurrtum.create.content.equipment.armor.AllArmorMaterials;
 import com.zurrtum.create.content.equipment.armor.AllEquipmentAssetKeys;
@@ -39,9 +40,10 @@ import org.slf4j.Logger;
 
 public class Create implements ModInitializer {
     public static final String MOD_ID = "create";
-    public static final String NAME = "Create";
+    public static final String CONTAINER_ID = "gearwright";
+    public static final String NAME = "Gearwright";
     public static final Logger LOGGER = LogUtils.getLogger();
-    public static final String VERSION = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow().getMetadata()
+    public static final String VERSION = FabricLoader.getInstance().getModContainer(CONTAINER_ID).orElseThrow().getMetadata()
         .getVersion().getFriendlyString().split("\\+")[0];
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     public static boolean Lazy;
@@ -131,6 +133,7 @@ public class Create implements ModInitializer {
         AllFeatures.register();
         AllPlacedFeatures.register();
         AllPlacementModifiers.register();
+        MinecartContraptionDispenseBehavior.register();
         AllMountedDispenseItemBehaviors.register();
         AllBlockSpoutingBehaviours.register();
         AllDataComponentPredicates.register();

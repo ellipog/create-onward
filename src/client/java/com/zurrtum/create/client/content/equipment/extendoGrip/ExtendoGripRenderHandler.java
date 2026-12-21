@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.equipment.extendoGrip;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.math.Axis;
@@ -31,7 +33,7 @@ public class ExtendoGripRenderHandler {
 
     public static void tick(Minecraft mc) {
         lastMainHandAnimation = mainHandAnimation;
-        mainHandAnimation *= Mth.clamp(mainHandAnimation, 0.8f, 0.99f);
+        mainHandAnimation *= Clamp.clamp(mainHandAnimation, 0.8f, 0.99f);
 
         holding = false;
         LocalPlayer player = mc.player;

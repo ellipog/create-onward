@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.trains.entity;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.serialization.*;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.catnip.data.Couple;
@@ -114,7 +116,7 @@ public class Navigation {
                 signalScout.position = leadingPoint.position;
 
                 double brakingDistanceNoFlicker = brakingDistance + 3 - brakingDistance % 3;
-                double scanDistance = Mth.clamp(brakingDistanceNoFlicker, preDepartureLookAhead, distanceToDestination);
+                double scanDistance = Clamp.clamp(brakingDistanceNoFlicker, preDepartureLookAhead, distanceToDestination);
 
                 MutableDouble crossSignalDistanceTracker = new MutableDouble(-1);
                 MutableObject<@Nullable Pair<UUID, Boolean>> trackingCrossSignal = new MutableObject<>(null);
@@ -661,7 +663,7 @@ public class Navigation {
 
         double distanceToNode2 = forward ? initialEdge.getLength() - startingPoint.position : startingPoint.position;
 
-        int signalWeight = Mth.clamp(ticksWaitingForSignal * 2, Train.Penalties.RED_SIGNAL, 200);
+        int signalWeight = Clamp.clamp(ticksWaitingForSignal * 2, Train.Penalties.RED_SIGNAL, 200);
 
         // Apply penalties to initial edge
         int initialPenalty = 0;

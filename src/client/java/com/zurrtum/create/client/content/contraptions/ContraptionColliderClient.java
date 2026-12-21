@@ -1,5 +1,8 @@
 package com.zurrtum.create.client.content.contraptions;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllSynchedDatas;
 import com.zurrtum.create.api.behaviour.interaction.MovingInteractionBehaviour;
 import com.zurrtum.create.catnip.math.VecHelper;
@@ -232,7 +235,7 @@ public class ContraptionColliderClient {
                     entity.getX(),
                     entity.getY(),
                     entity.getZ(),
-                    SoundEvents.SLIME_BLOCK_FALL,
+                    BlockSounds.event(entity.level(), BlockSoundSets.SLIME_BLOCK, BlockSoundSet::fallSound),
                     SoundSource.BLOCKS,
                     0.5f,
                     1

@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.contraptions.actors.roller;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlockTags;
 import com.zurrtum.create.AllDamageSources;
 import com.zurrtum.create.catnip.data.Couple;
@@ -69,7 +71,7 @@ public class RollerMovementBehaviour extends BlockBreakingMovementBehaviour {
 
     @Override
     protected float getBlockBreakingSpeed(MovementContext context) {
-        return Mth.clamp(super.getBlockBreakingSpeed(context) * 1.5f, 1 / 128.0f, 16.0f);
+        return Clamp.clamp(super.getBlockBreakingSpeed(context) * 1.5f, 1 / 128.0f, 16.0f);
     }
 
     @Override

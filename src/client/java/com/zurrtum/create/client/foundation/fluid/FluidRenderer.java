@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.foundation.fluid;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -99,7 +101,7 @@ public class FluidRenderer {
 
         float hMin = -radius;
         float y = inbound ? 1 : 0.5f;
-        float yMin = y - Mth.clamp(progress * 0.5f, 0, 1);
+        float yMin = y - Clamp.clamp(progress * 0.5f, 0, 1);
 
         for (int i = 0; i < 4; i++) {
             renderFlowingTiledFace(

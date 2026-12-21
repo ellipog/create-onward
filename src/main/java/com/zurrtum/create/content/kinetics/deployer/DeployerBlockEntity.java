@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.deployer;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.serialization.Codec;
 import com.zurrtum.create.*;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -171,7 +173,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
     }
 
     public int getTimerSpeed() {
-        return (int) (getSpeed() == 0 ? 0 : Mth.clamp(Math.abs(getSpeed() * 2), 8, 512));
+        return (int) (getSpeed() == 0 ? 0 : Clamp.clamp(Math.abs(getSpeed() * 2), 8, 512));
     }
 
     @Override

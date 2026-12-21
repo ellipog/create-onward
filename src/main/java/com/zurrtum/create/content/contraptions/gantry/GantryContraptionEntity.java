@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.contraptions.gantry;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllClientHandle;
 import com.zurrtum.create.AllEntityTypes;
@@ -126,7 +128,7 @@ public class GantryContraptionEntity extends AbstractContraptionEntity {
         }
 
         if (sequencedOffsetLimit >= 0) {
-            pinionMovementSpeed = (float) Mth.clamp(pinionMovementSpeed, -sequencedOffsetLimit, sequencedOffsetLimit);
+            pinionMovementSpeed = (float) Clamp.clamp(pinionMovementSpeed, -sequencedOffsetLimit, sequencedOffsetLimit);
         }
         movementVec = Vec3.atLowerCornerOf(direction.getUnitVec3i()).scale(pinionMovementSpeed);
 

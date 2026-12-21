@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.trains.station;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
@@ -355,7 +357,7 @@ public class StationScreen extends AbstractStationScreen {
         AllGuiTextures.STATION_TEXTBOX_BOTTOM.render(graphics, x + 21, y + 86);
 
         ms.pushMatrix();
-        ms.translate(Mth.clamp(position + offset - 13, 25, 159), 0);
+        ms.translate(Clamp.clamp(position + offset - 13, 25, 159), 0);
         AllGuiTextures.STATION_TEXTBOX_SPEECH.render(graphics, x, y + 38);
         ms.popMatrix();
 

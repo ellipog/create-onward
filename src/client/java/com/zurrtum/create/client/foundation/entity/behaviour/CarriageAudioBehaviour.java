@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.foundation.entity.behaviour;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.AllSoundEvents.SoundEntry;
 import com.zurrtum.create.api.behaviour.EntityBehaviour;
@@ -205,8 +207,8 @@ public class CarriageAudioBehaviour extends EntityBehaviour<CarriageContraptionE
 
         volume = Math.min(volume, distanceFactor.getValue() / 800);
 
-        float pitch = Mth.clamp(speedFactor.getValue() * 2 + 0.25f, 0.75f, 1.95f) - pitchModifier;
-        //		float pitch2 = Mth.clamp(speedFactor.getValue() * 2, 0.75f, 1.25f) - pitchModifier;
+        float pitch = Clamp.clamp(speedFactor.getValue() * 2 + 0.25f, 0.75f, 1.95f) - pitchModifier;
+        //		float pitch2 = Clamp.clamp(speedFactor.getValue() * 2, 0.75f, 1.25f) - pitchModifier;
 
         minecartEsqueSound.setPitch(pitch * 1.5f);
 
@@ -271,8 +273,8 @@ public class CarriageAudioBehaviour extends EntityBehaviour<CarriageContraptionE
 
         sharedHonkSound = playIfMissing(mc, sharedHonkSound, continuousSound.getMainEvent(), true);
         sharedHonkSound.setLocation(soundLocation);
-        float fadeout = Mth.clamp((3 - train.honkTicks) / 3.0f, 0, 1);
-        float fadein = Mth.clamp((train.honkTicks - 17) / 3.0f, 0, 1);
+        float fadeout = Clamp.clamp((3 - train.honkTicks) / 3.0f, 0, 1);
+        float fadein = Clamp.clamp((train.honkTicks - 17) / 3.0f, 0, 1);
         sharedHonkSound.setVolume(1 - fadeout - fadein);
         sharedHonkSound.setPitch(honkPitch);
 

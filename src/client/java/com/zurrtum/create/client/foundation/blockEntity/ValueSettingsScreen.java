@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.foundation.blockEntity;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.platform.Window;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
@@ -153,7 +155,7 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
             "gui.value_settings.release_to_confirm",
             Component.keybind("key.use")
         );
-        double fadeIn = Math.pow(Mth.clamp((ticksOpen + partialTicks) / 4.0, 0, 1), 1);
+        double fadeIn = Math.pow(Clamp.clamp((ticksOpen + partialTicks) / 4.0, 0, 1), 1);
 
         int fattestLabel = Math.max(font.width(tip), font.width(title));
         if (iconMode) {
@@ -351,7 +353,7 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
         boolean milestonesOnly = minecraft.hasShiftDown();
         ValueSettings closest = getClosestCoordinate(milestonesOnly, (int) pMouseX, (int) pMouseY);
         int column = closest.value() + (int) Math.signum(pScrollY) * (milestonesOnly ? board.milestoneInterval() : 1);
-        column = Mth.clamp(column, 0, board.maxValue());
+        column = Clamp.clamp(column, 0, board.maxValue());
         if (column == closest.value()) {
             return false;
         }

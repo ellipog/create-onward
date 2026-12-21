@@ -3,6 +3,7 @@ package com.zurrtum.create.content.fluids;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllFluids;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
@@ -20,14 +21,17 @@ public class AllFlowCollision {
         Flow.put(new FlowEntry(Fluids.WATER, Fluids.LAVA), Blocks.COBBLESTONE.defaultBlockState());
         Flow.put(new FlowEntry(Fluids.LAVA, AllFluids.HONEY), AllBlocks.LIMESTONE.defaultBlockState());
         Flow.put(new FlowEntry(Fluids.LAVA, AllFluids.CHOCOLATE), AllBlocks.SCORIA.defaultBlockState());
-        Spill.put(new SpillEntry(Fluids.LAVA, Fluids.WATER), Blocks.OBSIDIAN.defaultBlockState());
-        Spill.put(new SpillEntry(Fluids.FLOWING_LAVA, Fluids.WATER), Blocks.COBBLESTONE.defaultBlockState());
-        Spill.put(new SpillEntry(Fluids.WATER, Fluids.LAVA), Blocks.STONE.defaultBlockState());
-        Spill.put(new SpillEntry(Fluids.FLOWING_WATER, Fluids.LAVA), Blocks.COBBLESTONE.defaultBlockState());
-        Spill.put(new SpillEntry(AllFluids.HONEY, Fluids.LAVA), AllBlocks.LIMESTONE.defaultBlockState());
-        Spill.put(new SpillEntry(AllFluids.CHOCOLATE, Fluids.LAVA), AllBlocks.SCORIA.defaultBlockState());
-        Spill.put(new SpillEntry(Fluids.FLOWING_LAVA, AllFluids.HONEY), AllBlocks.LIMESTONE.defaultBlockState());
-        Spill.put(new SpillEntry(Fluids.FLOWING_LAVA, AllFluids.CHOCOLATE), AllBlocks.SCORIA.defaultBlockState());
+        spill(Fluids.LAVA, Fluids.WATER, Blocks.OBSIDIAN, Blocks.COBBLESTONE);
+        spill(Fluids.LAVA, AllFluids.HONEY, Blocks.OBSIDIAN, AllBlocks.LIMESTONE);
+        spill(Fluids.LAVA, AllFluids.CHOCOLATE, Blocks.OBSIDIAN, AllBlocks.SCORIA);
+        spill(Fluids.WATER, Fluids.LAVA, Blocks.STONE, Blocks.COBBLESTONE);
+        spill(AllFluids.HONEY, Fluids.LAVA, AllBlocks.LIMESTONE, AllBlocks.LIMESTONE);
+        spill(AllFluids.CHOCOLATE, Fluids.LAVA, AllBlocks.SCORIA, AllBlocks.SCORIA);
+    }
+
+    private static void spill(Fluid worldFluid, Fluid pipeFluid, Block fromSource, Block fromFlowing) {
+        Spill.put(new SpillEntry(worldFluid, true, pipeFluid), fromSource.defaultBlockState());
+        Spill.put(new SpillEntry(worldFluid, false, pipeFluid), fromFlowing.defaultBlockState());
     }
 
     private static abstract class Entry {
@@ -53,10 +57,7 @@ public class AllFlowCollision {
         }
     }
 
-    public static class SpillEntry extends Entry {
-        public SpillEntry(Fluid worldFluid, Fluid pipeFluid) {
-            super(worldFluid, pipeFluid);
-        }
+    public record SpillEntry(Fluid worldFluid, boolean worldSource, Fluid pipeFluid) {
     }
 
     public static class FlowEntry extends Entry {

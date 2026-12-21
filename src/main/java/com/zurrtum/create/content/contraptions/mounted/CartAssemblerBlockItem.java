@@ -1,5 +1,8 @@
 package com.zurrtum.create.content.contraptions.mounted;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.redstone.rail.ControllerRailBlock;
 import com.zurrtum.create.foundation.advancement.AdvancementBehaviour;
@@ -7,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +31,7 @@ public class CartAssemblerBlockItem extends BlockItem {
     public InteractionResult useOn(UseOnContext context) {
         if (tryPlaceAssembler(context)) {
             context.getLevel()
-                .playSound(null, context.getClickedPos(), SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1, 1);
+                .playSound(null, context.getClickedPos(), BlockSounds.event(context.getLevel(), BlockSoundSets.STONE, BlockSoundSet::placeSound), SoundSource.BLOCKS, 1, 1);
             return InteractionResult.SUCCESS;
         }
         return super.useOn(context);

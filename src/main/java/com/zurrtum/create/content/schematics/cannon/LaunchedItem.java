@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.schematics.cannon;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.serialization.Codec;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.Create;
@@ -200,7 +202,7 @@ public abstract class LaunchedItem {
             casings = new CasingType[length];
             for (int i = 0; i < casings.length; i++) {
                 casings[i] = i >= intArray.length ? CasingType.NONE :
-                    CasingType.values()[Mth.clamp(intArray[i], 0, CasingType.values().length - 1)];
+                    CasingType.values()[Clamp.clamp(intArray[i], 0, CasingType.values().length - 1)];
             }
             super.read(view, holderGetter);
         }

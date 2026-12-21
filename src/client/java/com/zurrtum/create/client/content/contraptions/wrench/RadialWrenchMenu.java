@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.contraptions.wrench;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.zurrtum.create.AllBlocks;
@@ -168,7 +170,7 @@ public class RadialWrenchMenu extends AbstractSimiScreen {
             state = state.cycle(property);
         }
 
-        offset = Mth.clamp(offset, 0, states.size() - 1);
+        offset = Clamp.clamp(offset, 0, states.size() - 1);
         selectedStateIndex = offset == 0 ? 0 : states.size() - offset;
     }
 

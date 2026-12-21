@@ -1,5 +1,7 @@
 package com.zurrtum.create.foundation.blockEntity;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
@@ -10,7 +12,7 @@ import net.minecraft.world.level.BlockGetter;
 public class ComparatorUtil {
 
     public static int fractionToRedstoneLevel(double frac) {
-        return Mth.floor(Mth.clamp(frac * 14 + (frac > 0 ? 1 : 0), 0, 15));
+        return Mth.floor(Clamp.clamp(frac * 14 + (frac > 0 ? 1 : 0), 0, 15));
     }
 
     public static int levelOfSmartFluidTank(BlockGetter world, BlockPos pos) {

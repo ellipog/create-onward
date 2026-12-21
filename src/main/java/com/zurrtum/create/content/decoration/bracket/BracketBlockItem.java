@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.decoration.bracket;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,7 +66,7 @@ public class BracketBlockItem extends BlockItem {
             return InteractionResult.SUCCESS;
         }
 
-        world.playSound(null, pos, newBracket.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.75f, 1);
+        BlockSounds.play(world, null, pos, newBracket.getSounds(world).placeSound(), SoundSource.BLOCKS, 0.75f, 1);
         behaviour.applyBracket(newBracket);
 
         if (player == null || !player.isCreative()) {

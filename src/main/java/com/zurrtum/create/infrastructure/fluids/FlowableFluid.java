@@ -2,30 +2,41 @@ package com.zurrtum.create.infrastructure.fluids;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.WaterFluid;
-import org.jspecify.annotations.Nullable;
 
-public abstract class FlowableFluid extends WaterFluid {
+public class FlowableFluid extends WaterFluid {
+    private final FluidEntry entry;
+
+    public FlowableFluid(FluidEntry entry, Properties properties) {
+        super(properties);
+        this.entry = entry;
+    }
+
+    public FluidEntry getEntry() {
+        return entry;
+    }
+
     @Override
     public void animateTick(Level world, BlockPos pos, FluidState state, RandomSource random) {
     }
 
     @Override
-    @Nullable
-    public ParticleOptions getDripParticle() {
-        return null;
+    public BlockState createLegacyBlock(FluidState state) {
+        if (entry.block == null) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        return entry.block.defaultBlockState().setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
     }
 
     @Override
@@ -36,10 +47,8 @@ public abstract class FlowableFluid extends WaterFluid {
         Direction direction,
         FluidState fluidState
     ) {
-        if (state.getBlock() instanceof LiquidBlockContainer fluidFillable) {
-            fluidFillable.placeLiquid(world, pos, state, fluidState);
-        } else if (state.getFluidState().isEmpty()) {
-            world.setBlock(pos, fluidState.createLegacyBlock(), Block.UPDATE_ALL);
+        if (state.getBlock() instanceof LiquidBlockContainer || state.getFluidState().isEmpty()) {
+            super.spreadTo(world, pos, state, direction, fluidState);
         }
     }
 
@@ -68,7 +77,7 @@ public abstract class FlowableFluid extends WaterFluid {
         FluidState state,
         BlockGetter world,
         BlockPos pos,
-        Fluid fluid,
+        FluidState other,
         Direction direction
     ) {
         return false;

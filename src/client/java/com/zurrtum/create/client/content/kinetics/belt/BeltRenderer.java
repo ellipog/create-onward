@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.kinetics.belt;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.math.Axis;
@@ -348,7 +350,7 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity, BeltRe
         if (verticalMovement != 0) {
             offsetVec = offsetVec.add(0, verticalMovement, 0);
         }
-        boolean onSlope = state.slope != BeltSlope.HORIZONTAL && Mth.clamp(
+        boolean onSlope = state.slope != BeltSlope.HORIZONTAL && Clamp.clamp(
             offset,
             0.5f,
             state.beltLength - 0.5f

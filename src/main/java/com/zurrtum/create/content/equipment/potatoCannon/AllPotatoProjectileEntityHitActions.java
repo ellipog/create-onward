@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.equipment.potatoCannon;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -159,7 +161,7 @@ public class AllPotatoProjectileEntityHitActions {
 
             for (int teleportTry = 0; teleportTry < 16; ++teleportTry) {
                 double teleportX = entityX + (livingEntity.getRandom().nextDouble() - 0.5D) * teleportDiameter;
-                double teleportY = Mth.clamp(
+                double teleportY = Clamp.clamp(
                     entityY + (livingEntity.getRandom().nextInt((int) teleportDiameter) - (int) (teleportDiameter / 2)),
                     0.0D,
                     level.getHeight() - 1

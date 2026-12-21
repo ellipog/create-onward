@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.trains.track;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllItemTags;
 import com.zurrtum.create.AllItems;
@@ -23,7 +25,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -125,17 +127,7 @@ public class TrackBlockItem extends BlockItem {
             player.setItemInHand(pContext.getHand(), stack);
         }
 
-        SoundType soundtype = state.getSoundType();
-        if (soundtype != null) {
-            level.playSound(
-                null,
-                pos,
-                soundtype.getPlaceSound(),
-                SoundSource.BLOCKS,
-                (soundtype.getVolume() + 1.0F) / 2.0F,
-                soundtype.getPitch() * 0.8F
-            );
-        }
+        BlockSounds.playPlace(level, null, pos, state);
 
         return InteractionResult.SUCCESS;
     }

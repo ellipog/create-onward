@@ -1,5 +1,8 @@
 package com.zurrtum.create.content.kinetics.belt.item;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllAdvancements;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllDataComponents;
@@ -18,7 +21,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -103,7 +105,7 @@ public class BeltConnectorItem extends BlockItem {
         world.playSound(
             null,
             BlockPos.containing(VecHelper.getCenterOf(start.offset(end)).scale(0.5f)),
-            SoundEvents.WOOL_PLACE,
+            BlockSounds.event(world, BlockSoundSets.WOOL, BlockSoundSet::placeSound),
             SoundSource.BLOCKS,
             0.5F,
             1.0F
@@ -241,7 +243,7 @@ public class BeltConnectorItem extends BlockItem {
         world.playSound(
             null,
             BlockPos.containing(VecHelper.getCenterOf(start.offset(end)).scale(0.5f)),
-            SoundEvents.WOOL_PLACE,
+            BlockSounds.event(world, BlockSoundSets.WOOL, BlockSoundSet::placeSound),
             SoundSource.BLOCKS,
             0.5F,
             1.0F

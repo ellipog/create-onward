@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.steamEngine;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllAdvancements;
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllBlocks;
@@ -97,7 +99,7 @@ public class SteamEngineBlockEntity extends SmartBlockEntity {
             facing = blockState.getValue(SteamEngineBlock.FACING);
         }
 
-        float efficiency = Mth.clamp(tank.boiler.getEngineEfficiency(tank.getTotalTankSize()), 0, 1);
+        float efficiency = Clamp.clamp(tank.boiler.getEngineEfficiency(tank.getTotalTankSize()), 0, 1);
         if (efficiency > 0) {
             award(AllAdvancements.STEAM_ENGINE);
         }

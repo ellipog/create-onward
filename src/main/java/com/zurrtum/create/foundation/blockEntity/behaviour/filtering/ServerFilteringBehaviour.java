@@ -1,5 +1,7 @@
 package com.zurrtum.create.foundation.blockEntity.behaviour.filtering;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -141,7 +143,7 @@ public class ServerFilteringBehaviour extends BlockEntityBehaviour<SmartBlockEnt
         if (getValueSettings().equals(settings)) {
             return;
         }
-        count = Mth.clamp(settings.value(), 1, getMaxStackSize());
+        count = Clamp.clamp(settings.value(), 1, getMaxStackSize());
         upTo = settings.row() == 0;
         blockEntity.setChanged();
         blockEntity.sendData();

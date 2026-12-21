@@ -87,7 +87,7 @@ public class DebugInformation {
         FabricLoader.getInstance().getAllMods().forEach(mod -> {
             ModMetadata meta = mod.getMetadata();
             String id = meta.getId();
-            if (!id.equals(Create.MOD_ID) && !id.equals("fabric-api") && !id.equals("minecraft") && !id.equals(
+            if (!id.equals(Create.CONTAINER_ID) && !id.equals("fabric-api") && !id.equals("minecraft") && !id.equals(
                 "flywheel")) {
                 String name = meta.getName();
                 String version = meta.getVersion().toString();

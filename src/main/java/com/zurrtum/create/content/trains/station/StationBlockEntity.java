@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.trains.station;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+
 import com.zurrtum.create.*;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
@@ -51,7 +53,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -352,15 +354,7 @@ public class StationBlockEntity extends SmartBlockEntity implements Transformabl
         bogeyAnchor = ProperWaterloggedBlock.withWater(level, bogeyAnchor, pos);
         level.setBlock(targetPos, bogeyAnchor, Block.UPDATE_ALL);
         player.sendOverlayMessage(Component.translatable("create.train_assembly.bogey_created"));
-        SoundType soundtype = bogeyAnchor.getSoundType();
-        level.playSound(
-            null,
-            pos,
-            soundtype.getPlaceSound(),
-            SoundSource.BLOCKS,
-            (soundtype.getVolume() + 1.0F) / 2.0F,
-            soundtype.getPitch() * 0.8F
-        );
+        BlockSounds.playPlace(level, null, pos, bogeyAnchor);
 
         if (!player.isCreative()) {
             ItemStack itemInHand = player.getItemInHand(hand);

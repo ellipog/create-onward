@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.flywheel.impl.task;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.client.flywheel.impl.FlwConfig;
 import net.minecraft.util.Mth;
 
@@ -24,7 +26,7 @@ public final class FlwTaskExecutor {
      * Returns the "optimal" number of threads to be used for tasks. This will always return at least one thread.
      */
     private static int getOptimalThreadCount() {
-        return Mth.clamp(Math.max(getMaxThreadCount() / 3, getMaxThreadCount() - 6), 1, 10);
+        return Clamp.clamp(Math.max(getMaxThreadCount() / 3, getMaxThreadCount() - 6), 1, 10);
     }
 
     private static int getMaxThreadCount() {
@@ -60,7 +62,7 @@ public final class FlwTaskExecutor {
             if (threadCount < 0) {
                 threadCount = getOptimalThreadCount();
             } else {
-                threadCount = Mth.clamp(threadCount, 1, getMaxThreadCount());
+                threadCount = Clamp.clamp(threadCount, 1, getMaxThreadCount());
             }
 
             ParallelTaskExecutor executor = new ParallelTaskExecutor("Flywheel", threadCount);

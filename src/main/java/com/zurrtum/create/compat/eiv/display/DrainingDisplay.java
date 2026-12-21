@@ -51,7 +51,7 @@ public class DrainingDisplay extends CreateDisplay {
         for (Fluid fluid : BuiltInRegistries.FLUID) {
             FluidState fluidState = fluid.defaultFluidState();
             if (fluid.isSource(fluidState)) {
-                Item bucket = fluid.getBucket();
+                Item bucket = BuiltInRegistries.ITEM.getValueOrThrow(fluid.getBucket());
                 if (bucket == Items.AIR) {
                     continue;
                 }

@@ -252,11 +252,10 @@ public class LayeredOreFeature implements Feature {
         if (!pTargetState.target().test(pState, pMatablePos, pRandom)) {
             return false;
         }
-        if (AbstractOreFeature.shouldSkipAirCheck(pRandom, discardChanceOnAirExposure)) {
-            return true;
-        }
-
-        return !AbstractOreFeature.isAdjacentToAir(pAdjacentStateAccessor, pMatablePos);
+        return AbstractOreFeature.shouldSkipAirCheck(
+            pRandom,
+            discardChanceOnAirExposure
+        ) || !AbstractOreFeature.isAdjacentToAir(pAdjacentStateAccessor, pMatablePos);
     }
 
     private record TemporaryLayerEntry(Layer layer, float size) {

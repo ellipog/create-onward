@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.logistics;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.content.trains.schedule.DestinationSuggestions;
@@ -87,7 +89,7 @@ public class AddressEditBox extends EditBox {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (destinationSuggestions.mouseScrolled(Mth.clamp(scrollY, -1.0D, 1.0D))) {
+        if (destinationSuggestions.mouseScrolled(Clamp.clamp(scrollY, -1.0D, 1.0D))) {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);

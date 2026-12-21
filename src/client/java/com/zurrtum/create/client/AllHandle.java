@@ -1,5 +1,7 @@
 package com.zurrtum.create.client;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.zurrtum.create.*;
 import com.zurrtum.create.AllParticleTypes;
@@ -1129,7 +1131,7 @@ public class AllHandle extends AllClientHandle {
         if (totalUnits == 0) {
             return;
         }
-        float fluidLevel = Mth.clamp(totalUnits / 162000, 0, 1);
+        float fluidLevel = Clamp.clamp(totalUnits / 162000, 0, 1);
         float rim = 2 / 16.0f;
         float space = 12 / 16.0f;
         BlockPos pos = blockEntity.getBlockPos();

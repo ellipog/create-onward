@@ -1,5 +1,9 @@
 package com.zurrtum.create.content.fluids.tank;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
+import com.zurrtum.create.foundation.block.BlockSounds;
+
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
@@ -21,7 +25,7 @@ import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -157,7 +161,7 @@ public class FluidTankItem extends BlockItem {
             ctx,
             0.1f,
             1.5f,
-            SILENCED_METAL.getPlaceSound()
+            BlockSounds.event(BlockSounds.get(world, BlockSoundSets.METAL).placeSound())
         );
         for (int xOffset = 0; xOffset < width; xOffset++) {
             for (int zOffset = 0; zOffset < width; zOffset++) {
@@ -170,15 +174,4 @@ public class FluidTankItem extends BlockItem {
             }
         }
     }
-
-    // Tanks are less noisy when placed in batch
-    public static final SoundType SILENCED_METAL = new SoundType(
-        0.1F,
-        1.5F,
-        SoundEvents.METAL_BREAK,
-        SoundEvents.METAL_STEP,
-        SoundEvents.METAL_PLACE,
-        SoundEvents.METAL_HIT,
-        SoundEvents.METAL_FALL
-    );
 }

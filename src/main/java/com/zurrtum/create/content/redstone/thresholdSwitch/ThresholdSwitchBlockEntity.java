@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.redstone.thresholdSwitch;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.catnip.math.BlockFace;
@@ -199,7 +201,7 @@ public class ThresholdSwitchBlockEntity extends SmartBlockEntity implements Clea
             return;
         }
 
-        currentLevel = Mth.clamp(currentLevel, currentMinLevel, currentMaxLevel);
+        currentLevel = Clamp.clamp(currentLevel, currentMinLevel, currentMaxLevel);
         changed = currentLevel != prevLevel;
 
         boolean previouslyPowered = redstoneState;

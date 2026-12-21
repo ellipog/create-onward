@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.trains.schedule;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.zurrtum.create.AllDataComponents;
@@ -429,7 +431,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
         }
 
         schedule.savedProgress =
-            schedule.entries.isEmpty() ? 0 : Mth.clamp(schedule.savedProgress, 0, schedule.entries.size() - 1);
+            schedule.entries.isEmpty() ? 0 : Clamp.clamp(schedule.savedProgress, 0, schedule.entries.size() - 1);
         resetProgress.active = schedule.savedProgress > 0;
         skipProgress.active = schedule.entries.size() > 1;
     }
@@ -463,7 +465,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
             if (schedule.savedProgress == i && !schedule.entries.isEmpty()) {
                 matrixStack.pushMatrix();
                 float expectedY = scrollOffset + topPos + yOffset + 4;
-                float actualY = Mth.clamp(expectedY, topPos + 18, topPos + 170);
+                float actualY = Clamp.clamp(expectedY, topPos + 18, topPos + 170);
                 matrixStack.translate(0, actualY);
                 (expectedY == actualY ? AllGuiTextures.SCHEDULE_POINTER :
                     AllGuiTextures.SCHEDULE_POINTER_OFFSCREEN).render(graphics, leftPos, 0);
@@ -1095,7 +1097,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
 
     @Override
     public boolean mouseScrolled(double pMouseX, double pMouseY, double pScrollX, double pScrollY) {
-        if (destinationSuggestions != null && destinationSuggestions.mouseScrolled(Mth.clamp(pScrollY, -1.0D, 1.0D))) {
+        if (destinationSuggestions != null && destinationSuggestions.mouseScrolled(Clamp.clamp(pScrollY, -1.0D, 1.0D))) {
             return true;
         }
         if (editingCondition != null || editingDestination != null) {
@@ -1162,7 +1164,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
         }
         if (max > 0) {
             chaseTarget -= pScrollY * 12;
-            chaseTarget = Mth.clamp(chaseTarget, 0, max);
+            chaseTarget = Clamp.clamp(chaseTarget, 0, max);
             scroll.chase((int) chaseTarget, 0.7f, Chaser.EXP);
         } else {
             scroll.chase(0, 0.7f, Chaser.EXP);

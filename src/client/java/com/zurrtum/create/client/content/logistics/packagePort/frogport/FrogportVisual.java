@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.logistics.packagePort.frogport;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.client.flywheel.api.instance.Instance;
 import com.zurrtum.create.client.flywheel.api.visual.ShaderLightVisual;
@@ -92,7 +94,7 @@ public class FrogportVisual extends AbstractBlockEntityVisual<FrogportBlockEntit
             ).subtract(0, animating && depositing ? 0 : 0.75, 0).subtract(Vec3.atCenterOf(blockEntity.getBlockPos()));
             tonguePitch = (float) Mth.atan2(diff.y, diff.multiply(1, 0, 1).length() + 3 / 16.0f) * Mth.RAD_TO_DEG;
             tongueLength = Math.max((float) diff.length(), 1);
-            headPitch = Mth.clamp(tonguePitch * 2, 60, 100);
+            headPitch = Clamp.clamp(tonguePitch * 2, 60, 100);
         }
 
         if (animating) {

@@ -44,7 +44,7 @@ public record AddedByAttribute(String modId) implements ItemAttribute {
 
     @Override
     public Object[] getTranslationParameters() {
-        ModContainer container = FabricLoader.getInstance().getModContainer(modId).orElse(null);
+        ModContainer container = FabricLoader.getInstance().getModContainer(modId.equals(com.zurrtum.create.Create.MOD_ID) ? com.zurrtum.create.Create.CONTAINER_ID : modId).orElse(null);
         String name = container == null ? StringUtils.capitalize(modId) : container.getMetadata().getName();
         return new Object[]{name};
     }

@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.contraptions.bearing;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllAdvancements;
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllClientHandle;
@@ -127,7 +129,7 @@ public class MechanicalBearingBlockEntity extends GeneratingKineticBlockEntity i
         }
         float angularSpeed = getAngularSpeed();
         if (sequencedAngleLimit >= 0) {
-            angularSpeed = (float) Mth.clamp(angularSpeed, -sequencedAngleLimit, sequencedAngleLimit);
+            angularSpeed = (float) Clamp.clamp(angularSpeed, -sequencedAngleLimit, sequencedAngleLimit);
         }
         return Mth.lerp(partialTicks, angle, angle + angularSpeed);
     }
@@ -274,7 +276,7 @@ public class MechanicalBearingBlockEntity extends GeneratingKineticBlockEntity i
         if (!(movedContraption != null && movedContraption.isStalled())) {
             float angularSpeed = getAngularSpeed();
             if (sequencedAngleLimit >= 0) {
-                angularSpeed = (float) Mth.clamp(angularSpeed, -sequencedAngleLimit, sequencedAngleLimit);
+                angularSpeed = (float) Clamp.clamp(angularSpeed, -sequencedAngleLimit, sequencedAngleLimit);
                 sequencedAngleLimit = Math.max(0, sequencedAngleLimit - Math.abs(angularSpeed));
             }
             angle = (angle + angularSpeed) % 360;

@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.fluids.tank;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
@@ -255,7 +257,7 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
         }
 
         if (soundevent != null && !onClient) {
-            float pitch = Mth.clamp(
+            float pitch = Clamp.clamp(
                 1 - 1.0f * fluidInTank.getAmount() / (FluidTankBlockEntity.getCapacityMultiplier() * 16),
                 0,
                 1

@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.contraptions.glue;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.google.common.base.Objects;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.catnip.math.VecHelper;
@@ -289,9 +291,9 @@ public class SuperGlueSelectionHandler {
             Vec3 motion = offset.normalize().scale(1 / 16.0f);
             if (fullBlock) {
                 offset = new Vec3(
-                    Mth.clamp(offset.x, -0.5, 0.5),
-                    Mth.clamp(offset.y, -0.5, 0.5),
-                    Mth.clamp(offset.z, -0.5, 0.5)
+                    Clamp.clamp(offset.x, -0.5, 0.5),
+                    Clamp.clamp(offset.y, -0.5, 0.5),
+                    Clamp.clamp(offset.z, -0.5, 0.5)
                 );
             }
             Vec3 particlePos = facePos.add(offset);

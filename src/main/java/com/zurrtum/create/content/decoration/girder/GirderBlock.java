@@ -1,5 +1,8 @@
 package com.zurrtum.create.content.decoration.girder;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllBlockTags;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
@@ -23,7 +26,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -102,7 +104,7 @@ public class GirderBlock extends Block implements SimpleWaterloggedBlock, IWrenc
                     )
             );
 
-            level.playSound(null, pos, SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.BLOCKS, 0.5f, 1.25f);
+            level.playSound(null, pos, BlockSounds.event(level, BlockSoundSets.NETHERITE_BLOCK, BlockSoundSet::hitSound), SoundSource.BLOCKS, 0.5f, 1.25f);
             if (!level.isClientSide() && !player.isCreative()) {
                 stack.shrink(1);
                 if (stack.isEmpty()) {
@@ -131,7 +133,7 @@ public class GirderBlock extends Block implements SimpleWaterloggedBlock, IWrenc
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : Fluids.EMPTY.defaultFluidState();
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : Fluids.EMPTY.defaultFluidState();
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.equipment.clipboard;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
@@ -93,7 +95,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
             if (content != null) {
                 currentPage = content.previouslyOpenedPage();
             }
-            currentPage = Mth.clamp(currentPage, 0, pages.size() - 1);
+            currentPage = Clamp.clamp(currentPage, 0, pages.size() - 1);
         }
         currentEntries = pages.get(currentPage);
         boolean startEmpty = currentEntries.isEmpty();
@@ -258,7 +260,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
 
     private void changePage(boolean next) {
         int previously = currentPage;
-        currentPage = Mth.clamp(currentPage + (next ? 1 : -1), 0, 50);
+        currentPage = Clamp.clamp(currentPage + (next ? 1 : -1), 0, 50);
         if (currentPage == previously) {
             return;
         }
@@ -791,8 +793,8 @@ public class ClipboardScreen extends AbstractSimiScreen {
         String s = current;
         int i = editContext.getCursorPos();
         int j = editContext.getSelectionPos();
-        i = Mth.clamp(i - offset, 0, s.length());
-        j = Mth.clamp(j - offset, 0, s.length());
+        i = Clamp.clamp(i - offset, 0, s.length());
+        j = Clamp.clamp(j - offset, 0, s.length());
 
         IntList intlist = new IntArrayList();
         List<LineInfo> list = Lists.newArrayList();

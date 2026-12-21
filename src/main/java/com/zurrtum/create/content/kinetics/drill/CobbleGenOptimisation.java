@@ -2,7 +2,6 @@ package com.zurrtum.create.content.kinetics.drill;
 
 import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.catnip.data.Pair;
-import com.zurrtum.create.foundation.fluid.FluidHelper;
 import com.zurrtum.create.infrastructure.fluids.FluidInteractionRegistry;
 import com.zurrtum.create.infrastructure.fluids.FluidInteractionRegistry.FluidInteraction;
 import com.zurrtum.create.infrastructure.fluids.FluidInteractionRegistry.HasFluidInteraction;
@@ -14,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import org.jspecify.annotations.Nullable;
@@ -69,7 +69,8 @@ public class CobbleGenOptimisation {
         Search:
         for (Map.Entry<Fluid, Pair<Direction, FluidState>> type : presentFluidTypes.entrySet()) {
             List<InteractionInformation> list = interactions.get(type.getKey());
-            FluidState state = FluidHelper.convertToFlowing(type.getValue().getSecond().getType()).defaultFluidState();
+            Fluid fluid = type.getKey();
+            FluidState state = fluid instanceof FlowingFluid flowing ? flowing.getFlowing(1) : fluid.defaultFluidState();
 
             if (list == null) {
                 continue;

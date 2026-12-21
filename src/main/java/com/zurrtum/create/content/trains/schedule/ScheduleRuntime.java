@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.trains.schedule;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.mojang.serialization.*;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllItems;
@@ -227,7 +229,7 @@ public class ScheduleRuntime {
     public void setSchedule(Schedule schedule, boolean auto) {
         reset();
         this.schedule = schedule;
-        currentEntry = Mth.clamp(schedule.savedProgress, 0, schedule.entries.size() - 1);
+        currentEntry = Clamp.clamp(schedule.savedProgress, 0, schedule.entries.size() - 1);
         paused = false;
         isAutoSchedule = auto;
         train.status.newSchedule();
@@ -291,7 +293,7 @@ public class ScheduleRuntime {
                 if (predictionTicks.size() > current && train.navigation.distanceStartedAt != 0) {
                     float predictedTime = predictionTicks.get(current);
                     if (predictedTime > 0) {
-                        predictedTime *= Mth.clamp(
+                        predictedTime *= Clamp.clamp(
                             train.navigation.distanceToDestination / train.navigation.distanceStartedAt,
                             0,
                             1

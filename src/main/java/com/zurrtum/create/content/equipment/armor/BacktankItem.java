@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.equipment.armor;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.foundation.item.LayeredArmorItem;
@@ -42,7 +44,7 @@ public class BacktankItem extends BlockItem {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(13.0F * Mth.clamp(getRemainingAir(stack) / (float) BacktankUtil.maxAir(stack), 0, 1));
+        return Math.round(13.0F * Clamp.clamp(getRemainingAir(stack) / (float) BacktankUtil.maxAir(stack), 0, 1));
     }
 
     @Override

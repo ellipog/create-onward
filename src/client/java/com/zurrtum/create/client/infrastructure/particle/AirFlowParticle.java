@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.infrastructure.particle;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.catnip.math.VecHelper;
 import com.zurrtum.create.content.kinetics.fan.AirCurrent;
 import com.zurrtum.create.content.kinetics.fan.IAirCurrentSource;
@@ -84,7 +86,7 @@ public class AirFlowParticle extends SimpleAnimatedParticle {
             if (type == null) {
                 setColor(0xEEEEEE);
                 setAlpha(0.25f);
-                selectSprite((int) Mth.clamp(distance / airCurrent.maxDistance * 8 + random.nextInt(4), 0, 7));
+                selectSprite((int) Clamp.clamp(distance / airCurrent.maxDistance * 8 + random.nextInt(4), 0, 7));
             } else {
                 type.morphAirFlow(access, random);
                 selectSprite(random.nextInt(3));

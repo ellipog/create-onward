@@ -1,5 +1,9 @@
 package com.zurrtum.create.content.kinetics.base;
 
+import com.zurrtum.create.foundation.block.BlockSounds;
+
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllBlockTags;
 import com.zurrtum.create.catnip.math.VecHelper;
 import com.zurrtum.create.foundation.utility.BlockHelper;
@@ -118,8 +122,8 @@ public abstract class BlockBreakingKineticBlockEntity extends KineticBlockEntity
         }
 
         float breakSpeed = getBreakSpeed();
-        destroyProgress += Mth.clamp((int) (breakSpeed / blockHardness), 1, 10 - destroyProgress);
-        level.playSound(null, worldPosition, stateToBreak.getSoundType().getHitSound(), SoundSource.BLOCKS, 0.25f, 1);
+        destroyProgress += Clamp.clamp((int) (breakSpeed / blockHardness), 1, 10 - destroyProgress);
+        BlockSounds.play(level, null, worldPosition, stateToBreak.getSounds(level).hitSound(), SoundSource.BLOCKS, 0.25f, 1);
 
         if (destroyProgress >= 10) {
             onBlockBroken(stateToBreak);

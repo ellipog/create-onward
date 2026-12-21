@@ -11,6 +11,7 @@ import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem;
 import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import com.zurrtum.create.foundation.advancement.AdvancementBehaviour;
+import com.zurrtum.create.foundation.block.BlockSounds;
 import com.zurrtum.create.foundation.block.BreakControlBlock;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
@@ -230,7 +231,7 @@ public class FactoryPanelBlock extends FaceAttachedHorizontalDirectionalBlock im
                     return;
                 }
                 player.sendOverlayMessage(Component.translatable("create.logistically_linked.connected"));
-                level.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS);
+                BlockSounds.play(level, null, pos, state.getSounds(level).placeSound(), SoundSource.BLOCKS, 1, 1);
                 if (player.isCreative()) {
                     return;
                 }

@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.kinetics.millstone;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllAdvancements;
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllRecipeTypes;
@@ -188,7 +190,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity implements Clearabl
     }
 
     public int getProcessingSpeed() {
-        return Mth.clamp((int) Math.abs(getSpeed() / 16.0f), 1, 512);
+        return Clamp.clamp((int) Math.abs(getSpeed() / 16.0f), 1, 512);
     }
 
     private boolean canProcess(ItemStack stack) {

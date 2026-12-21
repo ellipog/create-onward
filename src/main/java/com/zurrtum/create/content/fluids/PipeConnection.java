@@ -1,5 +1,7 @@
 package com.zurrtum.create.content.fluids;
 
+import com.zurrtum.create.catnip.math.Clamp;
+
 import com.zurrtum.create.AllClientHandle;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
@@ -225,7 +227,7 @@ public class PipeConnection {
             particleSplashNextTick = false;
         }
 
-        float flowSpeed = 1 / 32.0f + Mth.clamp(pressure.get(flow.inbound) / 128.0f, 0, 1) * 31 / 32.0f;
+        float flowSpeed = 1 / 32.0f + Clamp.clamp(pressure.get(flow.inbound) / 128.0f, 0, 1) * 31 / 32.0f;
         flow.progress.setValue(Math.min(flow.progress.getValue() + flowSpeed, 1));
         if (flow.progress.getValue() >= 1) {
             flow.complete = true;
