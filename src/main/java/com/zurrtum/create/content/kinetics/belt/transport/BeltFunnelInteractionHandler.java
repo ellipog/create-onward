@@ -82,6 +82,9 @@ public class BeltFunnelInteractionHandler {
             }
 
             if (beltInventory.belt.invVersionTracker.stillWaiting(inserting)) {
+                if (blocking) {
+                    return true;
+                }
                 continue;
             }
 

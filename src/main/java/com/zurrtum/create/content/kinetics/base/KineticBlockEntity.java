@@ -432,6 +432,12 @@ public class KineticBlockEntity extends SmartBlockEntity {
         wasMoved = true;
     }
 
+    public void resetForPlacement() {
+        warnOfMovement();
+        clearKineticInformation();
+        updateSpeed = true;
+    }
+
     public int getFlickerScore() {
         return flickerTally;
     }

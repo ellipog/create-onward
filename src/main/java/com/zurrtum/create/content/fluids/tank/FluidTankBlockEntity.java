@@ -421,6 +421,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IMultiBloc
 
     public void refreshCapability() {
         fluidCapability = handlerForCapability();
+        invalidateInventoryCaches();
     }
 
     private FluidInventory handlerForCapability() {

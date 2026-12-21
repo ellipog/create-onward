@@ -61,11 +61,16 @@ import net.minecraft.world.phys.Vec3;
  */
 public class CreateGameTestHelper extends GameTestHelper {
 	public static final int TICKS_PER_SECOND = 20;
-	public static final int FIVE_SECONDS = 5 * TICKS_PER_SECOND;
-	public static final int TEN_SECONDS = 10 * TICKS_PER_SECOND;
-	public static final int FIFTEEN_SECONDS = 15 * TICKS_PER_SECOND;
-	public static final int TWENTY_SECONDS = 20 * TICKS_PER_SECOND;
-	public static final int THIRTY_SECONDS = 30 * TICKS_PER_SECOND;
+	/**
+	 * Machines look for a changed inventory when the game time is a multiple of 64, so how long one takes to start depends
+	 * on when its test starts.
+	 */
+	private static final int SLACK = 64;
+	public static final int FIVE_SECONDS = 5 * TICKS_PER_SECOND + SLACK;
+	public static final int TEN_SECONDS = 10 * TICKS_PER_SECOND + SLACK;
+	public static final int FIFTEEN_SECONDS = 15 * TICKS_PER_SECOND + SLACK;
+	public static final int TWENTY_SECONDS = 20 * TICKS_PER_SECOND + SLACK;
+	public static final int THIRTY_SECONDS = 30 * TICKS_PER_SECOND + SLACK;
 
 	private CreateGameTestHelper(GameTestInfo testInfo) {
 		super(testInfo);

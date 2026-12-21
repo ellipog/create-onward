@@ -57,6 +57,9 @@ loom {
         gametest {
             sourceSet sourceSets.gametest
         }
+        clientGametest {
+            sourceSet sourceSets.clientGametest
+        }
     }
     runs {
         configureEach {
@@ -75,6 +78,13 @@ loom {
             if (project.hasProperty("tests")) {
                 vmArg "-Dfabric-api.gametest.filter=$tests"
             }
+        }
+        clientGametest {
+            client()
+            name = "Client Game Test"
+            source = sourceSets.clientGametest
+            runDir = "build/clientGametest"
+            vmArgs "-Xmx4G", "-XX:-OmitStackTraceInFastThrow", "-Dfabric.client.gametest"
         }
         auditServerMixins {
             server()
@@ -206,6 +216,7 @@ dependencies {
     clientCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
     clientCompileOnly "maven.modrinth:iris:${project.iris_version}"
     gametestImplementation fabricApi.module("fabric-gametest-api-v1", project.fabric_version)
+    clientGametestImplementation fabricApi.module("fabric-client-gametest-api-v1", project.fabric_version)
 }
 
 tasks.named("runGametest") {
@@ -219,6 +230,7 @@ tasks.named("runGametest") {
 tasks.register("convertStructures", JavaExec) {
     classpath = sourceSets.gametest.runtimeClasspath
     mainClass = "com.zurrtum.create.gametest.StructureConverter"
+    workingDir = temporaryDir
     args project.findProperty("from") ?: "", file("src/gametest/resources/data/create/gametest/structure")
 }
 

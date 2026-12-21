@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 
-public class InventoryCache implements Supplier<@Nullable Container> {
+public class InventoryCache implements Supplier<@Nullable Container>, BlockCaches.Cache {
     private final @Nullable BiPredicate<BlockEntity, Direction> filter;
     public final ServerLevel world;
     public final Direction direction;
@@ -47,6 +47,7 @@ public class InventoryCache implements Supplier<@Nullable Container> {
         return inventory = getter.get();
     }
 
+    @Override
     public void invalidate() {
         cached = false;
         getter = this::refresh;

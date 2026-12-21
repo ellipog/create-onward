@@ -14,7 +14,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
     public void onLoad(String mixinPackage) {
         mixins = new ArrayList<>();
         FabricLoader loader = FabricLoader.getInstance();
-        Create.Lazy = loader.isModLoaded("fabric-api");
+        Create.Lazy = loader.isModLoaded("fabric-registry-sync-v0");
         //        if (FabricLoader.getInstance().isModLoaded("architectury")) {
         //            mixins.add("ArchitecturyMixin");
         //        }

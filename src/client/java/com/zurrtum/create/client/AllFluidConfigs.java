@@ -14,6 +14,7 @@ import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.fog.FogRenderer;
+import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
@@ -30,7 +31,9 @@ import net.minecraft.world.level.material.FluidState;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class AllFluidConfigs {
@@ -147,8 +150,10 @@ public class AllFluidConfigs {
     }
 
     public static void register() {
-        FogRenderer.FOG_ENVIRONMENTS.addFirst(new DivingLavaFogModifier());
-        FogRenderer.FOG_ENVIRONMENTS.addFirst(new FluidFogModifier());
+        List<FogEnvironment> fogEnvironments = new ArrayList<>(FogRenderer.FOG_ENVIRONMENTS);
+        fogEnvironments.addFirst(new DivingLavaFogModifier());
+        fogEnvironments.addFirst(new FluidFogModifier());
+        FogRenderer.FOG_ENVIRONMENTS = List.copyOf(fogEnvironments);
         fog(
             AllFluids.HONEY,
             ARGB.vector3fFromRGB24(0xEAAE2F),

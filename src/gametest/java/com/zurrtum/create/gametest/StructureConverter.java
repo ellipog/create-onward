@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -28,6 +29,7 @@ public class StructureConverter {
 	 */
 	private static final int CREATE_DATA_VERSION = 3955;
 	private static final int MILLIBUCKETS_TO_DROPLETS = 81;
+	private static final int CHEST_SIZE = 27 * 64;
 
 	private static final Set<String> ITEMS = Set.of("Item", "HeldItem", "Filter", "StackToDistribute");
 	private static final Set<String> ITEM_LISTS = Set.of("Items", "Overflow");
@@ -44,6 +46,14 @@ public class StructureConverter {
 		"RawCustomText",
 		"OpenEnd",
 		"GroupedItems"
+	);
+
+	/**
+	 * Display sources in the test structures that were renamed.
+	 */
+	private static final Map<String, String> DISPLAY_SOURCES = Map.of(
+		"depot_source_combine_item_names", "item_names",
+		"content_observer_source_count_items", "count_items"
 	);
 
 	public static void main(String[] args) throws IOException {
@@ -129,6 +139,13 @@ public class StructureConverter {
 				nbt.remove("OutputItems");
 				replace(nbt, "InputItems", "Inventory", inventory);
 			}
+			case "create:display_link" -> {
+				CompoundTag source = nbt.getCompoundOrEmpty("Source");
+				String type = source.getStringOr("Id", "").replace("create:", "");
+				if (DISPLAY_SOURCES.containsKey(type)) {
+					source.putString("Id", "create:" + DISPLAY_SOURCES.get(type));
+				}
+			}
 			case "create:mechanical_arm" -> nbt.getString("Phase").ifPresent(phase -> nbt.putString("Phase", phase.toLowerCase(Locale.ROOT)));
 			case "create:sequenced_gearshift" -> {
 				for (Tag instruction : nbt.getListOrEmpty("Instructions")) {
@@ -137,6 +154,11 @@ public class StructureConverter {
 				}
 			}
 			case "create:stockpile_switch" -> {
+				// Saved as a share of the inventory before amounts were used, and only for a chest
+				nbt.getFloat("OnAbove").ifPresent(share -> nbt.putInt("OnAboveAmount", (int) (share * CHEST_SIZE)));
+				nbt.getFloat("OffBelow").ifPresent(share -> nbt.putInt("OffBelowAmount", (int) (share * CHEST_SIZE)));
+				nbt.remove("OnAbove");
+				nbt.remove("OffBelow");
 				// Only a tank reaches 8000 here, the other switches watch items
 				if (nbt.getIntOr("CurrentMaxAmount", 0) == 8000) {
 					for (String key : List.of("OnAboveAmount", "OffBelowAmount", "CurrentAmount", "CurrentMaxAmount")) {

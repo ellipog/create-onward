@@ -21,7 +21,7 @@
         {pos: [1, 1, 1], state: "minecraft:chest{facing:north,type:single,waterlogged:false}", nbt: {Items: [], id: "minecraft:chest"}},
         {pos: [1, 1, 2], state: "minecraft:air"},
         {pos: [2, 1, 0], state: "minecraft:air"},
-        {pos: [2, 1, 1], state: "create:stockpile_switch{facing:west,indicator:0}", nbt: {Current: 0.0f, FilterAmount: 0, Inverted: 0b, OffBelow: 0.35f, OnAbove: 0.65f, Powered: 0b, PoweredAfterDelay: 0b, id: "create:stockpile_switch"}},
+        {pos: [2, 1, 1], state: "create:stockpile_switch{facing:west,indicator:0}", nbt: {Current: 0.0f, FilterAmount: 0, Inverted: 0b, OffBelowAmount: 604, OnAboveAmount: 1123, Powered: 0b, PoweredAfterDelay: 0b, id: "create:stockpile_switch"}},
         {pos: [2, 1, 2], state: "minecraft:air"},
         {pos: [3, 1, 0], state: "minecraft:air"},
         {pos: [3, 1, 1], state: "minecraft:air"},

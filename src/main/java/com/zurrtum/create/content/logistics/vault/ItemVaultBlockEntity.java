@@ -246,6 +246,7 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
         }
 
         itemCapability = null;
+        invalidateInventoryCaches();
         setChanged();
         sendData();
     }
@@ -260,6 +261,7 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
         }
         this.controller = controller;
         itemCapability = null;
+        invalidateInventoryCaches();
         setChanged();
         sendData();
     }
@@ -427,6 +429,7 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
             );
         }
         itemCapability = null;
+        invalidateInventoryCaches();
         setChanged();
     }
 

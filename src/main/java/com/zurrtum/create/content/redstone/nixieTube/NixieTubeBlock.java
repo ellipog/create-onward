@@ -2,7 +2,6 @@ package com.zurrtum.create.content.redstone.nixieTube;
 
 import com.zurrtum.create.*;
 import com.zurrtum.create.api.schematic.requirement.SpecialBlockItemRequirement;
-import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.compat.Mods;
 import com.zurrtum.create.compat.computercraft.AbstractComputerBehaviour;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
@@ -344,7 +343,7 @@ public class NixieTubeBlock extends DoubleFaceAttachedBlock implements IBE<Nixie
             return;
         }
         if (be.reactsToRedstone() || force) {
-            be.updateRedstoneStrength(getPower(be.getLevel(), state, be.getBlockPos()));
+            be.updateRedstoneStrength(be.getLevel().getBestNeighborSignal(be.getBlockPos()));
         }
     }
 
@@ -358,19 +357,6 @@ public class NixieTubeBlock extends DoubleFaceAttachedBlock implements IBE<Nixie
     static boolean isValidBlock(BlockGetter world, BlockPos pos, boolean above) {
         BlockState state = world.getBlockState(pos.above(above ? 1 : -1));
         return !state.getShape(world, pos).isEmpty();
-    }
-
-    private static int getPower(Level worldIn, BlockState state, BlockPos pos) {
-        int power = 0;
-        for (Direction direction : Iterate.directions) {
-            power = Math.max(worldIn.getSignal(pos.relative(direction), direction), power);
-        }
-        for (Direction direction : Iterate.directions) {
-            if (state.getValue(FACING).getOpposite() != direction) {
-                power = Math.max(worldIn.getSignal(pos.relative(direction), Direction.UP), power);
-            }
-        }
-        return power;
     }
 
     @Override

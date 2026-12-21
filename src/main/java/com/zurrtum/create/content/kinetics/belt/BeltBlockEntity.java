@@ -174,6 +174,7 @@ public class BeltBlockEntity extends KineticBlockEntity implements Clearable {
             return;
         }
         itemHandler = new ItemHandlerBeltSegment(inventory, index);
+        invalidateInventoryCaches();
     }
 
     @Override
@@ -599,6 +600,7 @@ public class BeltBlockEntity extends KineticBlockEntity implements Clearable {
 
     public void invalidateItemHandler() {
         itemHandler = null;
+        invalidateInventoryCaches();
     }
 
     public void setCovered(boolean blockCoveringBelt) {

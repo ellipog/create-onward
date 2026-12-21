@@ -5,6 +5,7 @@ import com.zurrtum.create.content.fluids.tank.CreativeFluidTankBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.zurrtum.create.foundation.fluid.FluidTank;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import com.zurrtum.create.foundation.item.BlockCaches;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -395,6 +396,11 @@ public class ConnectivityHandler {
                     }
                 }
             }
+        }
+
+        if (be instanceof IMultiBlockEntityContainer.Inventory inv && inv.hasInventory()
+            || be instanceof IMultiBlockEntityContainer.Fluid fluid && fluid.hasTank()) {
+            BlockCaches.invalidate(be.getLevel(), be.getBlockPos());
         }
 
         if (tryReconnect) {

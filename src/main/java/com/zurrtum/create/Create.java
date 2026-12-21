@@ -46,6 +46,9 @@ public class Create implements ModInitializer {
     public static final String VERSION = FabricLoader.getInstance().getModContainer(CONTAINER_ID).orElseThrow().getMetadata()
         .getVersion().getFriendlyString().split("\\+")[0];
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    /**
+     * Fabric API keeps the registries open while mods are initialized. Without it, content has to be registered right before they freeze.
+     */
     public static boolean Lazy;
 
     public static @Nullable MinecraftServer SERVER;

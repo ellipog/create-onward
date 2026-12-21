@@ -613,6 +613,7 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
         reRender = true;
         sendData();
         invCap = null;
+        invalidateInventoryCaches();
     }
 
     public CrafterItemHandler getInventory() {

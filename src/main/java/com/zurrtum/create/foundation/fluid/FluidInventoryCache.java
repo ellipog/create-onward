@@ -1,6 +1,7 @@
 package com.zurrtum.create.foundation.fluid;
 
 import com.zurrtum.create.AllTransfer;
+import com.zurrtum.create.foundation.item.BlockCaches;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
 import net.minecraft.core.BlockPos;
@@ -11,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Supplier;
 
-public class FluidInventoryCache implements Supplier<@Nullable FluidInventory> {
+public class FluidInventoryCache implements Supplier<@Nullable FluidInventory>, BlockCaches.Cache {
     public final ServerLevel world;
     public final Direction direction;
     public final BlockPos pos;
@@ -34,6 +35,7 @@ public class FluidInventoryCache implements Supplier<@Nullable FluidInventory> {
         return inventory = getter.get();
     }
 
+    @Override
     public void invalidate() {
         cached = false;
         getter = this::refresh;

@@ -389,7 +389,7 @@ public class SmartFluidTankBehaviour extends BlockEntityBehaviour<SmartBlockEnti
         }
 
         public void read(ValueInput view, boolean clientPacket) {
-            fluid = view.read("TankContent", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY);
+            setFluid(view.read("TankContent", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY));
             fluidLevel.read(view, clientPacket);
             if (!fluid.isEmpty()) {
                 renderedFluid = fluid;

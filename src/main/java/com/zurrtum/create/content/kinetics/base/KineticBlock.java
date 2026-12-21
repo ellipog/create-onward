@@ -79,9 +79,7 @@ public abstract class KineticBlock extends Block implements IRotate {
         }
 
         // Remove previous information when block is added
-        kbe.warnOfMovement();
-        kbe.clearKineticInformation();
-        kbe.updateSpeed = true;
+        kbe.resetForPlacement();
     }
 
     @Override

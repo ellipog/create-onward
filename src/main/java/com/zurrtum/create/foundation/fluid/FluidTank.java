@@ -55,7 +55,7 @@ public class FluidTank implements FluidInventory {
     }
 
     public void read(ValueInput view) {
-        fluid = view.read("Fluid", FluidStack.CODEC).orElse(FluidStack.EMPTY);
+        setFluid(view.read("Fluid", FluidStack.CODEC).orElse(FluidStack.EMPTY));
         if (fluid.getAmount() > capacity) {
             fluid.setAmount(capacity);
         }

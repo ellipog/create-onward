@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "gearwright-client-gametest",
+  "version": "1",
+  "name": "Gearwright client game tests",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.zurrtum.create.client.gametest.TestScreenshots"
+    ]
+  },
+  "depends": {
+    "gearwright": "*",
+    "gearwright-gametest": "*",
+    "fabric-client-gametest-api-v1": "*"
+  }
+}

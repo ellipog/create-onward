@@ -40,7 +40,7 @@ public abstract class ClientPackSourceMixin {
         List<Path> rootPaths = mod.getRootPaths();
         ModMetadata metadata = mod.getMetadata();
         String version = metadata.getVersion().getFriendlyString();
-        if (!loader.isModLoaded("fabric-api")) {
+        if (!loader.isModLoaded("fabric-resource-loader-v1")) {
             discoveredPacks.accept(
                 MOD_ID, id -> {
                     String directory = PackType.CLIENT_RESOURCES.getDirectory();

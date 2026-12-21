@@ -9,6 +9,7 @@ import com.zurrtum.create.client.content.equipment.zapper.ZapperRenderHandler;
 import com.zurrtum.create.client.content.schematics.client.ClientSchematicLoader;
 import com.zurrtum.create.client.content.schematics.client.SchematicAndQuillHandler;
 import com.zurrtum.create.client.content.schematics.client.SchematicHandler;
+import com.zurrtum.create.client.flywheel.impl.DebugEntryFlw;
 import com.zurrtum.create.client.flywheel.impl.Flywheel;
 import com.zurrtum.create.client.foundation.ClientResourceReloadListener;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsClient;
@@ -35,8 +36,19 @@ public class Create implements ClientModInitializer {
     public static ZapperRenderHandler ZAPPER_RENDER_HANDLER;
     public static ClientResourceReloadListener RESOURCE_RELOAD_LISTENER;
 
+    public static void registerRegistries() {
+        AllModels.registerItemModels();
+        AllEntityRenders.register();
+        AllBlockEntityRenders.register();
+        AllParticleTypes.register();
+        DebugEntryFlw.register();
+    }
+
     @Override
     public void onInitializeClient() {
+        if (com.zurrtum.create.Create.Lazy) {
+            registerRegistries();
+        }
         new Flywheel().onInitializeClient();
         new Ponder().onInitializeClient();
         new Vanillin().onInitializeClient();

@@ -84,7 +84,7 @@ public interface FluidInventory extends Clearable, Iterable<FluidStack> {
                 continue;
             }
             if (predicate.test(stack)) {
-                return onExtract(stack);
+                return onExtract(stack.directCopy(stack.getAmount()));
             }
         }
         return FluidStack.EMPTY;
@@ -204,7 +204,7 @@ public interface FluidInventory extends Clearable, Iterable<FluidStack> {
                         return maxAmount;
                     }
                 } else if (matches(target, stack)) {
-                    amount += target.getMaxAmount() - target.getAmount();
+                    amount += getMaxAmount(target) - target.getAmount();
                     if (amount >= maxAmount) {
                         return maxAmount;
                     }
@@ -262,7 +262,7 @@ public interface FluidInventory extends Clearable, Iterable<FluidStack> {
                         break;
                     }
                     if (matches(target, stack)) {
-                        int maxAmount = target.getMaxAmount();
+                        int maxAmount = getMaxAmount(target);
                         int amount = target.getAmount();
                         if (amount != maxAmount) {
                             int remaining = entry.getIntValue();
@@ -531,7 +531,7 @@ public interface FluidInventory extends Clearable, Iterable<FluidStack> {
                     }
                     remaining -= insert;
                 } else if (matches(target, stack)) {
-                    int maxCount = target.getMaxAmount();
+                    int maxCount = getMaxAmount(target);
                     int amount = target.getAmount();
                     if (amount != maxCount) {
                         int insert = Math.min(remaining, maxCount - amount);
@@ -618,7 +618,7 @@ public interface FluidInventory extends Clearable, Iterable<FluidStack> {
                         break;
                     }
                     if (matches(target, stack)) {
-                        int maxAmount = target.getMaxAmount();
+                        int maxAmount = getMaxAmount(target);
                         int amount = target.getAmount();
                         if (amount != maxAmount) {
                             int remaining = entry.getIntValue();
@@ -674,7 +674,7 @@ public interface FluidInventory extends Clearable, Iterable<FluidStack> {
                 if (target.isEmpty()) {
                     emptys.add(i);
                 } else if (matches(target, stack)) {
-                    int maxCount = target.getMaxAmount();
+                    int maxCount = getMaxAmount(target);
                     int amount = target.getAmount();
                     if (amount != maxCount) {
                         int insert = Math.min(remaining, maxCount - amount);
@@ -864,7 +864,7 @@ public interface FluidInventory extends Clearable, Iterable<FluidStack> {
                     changes.add(() -> setStack(slot, stack.directCopy(insert)));
                     maxAmount -= insert;
                 } else if (matches(target, stack)) {
-                    int maxCount = target.getMaxAmount();
+                    int maxCount = getMaxAmount(target);
                     int amount = target.getAmount();
                     if (amount != maxCount) {
                         int insert = Math.min(maxAmount, maxCount - amount);
@@ -933,7 +933,7 @@ public interface FluidInventory extends Clearable, Iterable<FluidStack> {
                         break;
                     }
                     if (matches(target, stack)) {
-                        int maxAmount = target.getMaxAmount();
+                        int maxAmount = getMaxAmount(target);
                         int amount = target.getAmount();
                         if (amount != maxAmount) {
                             int remaining = entry.getIntValue();

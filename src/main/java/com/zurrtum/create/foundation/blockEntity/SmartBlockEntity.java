@@ -10,6 +10,7 @@ import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.zurrtum.create.foundation.blockEntity.behaviour.CachedInventoryBehaviour;
 import com.zurrtum.create.foundation.utility.IInteractionChecker;
 import com.zurrtum.create.ponder.api.VirtualBlockEntity;
+import com.zurrtum.create.foundation.item.BlockCaches;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -157,10 +158,18 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity impleme
     }
 
     /**
-     * Block destroyed or Chunk unloaded. Usually invalidates capabilities
+     * Block destroyed or Chunk unloaded
      */
     public void invalidate() {
         forEachBehaviour(BlockEntityBehaviour::unload);
+        invalidateInventoryCaches();
+    }
+
+    /**
+     * Call when the item or fluid inventory of this block is replaced by another one.
+     */
+    public void invalidateInventoryCaches() {
+        BlockCaches.invalidate(level, worldPosition);
     }
 
     /**

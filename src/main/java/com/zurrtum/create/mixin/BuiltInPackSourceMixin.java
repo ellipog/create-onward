@@ -35,10 +35,10 @@ public class BuiltInPackSourceMixin {
     private void addDataPack(Consumer<Pack> result, CallbackInfo ci) {
         if ((Object) this instanceof ServerPacksSource) {
             FabricLoader loader = FabricLoader.getInstance();
-            if (!loader.isModLoaded("fabric-api")) {
-                String directory = PackType.SERVER_DATA.getDirectory();
-                ModContainer mod = loader.getModContainer(CONTAINER_ID).orElseThrow();
-                List<Path> paths = mod.getRootPaths();
+            String directory = PackType.SERVER_DATA.getDirectory();
+            ModContainer mod = loader.getModContainer(CONTAINER_ID).orElseThrow();
+            List<Path> paths = mod.getRootPaths();
+            if (!loader.isModLoaded("fabric-convention-tags-v2")) {
                 addDataPack(
                     result,
                     createInfo("fabric-convention-tags-v2", "Fabric Convention Tags (v2)", "4.10.5+187b64905d"),
@@ -47,6 +47,8 @@ public class BuiltInPackSourceMixin {
                     directory + "/fabric",
                     "c"
                 );
+            }
+            if (!loader.isModLoaded("fabric-resource-loader-v1")) {
                 ModMetadata metadata = mod.getMetadata();
                 addDataPack(
                     result,
