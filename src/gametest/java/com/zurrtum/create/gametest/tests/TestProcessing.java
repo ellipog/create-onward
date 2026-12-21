@@ -15,6 +15,7 @@ import com.zurrtum.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.zurrtum.create.foundation.item.ItemHelper;
 import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
+import com.zurrtum.create.infrastructure.component.SequencedAssemblyJunk;
 
 import net.minecraft.core.BlockPos;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -80,6 +81,8 @@ public class TestProcessing extends CreateGameTests {
 	public static void precisionMechanismCrafting(CreateGameTestHelper helper) {
 		BlockPos lever = new BlockPos(6, 3, 6);
 		BlockPos output = new BlockPos(11, 3, 1);
+		// Left to chance, all 16 come out right in one of 35 runs and there is no scrap to find.
+		SequencedAssemblyJunk.random.setSeed(0);
 		helper.pullLever(lever);
 
 		SequencedAssemblyRecipe recipe = (SequencedAssemblyRecipe) helper.getLevel().recipeAccess()

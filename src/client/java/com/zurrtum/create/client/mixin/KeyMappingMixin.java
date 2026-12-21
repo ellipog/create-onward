@@ -3,10 +3,13 @@ package com.zurrtum.create.client.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.zurrtum.create.client.AllKeys.ModifierKeyMapping;
 import com.zurrtum.create.client.ponder.enums.PonderKeybinds;
 import net.minecraft.client.KeyMapping;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(KeyMapping.class)
 public class KeyMappingMixin {
@@ -16,5 +19,12 @@ public class KeyMappingMixin {
             return;
         }
         original.call(instance, key);
+    }
+
+    @Inject(method = "same(Lnet/minecraft/client/KeyMapping;)Z", at = @At("HEAD"), cancellable = true)
+    private void ignoreModifiers(KeyMapping that, CallbackInfoReturnable<Boolean> cir) {
+        if (that instanceof ModifierKeyMapping) {
+            cir.setReturnValue(false);
+        }
     }
 }

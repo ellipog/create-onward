@@ -1,5 +1,6 @@
 package com.zurrtum.create.content.kinetics.waterwheel;
 
+import com.zurrtum.create.AllBlockTags;
 import com.zurrtum.create.catnip.math.Clamp;
 
 import com.zurrtum.create.AllAdvancements;
@@ -17,7 +18,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.Vec3i;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
@@ -101,7 +101,7 @@ public class WaterWheelBlockEntity extends GeneratingKineticBlockEntity {
         if (material == this.material) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        if (!material.is(BlockTags.PLANKS)) {
+        if (!material.is(AllBlockTags.WATER_WHEEL_PLANKS)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (level.isClientSide() && !isVirtual()) {

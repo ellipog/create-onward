@@ -82,7 +82,7 @@ public class V1_21_8 extends NamespacedSchema {
         schema.register(map, "create:copycat", () -> DSL.fields("Material", BLOCK_STATE.in(schema)));
         schema.register(map, "create:water_wheel", () -> DSL.fields("Material", BLOCK_STATE.in(schema)));
         schema.register(map, "create:large_water_wheel", () -> DSL.fields("Material", BLOCK_STATE.in(schema)));
-        schema.register(map, "create:bracketed_kinetic", () -> DSL.fields("Bracket", BLOCK_STATE.in(schema)));
+        schema.register(map, "create:simple_kinetic", () -> DSL.fields("Bracket", BLOCK_STATE.in(schema)));
         schema.register(map, "create:glass_fluid_pipe", () -> DSL.fields("Bracket", BLOCK_STATE.in(schema)));
         schema.register(map, "create:fluid_pipe", () -> DSL.fields("Bracket", BLOCK_STATE.in(schema)));
         return map;

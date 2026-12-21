@@ -36,15 +36,16 @@ public class HudMixin {
     private Minecraft minecraft;
 
     @WrapOperation(method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;nextContextualInfoState()Lnet/minecraft/client/gui/Hud$ContextualInfo;"))
-    private ContextualInfo renderMainHud(
-        Hud instance,
-        Operation<ContextualInfo> original,
-        @Local(argsOnly = true) GuiGraphicsExtractor graphics
-    ) {
-        if (TrainHUD.renderOverlay(minecraft, graphics, minecraft.getDeltaTracker())) {
-            return ContextualInfo.EMPTY;
+    private ContextualInfo hideBarBehindTrainHud(Hud instance, Operation<ContextualInfo> original) {
+        return TrainHUD.isActive(minecraft) ? ContextualInfo.EMPTY : original.call(instance);
+    }
+
+    // after the experience level, so its number doesn't cover the train's controls
+    @Inject(method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private void renderTrainHud(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        if (TrainHUD.isActive(minecraft)) {
+            TrainHUD.renderOverlay(minecraft, graphics, minecraft.getDeltaTracker());
         }
-        return original.call(instance);
     }
 
     @Inject(method = "extractCrosshair(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))

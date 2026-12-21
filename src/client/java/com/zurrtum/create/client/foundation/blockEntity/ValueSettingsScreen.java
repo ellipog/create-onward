@@ -4,6 +4,7 @@ import com.zurrtum.create.catnip.math.Clamp;
 
 import com.mojang.blaze3d.platform.Window;
 import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.client.AllKeys;
 import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
 import com.zurrtum.create.client.catnip.gui.UIRenderHelper;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter.ScrollOptionSettingsFormatter;
@@ -393,7 +394,7 @@ public class ValueSettingsScreen extends AbstractSimiScreen {
             null,
             null,
             Direction.UP,
-            input.hasControlDown(),
+            AllKeys.ctrlDown(),
             netId
         ));
         onClose();

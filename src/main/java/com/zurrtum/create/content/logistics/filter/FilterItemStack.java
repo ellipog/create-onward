@@ -9,7 +9,6 @@ import com.zurrtum.create.content.logistics.item.filter.attribute.ItemAttribute;
 import com.zurrtum.create.infrastructure.component.AttributeFilterWhitelistMode;
 import com.zurrtum.create.infrastructure.component.ItemAttributeEntry;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -27,7 +26,6 @@ public class FilterItemStack {
 
     public static FilterItemStack of(ItemStack filter) {
         if (!filter.getComponentsPatch().isEmpty() && filter.getItem() instanceof FilterItem item) {
-            trimFilterComponents(filter);
             return item.makeStackWrapper(filter);
         }
 
@@ -36,11 +34,6 @@ public class FilterItemStack {
 
     public static FilterItemStack empty() {
         return of(ItemStack.EMPTY);
-    }
-
-    private static void trimFilterComponents(ItemStack filter) {
-        filter.remove(DataComponents.ENCHANTMENTS);
-        filter.remove(DataComponents.ATTRIBUTE_MODIFIERS);
     }
 
     public boolean isEmpty() {
@@ -121,8 +114,6 @@ public class FilterItemStack {
 
         public ListFilterItemStack(ItemStack filter) {
             super(filter);
-            boolean hasFilterItems = filter.has(AllDataComponents.FILTER_ITEMS);
-
             containedItems = new ArrayList<>();
             for (ItemStack stack : ((ListFilterItem) filter.getItem()).getFilterItemHandler(filter)) {
                 if (!stack.isEmpty()) {
@@ -130,8 +121,8 @@ public class FilterItemStack {
                 }
             }
 
-            shouldRespectNBT = hasFilterItems && filter.getOrDefault(AllDataComponents.FILTER_ITEMS_RESPECT_NBT, false);
-            isBlacklist = hasFilterItems && filter.getOrDefault(AllDataComponents.FILTER_ITEMS_BLACKLIST, false);
+            shouldRespectNBT = filter.getOrDefault(AllDataComponents.FILTER_ITEMS_RESPECT_NBT, false);
+            isBlacklist = filter.getOrDefault(AllDataComponents.FILTER_ITEMS_BLACKLIST, false);
         }
 
         @Override
@@ -188,9 +179,6 @@ public class FilterItemStack {
 
         @Override
         public boolean test(Level world, ItemStack stack, boolean matchNBT) {
-            if (attributeTests.isEmpty()) {
-                return super.test(world, stack, matchNBT);
-            }
             for (Pair<ItemAttribute, Boolean> test : attributeTests) {
                 ItemAttribute attribute = test.getFirst();
                 boolean inverted = test.getSecond();
@@ -240,14 +228,7 @@ public class FilterItemStack {
 
         @Override
         public boolean test(Level world, ItemStack stack, boolean matchNBT) {
-            return filterString.isBlank() && super.test(
-                world,
-                stack,
-                matchNBT
-            ) || PackageItem.isPackage(stack) && PackageItem.matchAddress(
-                stack,
-                filterString
-            );
+            return PackageItem.isPackage(stack) && PackageItem.matchAddress(stack, filterString);
         }
 
         @Override

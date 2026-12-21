@@ -37,7 +37,6 @@ public class CKinetics extends ConfigBase {
     public final ConfigInt minimumWindmillSails = i(8, 0, "minimumWindmillSails", Comments.minimumWindmillSails);
     public final ConfigInt windmillSailsPerRPM = i(8, 1, "windmillSailsPerRPM", Comments.windmillSailsPerRPM);
     public final ConfigInt maxEjectorDistance = i(32, 0, "maxEjectorDistance", Comments.maxEjectorDistance);
-    public final ConfigInt ejectorScanInterval = i(120, 10, "ejectorScanInterval", Comments.ejectorScanInterval);
 
     public final ConfigGroup fan = group(1, "encasedFan", "Encased Fan");
     public final ConfigInt fanPushDistance = i(20, 5, "fanPushDistance", Comments.fanPushDistance);
@@ -181,7 +180,6 @@ public class CKinetics extends ConfigBase {
         static String minimumWindmillSails = "Amount of sail-type blocks required for a windmill to assemble successfully.";
         static String windmillSailsPerRPM = "Number of sail-type blocks required to increase windmill speed by 1RPM.";
         static String maxEjectorDistance = "Max Distance in blocks a Weighted Ejector can throw";
-        static String ejectorScanInterval = "Time in ticks until the next item launched by an ejector scans blocks for potential collisions";
         static String survivalContraptionPickup = "Whether minecart contraptions can be picked up in survival mode.";
         static String spawnerMovement = "Configure how Spawner blocks can be moved by contraptions.";
         static String amethystMovement = "Configure how Budding Amethyst can be moved by contraptions.";

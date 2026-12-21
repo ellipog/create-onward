@@ -1,8 +1,9 @@
 package com.zurrtum.create.content.trains.display;
 
+import java.util.function.Predicate;
 import com.zurrtum.create.Create;
-import com.zurrtum.create.catnip.data.Glob;
 import com.zurrtum.create.content.trains.entity.Train;
+import com.zurrtum.create.foundation.utility.GlobCache;
 import net.minecraft.network.chat.MutableComponent;
 
 import java.util.*;
@@ -28,8 +29,8 @@ public class GlobalTrainDisplayData {
     }
 
     public static List<TrainDeparturePrediction> prepare(String filter, int maxLines) {
-        String regex = Glob.toRegexPattern(filter, "");
-        return statusByDestination.entrySet().stream().filter(e -> e.getKey().matches(regex))
+        Predicate<String> matches = GlobCache.get(filter);
+        return statusByDestination.entrySet().stream().filter(e -> matches.test(e.getKey()))
             .flatMap(e -> e.getValue().stream()).sorted().limit(maxLines).toList();
     }
 

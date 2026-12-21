@@ -110,23 +110,18 @@ public class TrainHUD {
         return cce.getCarriage();
     }
 
-    public static boolean renderOverlay(Minecraft mc, GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+    public static boolean isActive(Minecraft mc) {
+        return getCarriage() != null && mc.getCameraEntity() != null && ControlsHandler.getControlsPos() != null;
+    }
+
+    /**
+     * Call this only while {@link #isActive} is true.
+     */
+    public static void renderOverlay(Minecraft mc, GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(false);
-        if (!(ControlsHandler.getContraption() instanceof CarriageContraptionEntity cce)) {
-            return false;
-        }
-        Carriage carriage = cce.getCarriage();
-        if (carriage == null) {
-            return false;
-        }
+        CarriageContraptionEntity cce = (CarriageContraptionEntity) ControlsHandler.getContraption();
         Entity cameraEntity = mc.getCameraEntity();
-        if (cameraEntity == null) {
-            return false;
-        }
         BlockPos localPos = ControlsHandler.getControlsPos();
-        if (localPos == null) {
-            return false;
-        }
 
         Matrix3x2fStack poseStack = guiGraphics.pose();
         poseStack.pushMatrix();
@@ -238,7 +233,6 @@ public class TrainHUD {
         PlacementClient.textured(guiGraphics, 0, 0, 1, snappedAngle);
 
         poseStack.popMatrix();
-        return true;
     }
 
     public static boolean onScroll(double delta) {

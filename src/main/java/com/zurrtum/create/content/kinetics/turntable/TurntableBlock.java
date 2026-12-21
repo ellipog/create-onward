@@ -51,7 +51,7 @@ public class TurntableBlock extends KineticBlock implements IBE<TurntableBlockEn
         if (e.getDeltaMovement().y > 0) {
             return;
         }
-        if (e.getY() < pos.getY() + 0.5f) {
+        if (e.getY() < pos.getY() + 0.5) {
             return;
         }
 

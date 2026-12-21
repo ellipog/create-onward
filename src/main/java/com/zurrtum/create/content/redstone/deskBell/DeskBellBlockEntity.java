@@ -57,12 +57,14 @@ public class DeskBellBlockEntity extends SmartBlockEntity {
         if (clientPacket && ding) {
             view.putBoolean("Ding", true);
         }
+        view.putInt("Timer", blockStateTimer);
         ding = false;
     }
 
     @Override
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
+        blockStateTimer = view.getIntOr("Timer", 0);
         if (clientPacket && view.getBooleanOr("Ding", false)) {
             ding();
         }

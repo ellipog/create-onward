@@ -70,6 +70,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
@@ -2290,8 +2291,8 @@ public class AllItems {
     public static final CardboardSwordItem CARDBOARD_SWORD = (CardboardSwordItem) registerItem(
         AllItemIds.CARDBOARD_SWORD,
         CardboardSwordItem::new,
-        new Properties().cookingFuel(AllFuelTimes.CARDBOARD).durability(AllToolMaterials.CARDBOARD.durability())
-            .repairable(AllToolMaterials.CARDBOARD.repairItems())
+        new Properties().cookingFuel(AllFuelTimes.CARDBOARD).stacksTo(1)
+            .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
             .enchantable(AllToolMaterials.CARDBOARD.enchantmentValue()).delayedComponent(
                 DataComponents.TOOL, provider -> new Tool(
                     List.of(

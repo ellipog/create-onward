@@ -133,7 +133,7 @@ public class ItemHelper {
             }
             ItemStack itemstack = inv.getItem(j);
             if (!itemstack.isEmpty()) {
-                f += (float) itemstack.getCount() / Math.min(slotLimit, itemstack.getMaxStackSize());
+                f += Math.min(1, (float) itemstack.getCount() / Math.min(slotLimit, itemstack.getMaxStackSize()));
                 ++i;
             }
         }

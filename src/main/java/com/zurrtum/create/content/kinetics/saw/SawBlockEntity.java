@@ -1,5 +1,6 @@
 package com.zurrtum.create.content.kinetics.saw;
 
+import com.zurrtum.create.AllBlockTags;
 import com.zurrtum.create.catnip.math.Clamp;
 
 import com.zurrtum.create.*;
@@ -540,7 +541,7 @@ public class SawBlockEntity extends BlockBreakingKineticBlockEntity implements C
         if (block instanceof BambooStalkBlock) {
             return true;
         }
-        if (block.equals(Blocks.PUMPKIN) || block.equals(Blocks.MELON)) {
+        if (stateToBreak.is(AllBlockTags.SOLID_CROPS)) {
             return true;
         }
         if (block instanceof CactusBlock) {

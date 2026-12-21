@@ -24,13 +24,18 @@ import java.util.*;
 
 public class AdvancementBehaviour extends BlockEntityBehaviour<SmartBlockEntity> {
     public static final BehaviourType<AdvancementBehaviour> TYPE = new BehaviourType<>();
+    public static final String OWNER = "Owner";
 
     private @Nullable UUID playerId;
     private final Set<CreateTrigger> advancements;
 
-    public AdvancementBehaviour(SmartBlockEntity be, ServerPlayer player, CreateTrigger... advancements) {
+    public AdvancementBehaviour(SmartBlockEntity be, List<CreateTrigger> advancements) {
         super(be);
-        this.advancements = new HashSet<>(List.of(advancements));
+        this.advancements = new HashSet<>(advancements);
+    }
+
+    public AdvancementBehaviour(SmartBlockEntity be, ServerPlayer player, List<CreateTrigger> advancements) {
+        this(be, advancements);
         playerId = player.getUUID();
         removeAwarded(player);
         blockEntity.setChanged();
@@ -115,14 +120,14 @@ public class AdvancementBehaviour extends BlockEntityBehaviour<SmartBlockEntity>
     public void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
         if (playerId != null) {
-            view.store("Owner", UUIDUtil.CODEC, playerId);
+            view.store(OWNER, UUIDUtil.CODEC, playerId);
         }
     }
 
     @Override
     public void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        playerId = view.read("Owner", UUIDUtil.CODEC).orElse(null);
+        playerId = view.read(OWNER, UUIDUtil.CODEC).orElse(null);
     }
 
     @Override

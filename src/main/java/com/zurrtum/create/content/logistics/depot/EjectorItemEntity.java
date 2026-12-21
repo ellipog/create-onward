@@ -45,7 +45,7 @@ public class EjectorItemEntity extends ItemEntity {
     public EjectorItemEntity(Level world, EjectorBlockEntity ejector, ItemStack stack) {
         super(AllEntityTypes.EJECTOR_ITEM, world);
         BlockPos pos = ejector.getBlockPos();
-        setPos(pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f);
+        setPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         setItem(stack);
         if (level().isClientSide()) {
             data = new RenderData();
@@ -174,11 +174,14 @@ public class EjectorItemEntity extends ItemEntity {
         progress++;
     }
 
+    @Nullable
+    private EjectorBlockEntity getEjector() {
+        return level().getBlockEntity(blockPosition()) instanceof EjectorBlockEntity ejector ? ejector : null;
+    }
+
     private boolean isVirtual() {
-        if (level().getBlockEntity(blockPosition()) instanceof EjectorBlockEntity entity) {
-            return entity.isVirtual();
-        }
-        return false;
+        EjectorBlockEntity ejector = getEjector();
+        return ejector != null && ejector.isVirtual();
     }
 
     private void placeItemAtTarget(boolean isClient, float maxTime) {
@@ -193,6 +196,7 @@ public class EjectorItemEntity extends ItemEntity {
             setItem(remainder);
         }
         alive = true;
+        setDefaultPickUpDelay();
         Vec3 ejectVec = earlyTarget != null ? earlyTarget.getFirst() : getLaunchedItemLocation(maxTime);
         Vec3 ejectMotionVec = getLaunchedItemMotion(maxTime);
         setPos(ejectVec.x, ejectVec.y, ejectVec.z);
@@ -216,7 +220,7 @@ public class EjectorItemEntity extends ItemEntity {
     private DirectBeltInputBehaviour getTargetOpenInv() {
         BlockPos targetPos = earlyTarget != null ? earlyTarget.getSecond() :
             blockPosition().above(launcher.getVerticalDistance())
-                .relative(getNearestViewDirection(), Math.max(1, launcher.getHorizontalDistance()));
+                .relative(direction.getOpposite(), Math.max(1, launcher.getHorizontalDistance()));
         return BlockEntityBehaviour.get(level(), targetPos, DirectBeltInputBehaviour.TYPE);
     }
 
@@ -225,6 +229,9 @@ public class EjectorItemEntity extends ItemEntity {
         Vec3 target = getLaunchedItemLocation(time + 1);
         if (isClient) {
             data.calcRenderBox(source, target);
+        }
+        if (time <= 2) {
+            return false;
         }
 
         Level world = level();
@@ -245,10 +252,10 @@ public class EjectorItemEntity extends ItemEntity {
             }
         }
 
+        EjectorBlockEntity ejector = isClient ? null : getEjector();
         if (miss) {
-            if (earlyTarget != null && earlyTargetTime < time + 1) {
-                earlyTarget = null;
-                earlyTargetTime = 0;
+            if (ejector != null && ejector.earlyTarget != null && ejector.earlyTargetTime < time + 1) {
+                ejector.setEarlyTarget(null, 0);
             }
             return false;
         }
@@ -259,6 +266,9 @@ public class EjectorItemEntity extends ItemEntity {
             rayTraceBlocks.getBlockPos()
         );
         earlyTargetTime = (float) (time + source.distanceTo(vec) / source.distanceTo(target));
+        if (ejector != null) {
+            ejector.setEarlyTarget(earlyTarget, earlyTargetTime);
+        }
         return true;
     }
 

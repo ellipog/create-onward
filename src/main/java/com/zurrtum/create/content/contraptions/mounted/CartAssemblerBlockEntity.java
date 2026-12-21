@@ -143,7 +143,7 @@ public class CartAssemblerBlockEntity extends SmartBlockEntity {
         Direction initialOrientation = CartAssemblerBlock.getHorizontalDirection(getBlockState());
 
         if (couplingFound) {
-            cart.setPos(pos.getX() + 0.5f, pos.getY(), pos.getZ() + 0.5f);
+            cart.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
             if (!CouplingHandler.tryToCoupleCarts(null, world, cart.getId(), contraption.connectedCart.getId())) {
                 return;
             }

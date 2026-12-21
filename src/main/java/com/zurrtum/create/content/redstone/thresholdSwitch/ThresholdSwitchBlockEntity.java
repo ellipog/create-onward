@@ -22,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -155,7 +156,10 @@ public class ThresholdSwitchBlockEntity extends SmartBlockEntity implements Clea
                     invVersionTracker.awaitNewVersion(inv);
                     for (int slot = 0, size = inv.getContainerSize(); slot < size; slot++) {
                         ItemStack stackInSlot = inv.getItem(slot);
-                        int space = stackInSlot.isEmpty() ? 64 : inv.getMaxStackSize(stackInSlot);
+                        int space = stackInSlot.isEmpty() ? Math.min(
+                            Item.DEFAULT_MAX_STACK_SIZE,
+                            inv.getMaxStackSize()
+                        ) : inv.getMaxStackSize(stackInSlot);
                         if (space == 0) {
                             continue;
                         }

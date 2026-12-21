@@ -449,8 +449,13 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
             ItemStack stack = serverPlayer.getMainHandItem();
             view.store("HeldItem", ItemStack.OPTIONAL_CODEC, stack);
             view.store("Overflow", CreateCodecs.ITEM_LIST_CODEC, overflowItems);
-        } else if (deferredInventoryList != null) {
-            view.store("Inventory", CompoundTag.CODEC, deferredInventoryList);
+        } else {
+            // The player only exists after the first tick. What was read before that must not get lost.
+            if (deferredInventoryList != null) {
+                view.store("Inventory", CompoundTag.CODEC, deferredInventoryList);
+            }
+            view.store("HeldItem", ItemStack.OPTIONAL_CODEC, heldItem);
+            view.store("Overflow", CreateCodecs.ITEM_LIST_CODEC, overflowItems);
         }
 
         super.write(view, clientPacket);

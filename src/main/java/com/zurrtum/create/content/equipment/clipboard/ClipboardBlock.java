@@ -3,9 +3,14 @@ package com.zurrtum.create.content.equipment.clipboard;
 import com.google.common.collect.ImmutableList;
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllClientHandle;
+import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllShapes;
 import com.zurrtum.create.api.entity.FakePlayerHandler;
+import com.zurrtum.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement.ItemUseType;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement.PartialStrictNbtStackRequirement;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
 import net.minecraft.core.BlockPos;
@@ -41,7 +46,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock implements IBE<ClipboardBlockEntity>, IWrenchable, ProperWaterloggedBlock {
+public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock implements IBE<ClipboardBlockEntity>, IWrenchable, ProperWaterloggedBlock, SpecialBlockItemRequirement {
 
     public static final BooleanProperty WRITTEN = BooleanProperty.create("written");
 
@@ -214,5 +219,18 @@ public class ClipboardBlock extends FaceAttachedHorizontalDirectionalBlock imple
     @Override
     public BlockEntityType<? extends ClipboardBlockEntity> getBlockEntityType() {
         return AllBlockEntityTypes.CLIPBOARD;
+    }
+
+    @Override
+    public ItemRequirement getRequiredItems(BlockState state, @Nullable BlockEntity blockEntity) {
+        ItemStack stack = new ItemStack(this);
+        if (blockEntity instanceof ClipboardBlockEntity clipboard) {
+            stack.applyComponents(clipboard.components());
+        }
+        return new ItemRequirement(new PartialStrictNbtStackRequirement(
+            stack,
+            ItemUseType.CONSUME,
+            List.of(AllDataComponents.CLIPBOARD_CONTENT)
+        ));
     }
 }

@@ -142,7 +142,7 @@ public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE
         InsideBlockEffectApplier handler,
         boolean bl
     ) {
-        if (entityIn.getY() < pos.getY() + 1.25f || !entityIn.onGround()) {
+        if (entityIn.getY() < pos.getY() + 1.25 || !entityIn.onGround()) {
             return;
         }
 
@@ -153,11 +153,11 @@ public class CrushingWheelBlock extends RotatedPillarKineticBlock implements IBE
 
         if (state.getValue(AXIS) == Axis.X) {
             z = speed / 20.0f;
-            x += (pos.getX() + 0.5f - entityIn.getX()) * 0.1f;
+            x += (pos.getX() + 0.5 - entityIn.getX()) * 0.1f;
         }
         if (state.getValue(AXIS) == Axis.Z) {
             x = speed / -20.0f;
-            z += (pos.getZ() + 0.5f - entityIn.getZ()) * 0.1f;
+            z += (pos.getZ() + 0.5 - entityIn.getZ()) * 0.1f;
         }
         entityIn.setDeltaMovement(entityIn.getDeltaMovement().add(x, 0, z));
     }

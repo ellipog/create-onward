@@ -727,7 +727,7 @@ public class AllBlocks {
     public static final CrushingWheelControllerBlock CRUSHING_WHEEL_CONTROLLER = (CrushingWheelControllerBlock) register(
         AllBlockItemIds.CRUSHING_WHEEL_CONTROLLER,
         CrushingWheelControllerBlock::new,
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.STONE).noLootTable().noCollision()
+        Properties.of().mapColor(MapColor.STONE).noOcclusion().noLootTable().air().noCollision()
             .pushReaction(PushReaction.IMMOVEABLE)
     );
     public static final Block RAW_ZINC_BLOCK = register(
@@ -906,13 +906,13 @@ public class AllBlocks {
         AllBlockItemIds.TRAIN_DOOR,
         SlidingDoorBlock::metal_slide,
         Properties.ofFullCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(3.0F, 6.0F)
-            .mapColor(MapColor.TERRACOTTA_CYAN).noOcclusion()
+            .mapColor(MapColor.TERRACOTTA_CYAN).noOcclusion().pushReaction(PushReaction.POPPED)
     );
     public static final SlidingDoorBlock FRAMED_GLASS_DOOR = (SlidingDoorBlock) register(
         AllBlockItemIds.FRAMED_GLASS_DOOR,
         SlidingDoorBlock::glass_slide,
         Properties.ofFullCopy(Blocks.IRON_BLOCK).requiresCorrectToolForDrops().strength(3.0F, 6.0F)
-            .mapColor(MapColor.NONE).noOcclusion()
+            .mapColor(MapColor.NONE).noOcclusion().pushReaction(PushReaction.POPPED)
     );
     public static final NozzleBlock NOZZLE = (NozzleBlock) register(
         AllBlockItemIds.NOZZLE,
@@ -2416,7 +2416,7 @@ public class AllBlocks {
     );
     public static final Block SCORCHIA = register(
         AllBlockItemIds.SCORCHIA,
-        Properties.ofFullCopy(Blocks.BLACKSTONE).mapColor(MapColor.TERRACOTTA_GRAY).destroyTime(1.25f)
+        Properties.ofFullCopy(Blocks.BLACKSTONE).mapColor(MapColor.TERRACOTTA_GRAY)
     );
     public static final Block CUT_SCORCHIA = register(AllBlockItemIds.CUT_SCORCHIA, Properties.ofFullCopy(SCORCHIA));
     public static final StairBlock CUT_SCORCHIA_STAIRS = (StairBlock) register(

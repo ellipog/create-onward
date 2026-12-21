@@ -5,6 +5,7 @@ import com.zurrtum.create.api.schematic.requirement.SpecialBlockEntityItemRequir
 import com.zurrtum.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.zurrtum.create.api.schematic.requirement.SpecialEntityItemRequirement;
 import com.zurrtum.create.catnip.components.ComponentProcessors;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -226,6 +227,30 @@ public class ItemRequirement {
         @Override
         public boolean matches(ItemStack other) {
             return ItemStack.isSameItemSameComponents(stack, other);
+        }
+    }
+
+    public static class PartialStrictNbtStackRequirement extends StrictNbtStackRequirement {
+        private final List<DataComponentType<?>> ignoredComponents;
+
+        public PartialStrictNbtStackRequirement(
+            ItemStack stack,
+            ItemUseType usage,
+            List<DataComponentType<?>> ignoredComponents
+        ) {
+            super(withoutComponents(stack, ignoredComponents), usage);
+            this.ignoredComponents = ignoredComponents;
+        }
+
+        @Override
+        public boolean matches(ItemStack other) {
+            return super.matches(withoutComponents(other, ignoredComponents));
+        }
+
+        private static ItemStack withoutComponents(ItemStack stack, List<DataComponentType<?>> components) {
+            ItemStack result = stack.copy();
+            components.forEach(result::remove);
+            return result;
         }
     }
 }

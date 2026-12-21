@@ -8,6 +8,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.fish.Cod;
+import net.minecraft.world.entity.animal.fish.Pufferfish;
+import net.minecraft.world.entity.animal.fish.Salmon;
+import net.minecraft.world.entity.animal.fish.TropicalFish;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -86,6 +90,15 @@ public class SeatEntity extends Entity {
         }
         if (entity instanceof PackageEntity) {
             return 3 / 32.0f;
+        }
+        if (entity instanceof Cod) {
+            return 1 / 8.0f;
+        }
+        if (entity instanceof TropicalFish || entity instanceof Pufferfish) {
+            return 1 / 16.0f;
+        }
+        if (entity instanceof Salmon) {
+            return 1 / 24.0f;
         }
         return 0;
     }

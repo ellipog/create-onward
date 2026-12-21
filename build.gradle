@@ -85,6 +85,12 @@ loom {
             source = sourceSets.clientGametest
             runDir = "build/clientGametest"
             vmArgs "-Xmx4G", "-XX:-OmitStackTraceInFastThrow", "-Dfabric.client.gametest"
+            if (project.hasProperty("graphicsBackend")) {
+                programArgs "--graphicsBackend", graphicsBackend
+            }
+            if (project.hasProperty("vulkanValidation")) {
+                programArg "--vulkanValidation"
+            }
         }
         auditServerMixins {
             server()
@@ -138,6 +144,13 @@ abstract class FetchCreateAssets extends DefaultTask {
     @Input
     abstract Property<String> getCommit()
 
+    // A newer Create commit, and the files to take from it: path in Create -> path here
+    @Input
+    abstract Property<String> getUpdatesCommit()
+
+    @Input
+    abstract MapProperty<String, String> getUpdates()
+
     @OutputDirectory
     abstract DirectoryProperty getOutput()
 
@@ -164,11 +177,24 @@ abstract class FetchCreateAssets extends DefaultTask {
             into output
         }
         zip.delete()
+        updates.get().each { source, target ->
+            def file = output.file(target).get().asFile
+            def url = "https://raw.githubusercontent.com/Creators-of-Create/Create/${updatesCommit.get()}/${source}"
+            new URI(url).toURL().withInputStream { input ->
+                file.withOutputStream { it << input }
+            }
+        }
     }
 }
 
 def fetchCreateAssets = tasks.register("fetchCreateAssets", FetchCreateAssets) {
     commit = project.create_assets_commit
+    updatesCommit = project.create_commit
+    updates = [
+        "src/generated/resources/assets/minecraft/train_hat_info/cod.json": "assets/minecraft/train_hat_info/cod.json",
+        "src/main/resources/assets/create/textures/item/incomplete_precision_mechanism.png": "assets/create/textures/item/incomplete_precision_mechanism.png",
+        "src/main/resources/assets/create/textures/trims/models/armor/card_coast.png": "assets/create/textures/trims/entity/humanoid/coast.png"
+    ]
     output = layout.projectDirectory.dir("create-assets")
 }
 

@@ -3,11 +3,11 @@ package com.zurrtum.create.content.logistics.box;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllEntityTypes;
 import com.zurrtum.create.AllSoundEvents;
-import com.zurrtum.create.catnip.data.Glob;
 import com.zurrtum.create.catnip.math.VecHelper;
 import com.zurrtum.create.content.logistics.box.PackageStyles.PackageStyle;
 import com.zurrtum.create.foundation.item.EntityItem;
 import com.zurrtum.create.foundation.item.ItemHelper;
+import com.zurrtum.create.foundation.utility.GlobCache;
 import com.zurrtum.create.infrastructure.component.PackageOrderData;
 import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
 import com.zurrtum.create.infrastructure.items.ItemStackHandler;
@@ -189,10 +189,7 @@ public class PackageItem extends Item implements EntityItem {
         if (address.equals(boxAddress)) {
             return true;
         }
-        return address.matches(Glob.toRegexPattern(boxAddress, "")) || boxAddress.matches(Glob.toRegexPattern(
-            address,
-            ""
-        ));
+        return GlobCache.get(boxAddress).test(address) || GlobCache.get(address).test(boxAddress);
     }
 
     public static String getAddress(ItemStack box) {

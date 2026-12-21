@@ -79,6 +79,14 @@ public class AttributeFilterItem extends FilterItem {
     }
 
     @Override
+    public List<DataComponentType<?>> getComponentTypes() {
+        return List.of(
+            AllDataComponents.ATTRIBUTE_FILTER_MATCHED_ATTRIBUTES,
+            AllDataComponents.ATTRIBUTE_FILTER_WHITELIST_MODE
+        );
+    }
+
+    @Override
     public FilterItemStack makeStackWrapper(ItemStack filter) {
         return new AttributeFilterItemStack(filter);
     }

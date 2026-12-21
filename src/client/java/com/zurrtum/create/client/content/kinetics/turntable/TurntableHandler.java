@@ -15,7 +15,7 @@ public class TurntableHandler {
         if (mc.gameMode == null || player == null) {
             return;
         }
-        BlockPos pos = player.blockPosition();
+        BlockPos pos = player.getOnPos();
         ClientLevel level = mc.level;
         if (!level.getBlockState(pos).is(AllBlocks.TURNTABLE)) {
             return;

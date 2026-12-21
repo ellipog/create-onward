@@ -29,11 +29,6 @@ public class BrassTunnelItemHandler implements ItemInventory {
     }
 
     @Override
-    public int getMaxStackSize(ItemStack stack) {
-        return blockEntity.stackToDistribute.isEmpty() ? 64 : blockEntity.stackToDistribute.getMaxStackSize();
-    }
-
-    @Override
     public ItemStack getItem(int slot) {
         if (slot != 0) {
             return ItemStack.EMPTY;

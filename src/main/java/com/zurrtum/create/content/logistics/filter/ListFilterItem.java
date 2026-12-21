@@ -68,6 +68,15 @@ public class ListFilterItem extends FilterItem {
     }
 
     @Override
+    public List<DataComponentType<?>> getComponentTypes() {
+        return List.of(
+            AllDataComponents.FILTER_ITEMS,
+            AllDataComponents.FILTER_ITEMS_BLACKLIST,
+            AllDataComponents.FILTER_ITEMS_RESPECT_NBT
+        );
+    }
+
+    @Override
     public FilterItemStack makeStackWrapper(ItemStack filter) {
         return new ListFilterItemStack(filter);
     }

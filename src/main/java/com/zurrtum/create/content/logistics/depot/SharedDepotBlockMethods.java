@@ -22,6 +22,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -154,8 +155,13 @@ public class SharedDepotBlockMethods {
             return 0;
         }
         float f = depotBehaviour.getPresentStackSize();
-        Integer max = depotBehaviour.maxStackSize.get();
-        f = f / (max == 0 ? 64 : max);
+        int max = depotBehaviour.maxStackSize.get();
+        int limit = max == 0 ? Item.ABSOLUTE_MAX_STACK_SIZE : max;
+        ItemStack held = depotBehaviour.getHeldItemStack();
+        if (!held.isEmpty()) {
+            limit = Math.min(limit, held.getMaxStackSize());
+        }
+        f = f / limit;
         return Clamp.clamp(Mth.floor(f * 14.0F) + (f > 0 ? 1 : 0), 0, 15);
     }
 

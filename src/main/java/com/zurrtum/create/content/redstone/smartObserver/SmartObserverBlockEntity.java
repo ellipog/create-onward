@@ -22,6 +22,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -82,9 +84,15 @@ public class SmartObserverBlockEntity extends SmartBlockEntity implements Cleara
         BlockPos targetPos = worldPosition.relative(SmartObserverBlock.getTargetDirection(state));
         Block block = level.getBlockState(targetPos).getBlock();
 
-        if (!filtering.getFilter().isEmpty() && block.asItem() != null && filtering.test(new ItemStack(block))) {
-            activate(3);
-            return;
+        if (!filtering.getFilter().isEmpty() && block.asItem() != null) {
+            ItemStack stack = new ItemStack(block);
+            if (block instanceof ShulkerBoxBlock && level.getBlockEntity(targetPos) instanceof ShulkerBoxBlockEntity shulkerBox && !shulkerBox.isEmpty()) {
+                stack.applyComponents(shulkerBox.collectComponents());
+            }
+            if (filtering.test(stack)) {
+                activate(3);
+                return;
+            }
         }
 
         // Detect items on belt

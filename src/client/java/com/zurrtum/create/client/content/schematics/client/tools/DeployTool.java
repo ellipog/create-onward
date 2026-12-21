@@ -2,10 +2,10 @@ package com.zurrtum.create.client.content.schematics.client.tools;
 
 import com.zurrtum.create.catnip.math.Clamp;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.zurrtum.create.AllDataComponents;
+import com.zurrtum.create.client.AllKeys;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.outliner.AABBOutline;
 import com.zurrtum.create.client.content.schematics.client.SchematicTransformation;
@@ -31,7 +31,7 @@ public class DeployTool extends PlacementToolBase {
             selectionRange = (int) (schematicHandler.getBounds().getCenter().length() / 2);
             selectionRange = Clamp.clamp(selectionRange, 1, 100);
         }
-        selectIgnoreBlocks = InputConstants.isKeyDown(InputConstants.KEY_LCONTROL);
+        selectIgnoreBlocks = AllKeys.ctrlDown();
         super.updateSelection(mc);
     }
 

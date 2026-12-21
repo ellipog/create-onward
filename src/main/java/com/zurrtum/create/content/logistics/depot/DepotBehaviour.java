@@ -21,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -56,7 +57,7 @@ public class DepotBehaviour extends BlockEntityBehaviour<SmartBlockEntity> imple
 
     public DepotBehaviour(SmartBlockEntity be) {
         super(be);
-        maxStackSize = () -> heldItem != null ? heldItem.stack.getMaxStackSize() : 64;
+        maxStackSize = () -> getHeldItemStack().isEmpty() ? Item.ABSOLUTE_MAX_STACK_SIZE : getHeldItemStack().getMaxStackSize();
         canAcceptItems = () -> true;
         canFunnelsPullFrom = $ -> true;
         acceptedItems = $ -> true;
@@ -279,16 +280,13 @@ public class DepotBehaviour extends BlockEntityBehaviour<SmartBlockEntity> imple
         return cumulativeStackSize;
     }
 
-    public int getRemainingSpace() {
+    public int getRemainingSpace(ItemStack toInsert) {
         int cumulativeStackSize = getPresentStackSize();
         for (TransportedItemStack transportedItemStack : incoming) {
             cumulativeStackSize += transportedItemStack.stack.getCount();
         }
-        int fromGetter = Math.min(
-            maxStackSize.get() == 0 ? 64 : maxStackSize.get(),
-            getHeldItemStack().getMaxStackSize()
-        );
-        return fromGetter - cumulativeStackSize;
+        int slotLimit = maxStackSize.get() == 0 ? Item.ABSOLUTE_MAX_STACK_SIZE : maxStackSize.get();
+        return Math.min(slotLimit, toInsert.getMaxStackSize()) - cumulativeStackSize;
     }
 
     public ItemStack insert(TransportedItemStack heldItem, boolean simulate) {
@@ -300,7 +298,7 @@ public class DepotBehaviour extends BlockEntityBehaviour<SmartBlockEntity> imple
         }
 
         if (canMergeItems()) {
-            int remainingSpace = getRemainingSpace();
+            int remainingSpace = getRemainingSpace(heldItem.stack);
             ItemStack inserted = heldItem.stack;
             if (remainingSpace <= 0) {
                 return inserted;

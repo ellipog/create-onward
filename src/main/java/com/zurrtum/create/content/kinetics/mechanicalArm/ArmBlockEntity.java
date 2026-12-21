@@ -28,6 +28,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -44,7 +45,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class ArmBlockEntity extends KineticBlockEntity implements TransformableBlockEntity {
+public class ArmBlockEntity extends KineticBlockEntity implements Clearable, TransformableBlockEntity {
     public @Nullable Codec<ArmInteractionPoint> pointCodec;
 
     // Server
@@ -689,5 +690,10 @@ public class ArmBlockEntity extends KineticBlockEntity implements TransformableB
 
     public enum SelectionMode {
         ROUND_ROBIN, FORCED_ROUND_ROBIN, PREFER_FIRST
+    }
+
+    @Override
+    public void clearContent() {
+        heldItem = ItemStack.EMPTY;
     }
 }

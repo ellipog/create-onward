@@ -72,6 +72,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import static com.zurrtum.create.Create.LOGGER;
 
@@ -387,15 +388,15 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
             if (destination == field) {
                 continue;
             }
-            String filter = destination.getFilterForRegex();
-            if (filter.isBlank()) {
+            if (destination.getFilter().isBlank()) {
                 continue;
             }
+            Predicate<String> nameFilter = destination.getNameFilter();
             Graphs:
             for (Iterator<TrackGraph> iterator = viableGraphs.iterator(); iterator.hasNext(); ) {
                 TrackGraph trackGraph = iterator.next();
                 for (GlobalStation station : trackGraph.getPoints(EdgePointType.STATION)) {
-                    if (station.name.matches(filter)) {
+                    if (nameFilter.test(station.name)) {
                         continue Graphs;
                     }
                 }

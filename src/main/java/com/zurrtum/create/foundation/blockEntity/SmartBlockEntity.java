@@ -13,6 +13,7 @@ import com.zurrtum.create.ponder.api.VirtualBlockEntity;
 import com.zurrtum.create.foundation.item.BlockCaches;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -133,6 +134,13 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity impleme
                 getType())) {
                 BlockEntityBehaviour<?> behaviour = factory.apply(this);
                 behaviours.put(behaviour.getType(), behaviour);
+            }
+        }
+        // Placing a block adds this one, so loading has to as well
+        if (!behaviours.containsKey(AdvancementBehaviour.TYPE) && view.read(AdvancementBehaviour.OWNER, UUIDUtil.CODEC).isPresent()) {
+            List<CreateTrigger> awardables = getAwardables();
+            if (awardables != null) {
+                behaviours.put(AdvancementBehaviour.TYPE, new AdvancementBehaviour(this, awardables));
             }
         }
         super.loadAdditional(view);
@@ -262,14 +270,10 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity impleme
 
     @Override
     public boolean canPlayerUse(Player player) {
-        if (level == null || level.getBlockEntity(worldPosition) != this) {
-            return false;
-        }
-        return player.distanceToSqr(
-            worldPosition.getX() + 0.5D,
-            worldPosition.getY() + 0.5D,
-            worldPosition.getZ() + 0.5D
-        ) <= 64.0D;
+        return level != null && level.getBlockEntity(worldPosition) == this && player.isWithinBlockInteractionRange(
+            worldPosition,
+            8
+        );
     }
 
     public void sendToMenu(RegistryFriendlyByteBuf buffer) {
@@ -285,10 +289,7 @@ public abstract class SmartBlockEntity extends CachedRenderBBBlockEntity impleme
     public void addAdvancementBehaviour(ServerPlayer player) {
         List<CreateTrigger> awardables = getAwardables();
         if (awardables != null) {
-            behaviours.put(
-                AdvancementBehaviour.TYPE,
-                new AdvancementBehaviour(this, player, awardables.toArray(CreateTrigger[]::new))
-            );
+            behaviours.put(AdvancementBehaviour.TYPE, new AdvancementBehaviour(this, player, awardables));
         }
     }
 

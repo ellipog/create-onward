@@ -6,9 +6,12 @@ import com.zurrtum.create.gametest.CreateGameTests;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CollectionTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.NumericTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +25,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
@@ -74,25 +78,61 @@ public class TestStructures extends CreateGameTests {
 		helper.succeed();
 	}
 
+	/** The pump's old key is read but saved as a block state. Tank levels only animate and are saved without this key. */
+	private static final Set<String> CONVERTED = Set.of(
+		"create:mechanical_pump.Reversed",
+		"create:basin.InputTanks[].Level",
+		"create:basin.OutputTanks[].Level",
+		"create:spout.Tanks[].Level"
+	);
+
 	private static void compare(String path, String structure, Tag before, Tag after, Map<String, String> unread) {
 		if (before instanceof CompoundTag compound) {
+			if (after instanceof StringTag && compound.size() == 1 && compound.values().contains(after)) {
+				// block states and texts are saved as a bare string when there is nothing else to them
+				return;
+			}
 			CompoundTag saved = after instanceof CompoundTag other ? other : new CompoundTag();
 			for (String key : compound.keySet()) {
 				if (saved.contains(key)) {
 					compare(path + "." + key, structure, compound.get(key), saved.get(key), unread);
-				} else {
+				} else if (!isNothing(compound.get(key)) && !CONVERTED.contains(path + "." + key)) {
 					String value = compound.get(key).toString();
 					unread.putIfAbsent(path + "." + key, value.substring(0, Math.min(value.length(), 160)) + " in " + structure);
 				}
 			}
 		} else if (before instanceof ListTag list && after instanceof ListTag saved) {
+			if (isNothing(list) && isNothing(saved)) {
+				return;
+			}
 			if (list.size() != saved.size()) {
 				unread.putIfAbsent(path, "%s became %s in %s".formatted(list, saved, structure));
 				return;
 			}
 			for (int i = 0; i < list.size(); i++) {
-				compare(path + "[]", structure, list.get(i), saved.get(i), unread);
+				compare(path + "[]", structure, list.get(i), sameSide(list.get(i), saved, saved.get(i)), unread);
 			}
 		}
+	}
+
+	/** Sided filters are saved in any order. */
+	private static Tag sameSide(Tag entry, ListTag saved, Tag otherwise) {
+		if (!(entry instanceof CompoundTag compound) || !compound.contains("Side")) {
+			return otherwise;
+		}
+		return saved.stream()
+			.filter(tag -> tag instanceof CompoundTag other && compound.get("Side").equals(other.get("Side")))
+			.findFirst()
+			.orElse(otherwise);
+	}
+
+	private static boolean isNothing(Tag tag) {
+		return switch (tag) {
+			case NumericTag number -> number.doubleValue() == 0;
+			case StringTag string -> string.value().isEmpty();
+			case CollectionTag list -> list.stream().allMatch(TestStructures::isNothing);
+			case CompoundTag compound -> compound.values().stream().allMatch(TestStructures::isNothing);
+			default -> false;
+		};
 	}
 }

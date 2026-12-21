@@ -62,9 +62,9 @@ public class BeltConnectorHandler {
                 if (random.nextInt(50) == 0) {
                     world.addParticle(
                         new DustParticleOptions(CONNECT_COLOR, 1),
-                        first.getX() + 0.5f + randomOffset(random, 0.25f),
-                        first.getY() + 0.5f + randomOffset(random, 0.25f),
-                        first.getZ() + 0.5f + randomOffset(random, 0.25f),
+                        first.getX() + 0.5 + randomOffset(random, 0.25f),
+                        first.getY() + 0.5 + randomOffset(random, 0.25f),
+                        first.getZ() + 0.5 + randomOffset(random, 0.25f),
                         0,
                         0,
                         0

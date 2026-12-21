@@ -196,7 +196,7 @@ public class AllHandle {
         if (!world.isLoaded(pos)) {
             return;
         }
-        if (!pos.closerThan(player.blockPosition(), distance)) {
+        if (!player.isWithinBlockInteractionRange(pos, distance)) {
             return;
         }
         BlockEntity blockEntity = world.getBlockEntity(pos);
@@ -367,7 +367,7 @@ public class AllHandle {
                     ServerPlayer player = listener.player;
                     ServerLevel world = player.level();
                     int verifyDistance = AllConfigs.server().trains.maxTrackPlacementLength.get() * 4;
-                    if (!be.getBlockPos().closerThan(player.blockPosition(), verifyDistance)) {
+                    if (!player.isWithinBlockInteractionRange(be.getBlockPos(), verifyDistance)) {
                         Create.LOGGER.warn(player.getScoreboardName() + " too far away from destroyed Curve track");
                         return true;
                     }
@@ -1589,7 +1589,7 @@ public class AllHandle {
         String messagePrefix = sender.getName().getString() + " could not relocate Train ";
 
         if (train == null || !(entity instanceof CarriageContraptionEntity cce)) {
-            Create.LOGGER.warn(messagePrefix + train.id.toString().substring(0, 5) + ": not present on server");
+            Create.LOGGER.warn(messagePrefix + packet.trainId().toString().substring(0, 5) + ": not present on server");
             return;
         }
 
@@ -1598,11 +1598,11 @@ public class AllHandle {
         }
 
         int verifyDistance = AllConfigs.server().trains.maxTrackPlacementLength.get() * 2;
-        if (!sender.position().closerThan(Vec3.atCenterOf(packet.pos()), verifyDistance)) {
+        if (!sender.isWithinBlockInteractionRange(packet.pos(), verifyDistance)) {
             Create.LOGGER.warn(messagePrefix + train.name.getString() + ": player too far from clicked pos");
             return;
         }
-        if (!sender.position().closerThan(cce.position(), verifyDistance + cce.getBoundingBox().getXsize() / 2)) {
+        if (!sender.isWithinEntityInteractionRange(cce, verifyDistance)) {
             Create.LOGGER.warn(messagePrefix + train.name.getString() + ": player too far from carriage entity");
             return;
         }
@@ -1648,7 +1648,7 @@ public class AllHandle {
             return;
         }
 
-        if (ace.toGlobalVector(Vec3.atCenterOf(packet.controlsPos()), 0).closerThan(player.position(), 16)) {
+        if (ace.isWithinBlockInteractionRange(player, Vec3.atCenterOf(packet.controlsPos()), 16)) {
             ControlsServerHandler.receivePressed(
                 world,
                 ace,
@@ -1674,9 +1674,8 @@ public class AllHandle {
         PacketUtils.ensureRunningOnSameThread(packet, listener, listener.server.packetProcessor());
         ServerPlayer player = listener.player;
         ServerLevel world = player.level();
-        double range = player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 2;
         BlockPos to = packet.to();
-        if (player.distanceToSqr(Vec3.atCenterOf(to)) > range * range) {
+        if (!player.isWithinBlockInteractionRange(to, 2)) {
             return;
         }
         BlockPos from = packet.from();
@@ -1831,7 +1830,7 @@ public class AllHandle {
             if (!world.isLoaded(targetedBlock)) {
                 return;
             }
-            if (!targetedBlock.closerThan(sender.blockPosition(), 20)) {
+            if (!sender.isWithinBlockInteractionRange(targetedBlock, 20)) {
                 return;
             }
             if (world.getBlockEntity(targetedBlock) instanceof ClipboardBlockEntity cbe) {

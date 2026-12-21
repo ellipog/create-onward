@@ -209,8 +209,8 @@ public class CrushingWheelControllerBlockEntity extends SmartBlockEntity impleme
             return;
         }
 
-        double xMotion = ((worldPosition.getX() + 0.5f) - processingEntity.getX()) / 2.0f;
-        double zMotion = ((worldPosition.getZ() + 0.5f) - processingEntity.getZ()) / 2.0f;
+        double xMotion = ((worldPosition.getX() + 0.5) - processingEntity.getX()) / 2.0f;
+        double zMotion = ((worldPosition.getZ() + 0.5) - processingEntity.getZ()) / 2.0f;
         if (processingEntity.isShiftKeyDown()) {
             xMotion = zMotion = 0;
         }

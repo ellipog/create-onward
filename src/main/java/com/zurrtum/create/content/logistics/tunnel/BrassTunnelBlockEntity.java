@@ -23,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +37,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
-public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity {
+public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity implements Clearable {
     ServerSidedFilteringBehaviour filtering;
 
     boolean connectedLeft;
@@ -801,5 +802,10 @@ public class BrassTunnelBlockEntity extends BeltTunnelBlockEntity {
 
     public boolean canTakeItems() {
         return stackToDistribute.isEmpty() && !syncedOutputActive;
+    }
+
+    @Override
+    public void clearContent() {
+        stackToDistribute = ItemStack.EMPTY;
     }
 }

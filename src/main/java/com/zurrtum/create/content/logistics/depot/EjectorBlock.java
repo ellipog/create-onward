@@ -153,7 +153,7 @@ public class EjectorBlock extends HorizontalKineticBlock implements IBE<EjectorB
         if (!entity.isAlive() || entity.isSuppressingBounce()) {
             return;
         }
-        BlockPos position = entity.blockPosition();
+        BlockPos position = entity.getOnPosLegacy();
         if (!level.getBlockState(position).is(AllBlocks.WEIGHTED_EJECTOR)) {
             return;
         }

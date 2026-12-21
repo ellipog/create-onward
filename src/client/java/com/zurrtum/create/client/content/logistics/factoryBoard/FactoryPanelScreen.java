@@ -550,7 +550,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
                 }
                 itemStack.count = Clamp.clamp(
                     (int) (itemStack.count + Math.signum(scrollY) * (minecraft.hasShiftDown() ?
-                        10 : 1)), 1, 64
+                        10 : 1)), 1, itemStack.stack.getMaxStackSize()
                 );
                 return true;
             }
@@ -563,7 +563,7 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
                 BigItemStack itemStack = outputConfig;
                 itemStack.count = Clamp.clamp(
                     (int) (itemStack.count + Math.signum(scrollY) * (minecraft.hasShiftDown() ?
-                        10 : 1)), 1, 64
+                        10 : 1)), 1, itemStack.stack.getMaxStackSize()
                 );
                 return true;
             }

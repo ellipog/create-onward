@@ -16,7 +16,6 @@ import com.zurrtum.create.content.kinetics.belt.behaviour.DirectBeltInputBehavio
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.logistics.box.PackageEntity;
 import com.zurrtum.create.content.logistics.funnel.AbstractFunnelBlock;
-import com.zurrtum.create.content.logistics.funnel.FunnelBlock;
 import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import com.zurrtum.create.infrastructure.config.AllConfigs;
 import com.zurrtum.create.infrastructure.packet.c2s.EjectorAwardPacket;
@@ -34,11 +33,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.ClipContext.Block;
-import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -46,10 +43,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Iterator;
@@ -71,8 +65,6 @@ public class EjectorBlockEntity extends KineticBlockEntity {
     public Pair<Vec3, BlockPos> earlyTarget;
     public float earlyTargetTime;
     // runtime stuff
-    int scanCooldown;
-    @Nullable ItemStack trackedItem;
 
     public enum State implements StringRepresentable {
         CHARGED, LAUNCHING, RETRACTING;
@@ -98,7 +90,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
         super.addBehaviours(behaviours);
         behaviours.add(depotBehaviour = new DepotBehaviour(this));
 
-        maxStackSize = new ServerScrollValueBehaviour(this).between(0, 64);
+        maxStackSize = new ServerScrollValueBehaviour(this).between(0, Item.ABSOLUTE_MAX_STACK_SIZE);
         behaviours.add(maxStackSize);
 
         depotBehaviour.maxStackSize = () -> maxStackSize.getValue();
@@ -161,7 +153,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
                 continue;
             }
 
-            entity.setPos(worldPosition.getX() + 0.5f, worldPosition.getY() + 1, worldPosition.getZ() + 0.5f);
+            entity.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5);
             launcher.applyMotion(entity, facing);
 
             if (!isPlayerEntity) {
@@ -300,10 +292,6 @@ public class EjectorBlockEntity extends KineticBlockEntity {
     }
 
     protected void addToLaunchedItems(ItemStack stack) {
-        if ((!level.isClientSide() || isVirtual()) && trackedItem == null && scanCooldown == 0) {
-            scanCooldown = AllConfigs.server().kinetics.ejectorScanInterval.get();
-            trackedItem = stack;
-        }
         EjectorItemEntity item = new EjectorItemEntity(level, this, stack);
         level.addFreshEntity(item);
     }
@@ -322,10 +310,6 @@ public class EjectorBlockEntity extends KineticBlockEntity {
 
         boolean doLogic = !level.isClientSide() || isVirtual();
         State prevState = state;
-
-        if (scanCooldown > 0) {
-            scanCooldown--;
-        }
 
         if (launch) {
             launch = false;
@@ -385,47 +369,13 @@ public class EjectorBlockEntity extends KineticBlockEntity {
         }
     }
 
-    private boolean scanTrajectoryForObstacles(int time) {
-        if (time <= 2) {
-            return false;
-        }
-
-        Vec3 source = getLaunchedItemLocation(time);
-        Vec3 target = getLaunchedItemLocation(time + 1);
-
-        BlockHitResult rayTraceBlocks = level.clip(new ClipContext(
-            source,
-            target,
-            Block.COLLIDER,
-            Fluid.NONE,
-            CollisionContext.empty()
-        ));
-        boolean miss = rayTraceBlocks.getType() == Type.MISS;
-
-        if (!miss && rayTraceBlocks.getType() == Type.BLOCK) {
-            BlockState blockState = level.getBlockState(rayTraceBlocks.getBlockPos());
-            if (FunnelBlock.isFunnel(blockState) && blockState.hasProperty(FunnelBlock.EXTRACTING) && blockState.getValue(
-                FunnelBlock.EXTRACTING)) {
-                miss = true;
-            }
-        }
-
-        if (miss) {
-            if (earlyTarget != null && earlyTargetTime < time + 1) {
-                earlyTarget = null;
-                earlyTargetTime = 0;
-            }
-            return false;
-        }
-
-        Vec3 vec = rayTraceBlocks.getLocation();
-        earlyTarget = Pair.of(
-            vec.add(Vec3.atLowerCornerOf(rayTraceBlocks.getDirection().getUnitVec3i()).scale(0.25f)),
-            rayTraceBlocks.getBlockPos()
-        );
-        earlyTargetTime = (float) (time + source.distanceTo(vec) / source.distanceTo(target));
-        sendData();
-        return true;
+    /**
+     * Remembers the block launched items hit on their way, so that nothing is launched at it while it is full
+     */
+    void setEarlyTarget(@Nullable Pair<Vec3, BlockPos> target, float time) {
+        earlyTarget = target;
+        earlyTargetTime = time;
+        setChanged();
     }
 
     protected void nudgeEntities() {

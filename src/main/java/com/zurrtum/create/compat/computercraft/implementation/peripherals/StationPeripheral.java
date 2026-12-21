@@ -1,7 +1,6 @@
 package com.zurrtum.create.compat.computercraft.implementation.peripherals;
 
 import com.zurrtum.create.Create;
-import com.zurrtum.create.catnip.data.Glob;
 import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.compat.computercraft.events.ComputerEvent;
 import com.zurrtum.create.compat.computercraft.events.StationTrainPresenceEvent;
@@ -12,6 +11,7 @@ import com.zurrtum.create.content.trains.graph.EdgePointType;
 import com.zurrtum.create.content.trains.schedule.Schedule;
 import com.zurrtum.create.content.trains.station.GlobalStation;
 import com.zurrtum.create.content.trains.station.StationBlockEntity;
+import com.zurrtum.create.foundation.utility.GlobCache;
 import com.zurrtum.create.foundation.utility.StringHelper;
 import com.zurrtum.create.infrastructure.packet.s2c.TrainEditReturnPacket;
 import dan200.computercraft.api.lua.IArguments;
@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.regex.PatternSyntaxException;
 
 public class StationPeripheral extends SyncedPeripheral<StationBlockEntity> {
@@ -204,12 +205,12 @@ public class StationPeripheral extends SyncedPeripheral<StationBlockEntity> {
      */
     private Pair<@Nullable DiscoveredPath, Boolean> findPath(String destinationFilter) throws LuaException {
         Train train = getTrainOrThrow();
-        String regex = Glob.toRegexPattern(destinationFilter, "");
+        Predicate<String> nameFilter = GlobCache.get(destinationFilter);
         boolean anyMatch = false;
         ArrayList<GlobalStation> validStations = new ArrayList<>();
         try {
             for (GlobalStation globalStation : train.graph.getPoints(EdgePointType.STATION)) {
-                if (!globalStation.name.matches(regex)) {
+                if (!nameFilter.test(globalStation.name)) {
                     continue;
                 }
                 anyMatch = true;

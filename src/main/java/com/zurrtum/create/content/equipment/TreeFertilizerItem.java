@@ -76,7 +76,11 @@ public class TreeFertilizerItem extends Item {
                     continue;
                 }
 
-                world.destroyBlock(actualPos, true);
+                // Don't drop blocks that are unchanged, the same as the sapling, or normally replaced by trees
+                boolean shouldDrop = !actualState.is(block) && !actualState.is(newState.getBlock()) && !actualState.is(
+                    BlockTags.REPLACEABLE_BY_TREES) && !actualState.is(BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH) && !actualState.is(
+                    BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH);
+                world.destroyBlock(actualPos, shouldDrop);
                 world.setBlockAndUpdate(actualPos, newState);
             }
 

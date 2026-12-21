@@ -139,9 +139,9 @@ public class BeltSlicer {
                     if (transportedItemStack.beltPosition <= 0) {
                         ItemEntity entity = new ItemEntity(
                             world,
-                            pos.getX() + 0.5f,
-                            pos.getY() + 11 / 16.0f,
-                            pos.getZ() + 0.5f,
+                            pos.getX() + 0.5,
+                            pos.getY() + 11 / 16.0,
+                            pos.getZ() + 0.5,
                             transportedItemStack.stack
                         );
                         entity.setDeltaMovement(Vec3.ZERO);

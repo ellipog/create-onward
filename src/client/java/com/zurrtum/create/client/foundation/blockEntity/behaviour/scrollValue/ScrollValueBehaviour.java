@@ -16,6 +16,7 @@ import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerBul
 import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
@@ -127,8 +128,12 @@ public class ScrollValueBehaviour<B extends SmartBlockEntity, T extends ServerSc
             behaviour.getMax(),
             10,
             ImmutableList.of(Component.literal("Value")),
-            new ValueSettingsFormatter()
+            new ValueSettingsFormatter(this::formatValue)
         );
+    }
+
+    public MutableComponent formatValue(ValueSettings value) {
+        return value.value() == 0 ? CreateLang.translateDirect("logistics.filter.any_amount_short") : ValueSettingsFormatter.toLocaleNumber(value);
     }
 
     @Override

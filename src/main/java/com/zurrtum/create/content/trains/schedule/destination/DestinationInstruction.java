@@ -1,16 +1,17 @@
 package com.zurrtum.create.content.trains.schedule.destination;
 
-import com.zurrtum.create.catnip.data.Glob;
 import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.content.trains.graph.DiscoveredPath;
 import com.zurrtum.create.content.trains.graph.EdgePointType;
 import com.zurrtum.create.content.trains.schedule.ScheduleRuntime;
 import com.zurrtum.create.content.trains.station.GlobalStation;
+import com.zurrtum.create.foundation.utility.GlobCache;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.function.Predicate;
 
 public class DestinationInstruction extends TextScheduleInstruction {
     public DestinationInstruction(Identifier id) {
@@ -26,14 +27,14 @@ public class DestinationInstruction extends TextScheduleInstruction {
         return getLabelText();
     }
 
-    public String getFilterForRegex() {
-        return Glob.toRegexPattern(getFilter(), "");
+    public Predicate<String> getNameFilter() {
+        return GlobCache.get(getFilter());
     }
 
     @Override
     @Nullable
     public DiscoveredPath start(ScheduleRuntime runtime, Level level) {
-        String regex = getFilterForRegex();
+        Predicate<String> nameFilter = getNameFilter();
         boolean anyMatch = false;
         ArrayList<GlobalStation> validStations = new ArrayList<>();
         Train train = runtime.train;
@@ -46,7 +47,7 @@ public class DestinationInstruction extends TextScheduleInstruction {
 
 
         for (GlobalStation globalStation : train.graph.getPoints(EdgePointType.STATION)) {
-            if (!globalStation.name.matches(regex)) {
+            if (!nameFilter.test(globalStation.name)) {
                 continue;
             }
             anyMatch = true;

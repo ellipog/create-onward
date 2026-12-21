@@ -45,6 +45,8 @@ public class AllBlockTags {
     public static final TagKey<Block> PLOUGH_BLACKLIST = create("plough_blacklist");
 
     public static final TagKey<Block> CORALS = create("corals");
+    public static final TagKey<Block> SOLID_CROPS = create("solid_crops");
+    public static final TagKey<Block> WATER_WHEEL_PLANKS = create("water_wheel_planks");
 
     public static final TagKey<Block> RELOCATION_NOT_SUPPORTED = create("c", "relocation_not_supported");
     public static final TagKey<Block> CARDBOARD_STORAGE_BLOCKS = create("c", "storage_blocks/cardboard");

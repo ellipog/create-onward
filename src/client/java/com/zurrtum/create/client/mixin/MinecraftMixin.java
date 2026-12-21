@@ -291,6 +291,7 @@ public abstract class MinecraftMixin {
     @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/GameNarrator;clear()V"))
     private void onLeave(Screen screen, boolean keepResourcePacks, boolean stopSound, CallbackInfo ci) {
         Create.RAILWAYS.cleanUp();
+        CameraDistanceModifier.reset();
     }
 
     @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;onDisconnected()V"))

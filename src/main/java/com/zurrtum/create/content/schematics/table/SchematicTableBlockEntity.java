@@ -4,7 +4,6 @@ import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.gui.menu.MenuProvider;
-import com.zurrtum.create.foundation.utility.IInteractionChecker;
 import com.zurrtum.create.infrastructure.items.ItemInventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -22,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.Iterator;
 import java.util.List;
 
-public class SchematicTableBlockEntity extends SmartBlockEntity implements MenuProvider, IInteractionChecker, Clearable {
+public class SchematicTableBlockEntity extends SmartBlockEntity implements MenuProvider, Clearable {
 
     public SchematicTableInventory inventory;
     public boolean isUploading;
@@ -161,18 +160,6 @@ public class SchematicTableBlockEntity extends SmartBlockEntity implements MenuP
     @Override
     public Component getDisplayName() {
         return Component.translatable("create.gui.schematicTable.title");
-    }
-
-    @Override
-    public boolean canPlayerUse(Player player) {
-        if (level == null || level.getBlockEntity(worldPosition) != this) {
-            return false;
-        }
-        return player.distanceToSqr(
-            worldPosition.getX() + 0.5D,
-            worldPosition.getY() + 0.5D,
-            worldPosition.getZ() + 0.5D
-        ) <= 64.0D;
     }
 
     @Override

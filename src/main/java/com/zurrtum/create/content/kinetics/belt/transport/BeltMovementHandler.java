@@ -108,7 +108,7 @@ public class BeltMovementHandler {
         Vec3i centeringDirection = Direction.get(POSITIVE, beltFacing.getClockWise().getAxis()).getUnitVec3i();
         Vec3 movement = Vec3.atLowerCornerOf(movementDirection.getUnitVec3i()).scale(movementSpeed);
 
-        double diffCenter = axis == Axis.Z ? pos.getX() + 0.5f - entityIn.getX() : pos.getZ() + 0.5f - entityIn.getZ();
+        double diffCenter = axis == Axis.Z ? pos.getX() + 0.5 - entityIn.getX() : pos.getZ() + 0.5 - entityIn.getZ();
         if (Math.abs(diffCenter) > 48 / 64.0f) {
             return;
         }

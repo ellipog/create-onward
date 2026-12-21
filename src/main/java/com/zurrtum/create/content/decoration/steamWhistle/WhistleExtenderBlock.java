@@ -57,7 +57,7 @@ public class WhistleExtenderBlock extends Block implements IWrenchable {
         BlockPos pos = context.getClickedPos();
 
         if (context.getClickLocation().y < context.getClickedPos()
-            .getY() + 0.5f || state.getValue(SHAPE) == WhistleExtenderShape.SINGLE) {
+            .getY() + 0.5 || state.getValue(SHAPE) == WhistleExtenderShape.SINGLE) {
             return IWrenchable.super.onSneakWrenched(state, context);
         }
         if (!(world instanceof ServerLevel)) {

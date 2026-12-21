@@ -46,7 +46,7 @@ public class ServerFilteringBehaviour extends BlockEntityBehaviour<SmartBlockEnt
 
     protected FilterItemStack filter;
     boolean showCount;
-    public int count = 64;
+    public int count = Item.ABSOLUTE_MAX_STACK_SIZE;
     public boolean upTo = true;
     private Predicate<ItemStack> predicate = stack -> true;
     private Consumer<ItemStack> callback = stack -> {
@@ -167,8 +167,12 @@ public class ServerFilteringBehaviour extends BlockEntityBehaviour<SmartBlockEnt
 
     @Override
     public ItemRequirement getRequiredItems() {
-        if (filter.isFilterItem()) {
-            return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, getFilter());
+        if (getFilter().getItem() instanceof FilterItem item) {
+            return new ItemRequirement(new ItemRequirement.PartialStrictNbtStackRequirement(
+                getFilter(),
+                ItemRequirement.ItemUseType.CONSUME,
+                item.getComponentTypes()
+            ));
         }
 
         return ItemRequirement.NONE;
@@ -184,7 +188,7 @@ public class ServerFilteringBehaviour extends BlockEntityBehaviour<SmartBlockEnt
 
     public int getMaxStackSize(ItemStack filter) {
         if (filter.isEmpty()) {
-            return 64;
+            return Item.ABSOLUTE_MAX_STACK_SIZE;
         }
         return filter.getMaxStackSize();
     }

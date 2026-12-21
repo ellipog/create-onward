@@ -129,7 +129,7 @@ import static com.zurrtum.create.Create.MOD_ID;
 
 public class AllBlockEntityTypes {
     public static final BlockEntityType<BracketedKineticBlockEntity> BRACKETED_KINETIC = register(
-        "bracketed_kinetic",
+        "simple_kinetic",
         BracketedKineticBlockEntity::new,
         AllBlocks.SHAFT,
         AllBlocks.COGWHEEL,

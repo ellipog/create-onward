@@ -17,6 +17,7 @@ import com.zurrtum.create.infrastructure.fluids.BucketFluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +31,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class ItemDrainBlockEntity extends SmartBlockEntity {
+public class ItemDrainBlockEntity extends SmartBlockEntity implements Clearable {
 
     public static final int FILLING_TIME = 20;
 
@@ -317,5 +318,10 @@ public class ItemDrainBlockEntity extends SmartBlockEntity {
             }
             return super.getAvailableSlots(side);
         }
+    }
+
+    @Override
+    public void clearContent() {
+        heldItem = null;
     }
 }

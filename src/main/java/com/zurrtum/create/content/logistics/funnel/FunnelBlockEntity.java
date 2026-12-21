@@ -289,7 +289,7 @@ public class FunnelBlockEntity extends SmartBlockEntity implements Clearable {
         filtering = new ServerFilteringBehaviour(this);
         filtering.showCountWhen(this::supportsAmountOnFilter);
         filtering.onlyActiveWhen(this::supportsFiltering);
-        //        filtering.withCallback($ -> invVersionTracker.reset());
+        filtering.withCallback($ -> invVersionTracker.reset());
         behaviours.add(filtering);
 
         behaviours.add(new DirectBeltInputBehaviour(this).onlyInsertWhen(this::supportsDirectBeltInput)

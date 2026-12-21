@@ -139,6 +139,13 @@ public abstract class FilterItem extends Item implements MenuProvider, SupportsI
     @Override
     public abstract DataComponentType<?> getComponentType();
 
+    /**
+     * The components that decide what the filter matches
+     */
+    public List<DataComponentType<?>> getComponentTypes() {
+        return List.of(getComponentType());
+    }
+
     public abstract FilterItemStack makeStackWrapper(ItemStack filter);
 
     public abstract ItemStack[] getFilterItems(ItemStack stack);

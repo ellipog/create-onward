@@ -123,7 +123,7 @@ public class ToolboxHandler {
     }
 
     public static double distance(Vec3 location, BlockPos p) {
-        return location.distanceToSqr(p.getX() + 0.5f, p.getY(), p.getZ() + 0.5f);
+        return location.distanceToSqr(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
     }
 
     public static double getMaxRange(Player player) {

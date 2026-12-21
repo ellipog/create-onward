@@ -296,7 +296,10 @@ public class ToolboxInventory implements ItemInventory {
             return false;
         }
 
-        return limitedMode == that.limitedMode && filters.equals(that.filters) && Objects.equals(
+        return limitedMode == that.limitedMode && ItemStack.listMatches(
+            filters,
+            that.filters
+        ) && Objects.equals(
             blockEntity,
             that.blockEntity
         );
@@ -304,7 +307,7 @@ public class ToolboxInventory implements ItemInventory {
 
     @Override
     public int hashCode() {
-        int result = filters.hashCode();
+        int result = ItemStack.hashStackList(filters);
         result = 31 * result + Objects.hashCode(blockEntity);
         result = 31 * result + Boolean.hashCode(limitedMode);
         return result;

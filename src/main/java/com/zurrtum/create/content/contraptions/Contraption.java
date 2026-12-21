@@ -268,7 +268,7 @@ public abstract class Contraption {
             subContraption.removeBlocksFromWorld(world, BlockPos.ZERO);
             OrientedContraptionEntity movedContraption = OrientedContraptionEntity.create(world, subContraption, face);
             BlockPos anchor = blockFace.getConnectedPos();
-            movedContraption.setPos(anchor.getX() + 0.5f, anchor.getY(), anchor.getZ() + 0.5f);
+            movedContraption.setPos(anchor.getX() + 0.5, anchor.getY(), anchor.getZ() + 0.5);
             world.addFreshEntity(movedContraption);
             stabilizedSubContraptions.put(movedContraption.getUUID(), new BlockFace(toLocalPos(pos), face));
         }

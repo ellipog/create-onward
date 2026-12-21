@@ -2,7 +2,6 @@ package com.zurrtum.create.content.redstone.link;
 
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllShapes;
-import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.foundation.block.NeighborUpdateListeningBlock;
 import com.zurrtum.create.foundation.block.WrenchableDirectionalBlock;
@@ -91,7 +90,7 @@ public class RedstoneLinkBlock extends WrenchableDirectionalBlock implements IBE
             return;
         }
 
-        int power = getPower(level, state, pos);
+        int power = level.getBestNeighborSignal(pos);
         int powerFromPanels = getBlockEntityOptional(level, pos).map(be -> {
             if (be.panelSupport == null) {
                 return 0;
@@ -117,19 +116,6 @@ public class RedstoneLinkBlock extends WrenchableDirectionalBlock implements IBE
 
         int transmit = power;
         withBlockEntityDo(level, pos, be -> be.transmit(transmit));
-    }
-
-    private static int getPower(Level level, BlockState state, BlockPos pos) {
-        int power = 0;
-        for (Direction direction : Iterate.directions) {
-            power = Math.max(level.getSignal(pos.relative(direction), direction), power);
-        }
-        for (Direction direction : Iterate.directions) {
-            if (state.getValue(FACING).getOpposite() != direction) {
-                power = Math.max(level.getSignal(pos.relative(direction), Direction.UP), power);
-            }
-        }
-        return power;
     }
 
     @Override
@@ -184,7 +170,7 @@ public class RedstoneLinkBlock extends WrenchableDirectionalBlock implements IBE
                 Boolean wasReceiver = state.getValue(RECEIVER);
                 boolean blockPowered = level.hasNeighborSignal(pos);
                 level.setBlock(pos, state.cycle(RECEIVER).setValue(POWERED, blockPowered), UPDATE_ALL);
-                be.transmit(wasReceiver ? 0 : getPower(level, state, pos));
+                be.transmit(wasReceiver ? 0 : level.getBestNeighborSignal(pos));
                 return InteractionResult.SUCCESS;
             }
         );

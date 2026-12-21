@@ -1,6 +1,5 @@
 package com.zurrtum.create.content.trains.schedule.destination;
 
-import com.zurrtum.create.catnip.data.Glob;
 import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.packagePort.postbox.PostboxBlockEntity;
 import com.zurrtum.create.content.trains.entity.Train;
@@ -10,6 +9,7 @@ import com.zurrtum.create.content.trains.schedule.ScheduleRuntime;
 import com.zurrtum.create.content.trains.schedule.ScheduleRuntime.State;
 import com.zurrtum.create.content.trains.station.GlobalPackagePort;
 import com.zurrtum.create.content.trains.station.GlobalStation;
+import com.zurrtum.create.foundation.utility.GlobCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.regex.PatternSyntaxException;
 
 public class FetchPackagesInstruction extends TextScheduleInstruction {
@@ -32,11 +33,11 @@ public class FetchPackagesInstruction extends TextScheduleInstruction {
         return getLabelText();
     }
 
-    public String getFilterForRegex() {
+    public Predicate<String> getNameFilter() {
         if (getFilter().isBlank()) {
-            return Glob.toRegexPattern("*", "");
+            return GlobCache.get("*");
         }
-        return Glob.toRegexPattern(getFilter(), "");
+        return GlobCache.get(getFilter());
     }
 
     @Override
@@ -52,7 +53,7 @@ public class FetchPackagesInstruction extends TextScheduleInstruction {
             return null;
         }
 
-        String regex = getFilterForRegex();
+        Predicate<String> nameFilter = getNameFilter();
         boolean anyMatch = false;
         ArrayList<GlobalStation> validStations = new ArrayList<>();
         Train train = runtime.train;
@@ -87,7 +88,7 @@ public class FetchPackagesInstruction extends TextScheduleInstruction {
                         continue;
                     }
                     try {
-                        if (!PackageItem.getAddress(stack).matches(regex)) {
+                        if (!nameFilter.test(PackageItem.getAddress(stack))) {
                             continue;
                         }
                         anyMatch = true;

@@ -12,6 +12,7 @@ import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.foundation.block.NeighborUpdateListeningBlock;
 import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.inventory.TankManipulationBehaviour;
 import com.zurrtum.create.foundation.fluid.FluidHelper;
 import com.zurrtum.create.foundation.item.ItemHelper;
 import net.minecraft.core.BlockPos;
@@ -133,6 +134,10 @@ public class SmartObserverBlock extends DirectedDirectionalBlock implements IBE<
         InvManipulationBehaviour behaviour = BlockEntityBehaviour.get(worldIn, pos, InvManipulationBehaviour.TYPE);
         if (behaviour != null) {
             behaviour.onNeighborChanged(fromPos);
+        }
+        TankManipulationBehaviour tankBehaviour = BlockEntityBehaviour.get(worldIn, pos, TankManipulationBehaviour.OBSERVE);
+        if (tankBehaviour != null) {
+            tankBehaviour.onNeighborChanged(fromPos);
         }
     }
 

@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -49,7 +50,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public class TableClothBlockEntity extends SmartBlockEntity implements TransformableBlockEntity {
+public class TableClothBlockEntity extends SmartBlockEntity implements Clearable, TransformableBlockEntity {
 
     public AutoRequestData requestData;
     public List<ItemStack> manuallyAddedItems;
@@ -380,5 +381,10 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Transform
             facing = transform.rotateFacing(facing);
         }
         notifyUpdate();
+    }
+
+    @Override
+    public void clearContent() {
+        manuallyAddedItems.clear();
     }
 }
