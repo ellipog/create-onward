@@ -2,11 +2,11 @@ package com.zurrtum.create.client.infrastructure.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class AllCommands {
-    public static void registerClient(CommandDispatcher<ClientSuggestionProvider> dispatcher) {
-        LiteralArgumentBuilder<ClientSuggestionProvider> command = ClientCommand.literal("create");
+    public static void registerClient(CommandDispatcher<SuggestionContext> dispatcher) {
+        LiteralArgumentBuilder<SuggestionContext> command = ClientCommand.literal("create");
         command.then(ToggleDebugCommand.register()).then(OverlayConfigCommand.register())
             .then(ClientCommand.literal("util").then(ClearBufferCacheCommand.register())
                 .then(CameraDistanceCommand.register()).then(CameraAngleCommand.register()));

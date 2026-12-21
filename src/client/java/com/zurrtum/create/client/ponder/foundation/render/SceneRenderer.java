@@ -18,7 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector.CustomGeometryRenderer;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -85,7 +85,7 @@ public class SceneRenderer extends PictureInPictureRenderer<SceneRenderState> {
         gameRenderer.useUiLightmap = lightOption;
         matrices.popPose();
         state.addBlitToCurrentLayer(new BlitRenderState(
-            RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+            GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
             TextureSetup.singleTexture(
                 texture.textureView(),
                 RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)

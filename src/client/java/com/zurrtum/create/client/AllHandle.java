@@ -2,7 +2,7 @@ package com.zurrtum.create.client;
 
 import com.zurrtum.create.catnip.math.Clamp;
 
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.zurrtum.create.*;
 import com.zurrtum.create.AllParticleTypes;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
@@ -153,7 +153,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.opengl.GL11;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
@@ -909,8 +908,9 @@ public class AllHandle extends AllClientHandle {
     public void buildDebugInfo() {
         DebugInfoSection.builder("Graphics").put("Flywheel Version", DebugInformation.getVersionOfMod(Flywheel.MOD_ID))
             .put("Flywheel Backend", () -> Backend.REGISTRY.getIdOrThrow(BackendManager.currentBackend()).toString())
-            .put("OpenGL Renderer", GlStateManager._getString(GL11.GL_RENDERER))
-            .put("OpenGL Version", GlStateManager._getString(GL11.GL_VERSION)).put(
+            .put("Graphics Device", RenderSystem.getDevice().getDeviceInfo().name())
+            .put("Graphics Backend", RenderSystem.getDevice().getDeviceInfo().backendName())
+            .put("Graphics Drivers", RenderSystem.getDevice().getDeviceInfo().driverInfo()).put(
                 "Transparency",
                 () -> Minecraft.getInstance().options.improvedTransparency().get() ? "shader" : "regular"
             ).buildTo(DebugInformation::registerClientInfo);

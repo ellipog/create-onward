@@ -112,7 +112,7 @@ public class GoggleConfigScreen extends AbstractSimiScreen {
             posY,
             DefaultTooltipPositioner.INSTANCE,
             null,
-            false
+            0
         );
         ItemStack item = AllItems.GOGGLES.getDefaultInstance();
         graphics.item(item, posX + 10, posY - 16);

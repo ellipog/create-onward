@@ -218,7 +218,7 @@ public class RadialToolboxMenu extends AbstractSimiScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractBackground(GuiGraphicsExtractor pGuiGraphics) {
         Color color = BACKGROUND_COLOR.scaleAlpha(Math.min(
             1,
             (ticksOpen + AnimationTickHolder.getPartialTicks()) / 20.0f

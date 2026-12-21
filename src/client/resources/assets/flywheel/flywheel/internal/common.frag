@@ -2,6 +2,7 @@
 #include "flywheel:internal/diffuse.glsl"
 #include "flywheel:internal/colorizer.glsl"
 #include "flywheel:internal/wavelet.glsl"
+#include "flywheel:internal/vanilla_oit.glsl"
 #include "flywheel:internal/depth.glsl"
 
 // optimize discard usage
@@ -213,8 +214,7 @@ void _flw_main() {
     #ifdef OIT_ALPHA_ONLY
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #elif defined(OIT_ACCUMULATE)
-    color = sampleColorForAccumulation(color);
-    _flw_accumulate = flw_fogFilter(color);
+    _flw_accumulate = sampleColorForAccumulation(flw_fogFilter(color));
     #endif
     #else
 

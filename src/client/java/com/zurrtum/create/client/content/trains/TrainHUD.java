@@ -20,7 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -141,7 +141,7 @@ public class TrainHUD {
         int h = AllGuiTextures.TRAIN_HUD_SPEED.getHeight();
 
         guiGraphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             AllGuiTextures.TRAIN_HUD_SPEED.location,
             0,
             0,
@@ -162,7 +162,7 @@ public class TrainHUD {
             AllGuiTextures.TRAIN_PROMPT_L.render(guiGraphics, -3, 0);
             AllGuiTextures.TRAIN_PROMPT_R.render(guiGraphics, promptSize, 0);
             guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 AllGuiTextures.TRAIN_PROMPT.location,
                 0,
                 0,
@@ -190,7 +190,7 @@ public class TrainHUD {
         w = (int) (AllGuiTextures.TRAIN_HUD_THROTTLE.getWidth() * (1 - displayedThrottle.getValue(partialTicks)));
         int invW = AllGuiTextures.TRAIN_HUD_THROTTLE.getWidth() - w;
         guiGraphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             AllGuiTextures.TRAIN_HUD_THROTTLE.location,
             invW,
             0,

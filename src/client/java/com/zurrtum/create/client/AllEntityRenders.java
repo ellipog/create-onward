@@ -12,6 +12,7 @@ import com.zurrtum.create.client.content.logistics.depot.EjectorItemEntityRender
 import com.zurrtum.create.client.content.trains.entity.CarriageContraptionEntityRenderer;
 import com.zurrtum.create.client.content.trains.entity.CarriageContraptionVisual;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleEntityVisualizer;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.entity.Entity;
@@ -23,12 +24,12 @@ public class AllEntityRenders {
         EntityRendererProvider<T> rendererFactory,
         SimpleEntityVisualizer.Factory<P> visualizerFactory
     ) {
-        EntityRenderers.register(type, rendererFactory);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, rendererFactory);
         SimpleEntityVisualizer.builder(type).factory(visualizerFactory).skipVanillaRender(blockEntity -> false).apply();
     }
 
     public static <T extends Entity> void render(EntityType<? extends T> type, EntityRendererProvider<T> factory) {
-        EntityRenderers.register(type, factory);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, factory);
     }
 
     public static void register() {

@@ -1,8 +1,10 @@
 package com.zurrtum.create.client.flywheel.impl.event;
 
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.zurrtum.create.client.flywheel.api.backend.RenderContext;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
+import com.zurrtum.create.client.flywheel.backend.gl.GlContext;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -45,13 +47,15 @@ public class RenderContextImpl implements RenderContext {
         }
     }
 
-    public void afterSolid() {
+    public void afterSolid(RenderPass renderPass) {
         if (visualizationManager != null) {
             visualizationManager.renderDispatcher().afterSolid(this);
+            GlContext.release(renderPass);
         }
     }
 
     public void executeOit(
+        RenderPass renderPass,
         OitStage stage,
         GpuTextureView depthBoundsCulledTargetView,
         GpuTextureView[] transmittanceTargetViews
@@ -59,6 +63,7 @@ public class RenderContextImpl implements RenderContext {
         if (visualizationManager != null) {
             visualizationManager.renderDispatcher()
                 .executeOit(stage, depthBoundsCulledTargetView, transmittanceTargetViews);
+            GlContext.release(renderPass);
         }
     }
 

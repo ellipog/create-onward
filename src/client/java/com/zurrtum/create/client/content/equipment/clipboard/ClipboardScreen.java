@@ -24,7 +24,6 @@ import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.IMEPreeditOverlay;
-import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.inventory.PageButton;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -34,6 +33,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -71,7 +71,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
     boolean readonly;
 
     @Nullable DisplayCache displayCache = DisplayCache.EMPTY;
-    TextFieldHelper editContext;
+    ClipboardTextEditor editContext;
     @Nullable IMEPreeditOverlay preeditOverlay;
 
     IconButton closeBtn;
@@ -104,11 +104,9 @@ public class ClipboardScreen extends AbstractSimiScreen {
         }
         int prevIndex = editingIndex;
         editingIndex = 0;
-        editContext = new TextFieldHelper(
+        editContext = new ClipboardTextEditor(
             this::getCurrentEntryText,
             this::setCurrentEntryText,
-            this::getClipboard,
-            this::setClipboard,
             this::validateTextForEntry
         );
         readonly = content != null && content.readOnly();
@@ -163,8 +161,8 @@ public class ClipboardScreen extends AbstractSimiScreen {
         addRenderableWidget(forward);
         addRenderableWidget(backward);
 
-        forward.visible = currentPage < 50 && (!readonly || currentPage + 1 < pages.size());
-        backward.visible = currentPage > 0;
+        forward.setVisible(currentPage < 50 && (!readonly || currentPage + 1 < pages.size()));
+        backward.setVisible(currentPage > 0);
     }
 
     private int getNumPages() {
@@ -188,8 +186,8 @@ public class ClipboardScreen extends AbstractSimiScreen {
         }
 
         Window window = minecraft.getWindow();
-        int mx = (int) (minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
-        int my = (int) (minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+        int mx = (int) (minecraft.mouseHandler.getScaledXPos(window));
+        int my = (int) (minecraft.mouseHandler.getScaledYPos(window));
 
         mx -= guiLeft + 35;
         my -= guiTop + 41;
@@ -224,16 +222,6 @@ public class ClipboardScreen extends AbstractSimiScreen {
     private void setCurrentEntryText(String text) {
         currentEntries.get(editingIndex).text = Component.literal(text);
         sendIfEditingBlock();
-    }
-
-    private void setClipboard(String p_98148_) {
-        if (minecraft != null) {
-            TextFieldHelper.setClipboardContents(minecraft, p_98148_);
-        }
-    }
-
-    private String getClipboard() {
-        return minecraft != null ? TextFieldHelper.getClipboardContents(minecraft) : "";
     }
 
     private boolean validateTextForEntry(String newText) {
@@ -287,8 +275,8 @@ public class ClipboardScreen extends AbstractSimiScreen {
             editingIndex = -1;
         }
 
-        forward.visible = currentPage < 50 && (!readonly || currentPage + 1 < pages.size());
-        backward.visible = currentPage > 0;
+        forward.setVisible(currentPage < 50 && (!readonly || currentPage + 1 < pages.size()));
+        backward.setVisible(currentPage > 0);
 
         if (next) {
             return;
@@ -655,14 +643,16 @@ public class ClipboardScreen extends AbstractSimiScreen {
                     if (currentEntries.get(hoveredEntry).checked) {
                         minecraft.getSoundManager()
                             .play(SimpleSoundInstance.forUI(
-                                AllSoundEvents.CLIPBOARD_CHECKMARK.getMainEvent(),
-                                0.95f + (float) Math.random() * 0.05f
+                                Holder.direct(AllSoundEvents.CLIPBOARD_CHECKMARK.getMainEvent()),
+                                0.95f + (float) Math.random() * 0.05f,
+                                0.25F
                             ));
                     } else {
                         minecraft.getSoundManager()
                             .play(SimpleSoundInstance.forUI(
-                                AllSoundEvents.CLIPBOARD_ERASE.getMainEvent(),
-                                0.90f + (float) Math.random() * 0.2f
+                                Holder.direct(AllSoundEvents.CLIPBOARD_ERASE.getMainEvent()),
+                                0.90f + (float) Math.random() * 0.2f,
+                                0.25F
                             ));
                     }
                 }

@@ -79,8 +79,8 @@ public class FactoryPanelSetItemScreen extends AbstractSimiContainerScreen<Facto
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+    public void extractBackground(GuiGraphicsExtractor pGuiGraphics) {
+        super.extractBackground(pGuiGraphics);
         AllGuiTextures.FACTORY_GAUGE_SET_ITEM.render(pGuiGraphics, leftPos - 5, topPos);
         renderPlayerInventory(pGuiGraphics, leftPos + 5, topPos + 94);
 

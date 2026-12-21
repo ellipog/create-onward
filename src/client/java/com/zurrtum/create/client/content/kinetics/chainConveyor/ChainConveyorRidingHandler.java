@@ -1,6 +1,7 @@
 package com.zurrtum.create.client.content.kinetics.chainConveyor;
 
 import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllItemTags;
@@ -39,7 +40,7 @@ public class ChainConveyorRidingHandler {
 
         Component component = Component.translatable("mount.onboard", mc.options.keyShift.getTranslatedKeyMessage());
         mc.gui.hud.setOverlayMessage(component, false);
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(BlockSounds.event(mc.level, BlockSoundSets.CHAIN, BlockSoundSet::hitSound), 1.0f, 0.5f));
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(BlockSounds.event(mc.level, BlockSoundSets.CHAIN, BlockSoundSet::hitSound)), 1.0f, 0.5f));
     }
 
     public static void clientTick(Minecraft mc) {
@@ -111,7 +112,7 @@ public class ChainConveyorRidingHandler {
         }
         ridingChainConveyor = null;
         ridingConnection = null;
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(BlockSounds.event(mc.level, BlockSoundSets.CHAIN, BlockSoundSet::hitSound), 0.75f, 0.35f));
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(BlockSounds.event(mc.level, BlockSoundSets.CHAIN, BlockSoundSet::hitSound)), 0.75f, 0.35f));
     }
 
     private static void updateTargetPosition(Minecraft mc, ChainConveyorBlockEntity clbe) {

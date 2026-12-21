@@ -32,7 +32,7 @@ public class DrainingCategory extends CreateCategory {
         }
         for (Fluid fluid : BuiltInRegistries.FLUID) {
             if (fluid.isSource(fluid.defaultFluidState())) {
-                Item bucket = fluid.getBucket();
+                Item bucket = BuiltInRegistries.ITEM.getValueOrThrow(fluid.getBucket());
                 if (bucket == Items.AIR) {
                     continue;
                 }

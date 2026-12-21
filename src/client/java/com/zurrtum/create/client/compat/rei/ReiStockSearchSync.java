@@ -6,11 +6,6 @@ import org.jspecify.annotations.Nullable;
 
 public record ReiStockSearchSync(TextField search) implements StockSearchSync {
     @Override
-    public boolean slotSync() {
-        return false;
-    }
-
-    @Override
     public void set(String value) {
         search.setText(value);
     }

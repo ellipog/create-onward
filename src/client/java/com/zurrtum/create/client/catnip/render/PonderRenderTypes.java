@@ -2,7 +2,9 @@ package com.zurrtum.create.client.catnip.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.zurrtum.create.client.ponder.enums.PonderSpecialTextures;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines.EntityParameters;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderSetup.OutlineProperty;
@@ -19,109 +21,111 @@ public class PonderRenderTypes {
     @SuppressWarnings("deprecation")
     private static final RenderType ENTITY_BLOCK_SOLID = CustomRenderType.markPriority(RenderType.create(
         createLayerName("entity_block_solid"),
-        RenderSetup.builder(PonderRenderPipelines.ENTITY_BLOCK_SOLID)
+        RenderSetup.nonOitBuilder(PonderRenderPipelines.ENTITY_BLOCK_SOLID)
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     ));
     @SuppressWarnings("deprecation")
     private static final RenderType ENTITY_BLOCK_CUTOUT = RenderType.create(
         createLayerName("entity_block_cutout"),
-        RenderSetup.builder(PonderRenderPipelines.ENTITY_BLOCK_CUTOUT)
+        RenderSetup.nonOitBuilder(PonderRenderPipelines.ENTITY_BLOCK_CUTOUT)
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
     @SuppressWarnings("deprecation")
     private static final RenderType ENTITY_BLOCK_TRANSLUCENT = RenderType.create(
         createLayerName("entity_block_translucent"),
-        RenderSetup.builder(PonderRenderPipelines.ENTITY_BLOCK_TRANSLUCENT)
-            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-            .setOitPipelines(PonderRenderPipelines.OIT_ENTITY_BLOCK_TRANSLUCENT).useLightmap().affectsCrumbling()
+        RenderSetup.builder(PonderRenderPipelines.OIT_ENTITY_BLOCK_TRANSLUCENT.or(PonderRenderPipelines.ENTITY_BLOCK_TRANSLUCENT))
+            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .sortOnUpload().setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
     @SuppressWarnings("deprecation")
     private static final RenderType ENTITY_BLOCK_LIGHT_SOLID = CustomRenderType.markPriority(RenderType.create(
         createLayerName("entity_block_light_solid"),
-        RenderSetup.builder(PonderRenderPipelines.ENTITY_BLOCK_LIGHT_SOLID)
+        RenderSetup.nonOitBuilder(PonderRenderPipelines.ENTITY_BLOCK_LIGHT_SOLID)
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     ));
     @SuppressWarnings("deprecation")
     private static final RenderType ENTITY_BLOCK_LIGHT_CUTOUT = RenderType.create(
         createLayerName("entity_block_light_cutout"),
-        RenderSetup.builder(PonderRenderPipelines.ENTITY_BLOCK_LIGHT_CUTOUT)
+        RenderSetup.nonOitBuilder(PonderRenderPipelines.ENTITY_BLOCK_LIGHT_CUTOUT)
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
     @SuppressWarnings("deprecation")
     private static final RenderType ENTITY_BLOCK_LIGHT_TRANSLUCENT = RenderType.create(
         createLayerName("entity_block_light_translucent"),
-        RenderSetup.builder(PonderRenderPipelines.ENTITY_BLOCK_LIGHT_TRANSLUCENT)
-            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-            .setOitPipelines(PonderRenderPipelines.OIT_ENTITY_BLOCK_LIGHT_TRANSLUCENT).useLightmap().affectsCrumbling()
+        RenderSetup.builder(PonderRenderPipelines.OIT_ENTITY_BLOCK_LIGHT_TRANSLUCENT.or(PonderRenderPipelines.ENTITY_BLOCK_LIGHT_TRANSLUCENT))
+            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .sortOnUpload().setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
     @SuppressWarnings("deprecation")
     private static final RenderType NETHER_ENTITY_BLOCK_SOLID = CustomRenderType.markPriority(RenderType.create(
         createLayerName("nether_entity_block_solid"),
-        RenderSetup.builder(PonderRenderPipelines.NETHER_ENTITY_BLOCK_SOLID)
+        RenderSetup.nonOitBuilder(PonderRenderPipelines.NETHER_ENTITY_BLOCK_SOLID)
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     ));
     @SuppressWarnings("deprecation")
     private static final RenderType NETHER_ENTITY_BLOCK_CUTOUT = RenderType.create(
         createLayerName("nether_entity_block_cutout"),
-        RenderSetup.builder(PonderRenderPipelines.NETHER_ENTITY_BLOCK_CUTOUT)
+        RenderSetup.nonOitBuilder(PonderRenderPipelines.NETHER_ENTITY_BLOCK_CUTOUT)
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
     @SuppressWarnings("deprecation")
     private static final RenderType NETHER_ENTITY_BLOCK_TRANSLUCENT = RenderType.create(
         createLayerName("nether_entity_block_translucent"),
-        RenderSetup.builder(PonderRenderPipelines.NETHER_ENTITY_BLOCK_TRANSLUCENT)
-            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-            .setOitPipelines(PonderRenderPipelines.OIT_NETHER_ENTITY_BLOCK_TRANSLUCENT).useLightmap().affectsCrumbling()
+        RenderSetup.builder(PonderRenderPipelines.OIT_NETHER_ENTITY_BLOCK_TRANSLUCENT.or(PonderRenderPipelines.NETHER_ENTITY_BLOCK_TRANSLUCENT))
+            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .sortOnUpload().setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
     @SuppressWarnings("deprecation")
     private static final RenderType NETHER_ENTITY_BLOCK_LIGHT_SOLID = CustomRenderType.markPriority(RenderType.create(
         createLayerName("nether_entity_block_light_solid"),
-        RenderSetup.builder(PonderRenderPipelines.NETHER_ENTITY_BLOCK_LIGHT_SOLID)
+        RenderSetup.nonOitBuilder(PonderRenderPipelines.NETHER_ENTITY_BLOCK_LIGHT_SOLID)
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     ));
     @SuppressWarnings("deprecation")
     private static final RenderType NETHER_ENTITY_BLOCK_LIGHT_CUTOUT = RenderType.create(
         createLayerName("nether_entity_block_light_cutout"),
-        RenderSetup.builder(PonderRenderPipelines.NETHER_ENTITY_BLOCK_LIGHT_CUTOUT)
+        RenderSetup.nonOitBuilder(PonderRenderPipelines.NETHER_ENTITY_BLOCK_LIGHT_CUTOUT)
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling()
             .setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
     @SuppressWarnings("deprecation")
     private static final RenderType NETHER_ENTITY_BLOCK_LIGHT_TRANSLUCENT = RenderType.create(
         createLayerName("nether_entity_block_light_translucent"),
-        RenderSetup.builder(PonderRenderPipelines.NETHER_ENTITY_BLOCK_LIGHT_TRANSLUCENT)
-            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-            .setOitPipelines(PonderRenderPipelines.OIT_NETHER_ENTITY_BLOCK_LIGHT_TRANSLUCENT).useLightmap()
+        RenderSetup.builder(PonderRenderPipelines.OIT_NETHER_ENTITY_BLOCK_LIGHT_TRANSLUCENT.or(PonderRenderPipelines.NETHER_ENTITY_BLOCK_LIGHT_TRANSLUCENT))
+            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap()
             .affectsCrumbling().sortOnUpload().setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
     private static final RenderType GUI = RenderType.create(
         createLayerName("gui"),
-        RenderSetup.builder(PonderRenderPipelines.GUI).setLayeringTransform(new LayeringTransform(
+        RenderSetup.nonOitBuilder(PonderRenderPipelines.GUI).setLayeringTransform(new LayeringTransform(
             "view_offset_z_layering_gui",
             modelViewMatrix -> RenderSystem.getProjectionType().applyLayeringTransform(modelViewMatrix, -6.0F)
         )).createRenderSetup()
     );
     private static final RenderType OUTLINE_SOLID = RenderType.create(
         createLayerName("outline_solid"),
-        RenderSetup.builder(RenderPipelines.ENTITY_SOLID)
+        RenderSetup.nonOitBuilder(RenderPipelines.entity(new EntityParameters(EntityRenderPipelineVariant.SOLID, null)))
             .withTexture("Sampler0", PonderSpecialTextures.BLANK.getLocation()).useLightmap().useOverlay()
             .createRenderSetup()
     );
     private static final BiFunction<Identifier, Boolean, RenderType> OUTLINE_TRANSLUCENT = Util.memoize((texture, cull) -> RenderType.create(
         createLayerName("outline_translucent" + (cull ? "_cull" : "")),
-        RenderSetup.builder(
-                cull ? PonderRenderPipelines.ENTITY_TRANSLUCENT_CULL : PonderRenderPipelines.ENTITY_TRANSLUCENT)
-            .setOitPipelines(cull ? RenderPipelines.OIT_ENTITY_CULL : RenderPipelines.OIT_ENTITY).sortOnUpload()
+        RenderSetup.builder(stage -> {
+            if (stage == null) {
+                return cull ? PonderRenderPipelines.ENTITY_TRANSLUCENT_CULL : PonderRenderPipelines.ENTITY_TRANSLUCENT;
+            }
+            return RenderPipelines.entity(new EntityParameters(
+                cull ? EntityRenderPipelineVariant.TRANSLUCENT_CULL : EntityRenderPipelineVariant.TRANSLUCENT,
+                stage
+            ));
+        }).sortOnUpload()
             .withTexture("Sampler0", texture).useLightmap().useOverlay().createRenderSetup()
     ));
 

@@ -23,6 +23,7 @@ public interface BufferEmitterMixin extends BufferEmitterOutput, FabricEmitterSu
     default @NonNull QuadEmitter quadEmitter() {
         return getOrCreateEmitter((BufferEmitter emitter) -> Renderer.get().quadEmitter(quad -> quad.buffer(
             OverlayTexture.NO_OVERLAY,
+            BufferEmitterOutput.IDENTITY,
             emitter.getBuffer(quad.shadeDirectionOverride(), quad.chunkLayer())
         )));
     }

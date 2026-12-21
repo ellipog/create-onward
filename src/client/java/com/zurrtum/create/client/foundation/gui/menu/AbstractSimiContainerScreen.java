@@ -9,7 +9,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -18,15 +20,18 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -60,6 +65,41 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
         super.init();
         leftPos += windowXOffset;
         topPos += windowYOffset;
+        updateSlotWidgets();
+    }
+
+    @Override
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltip = new SlotWidget.TooltipProvider() {
+            @Override
+            public Tooltip forFilledSlot(Slot slot, ItemStack contents) {
+                return Tooltip.createForItem(getSlotTooltip(slot), contents);
+            }
+
+            @Override
+            @Nullable
+            public Tooltip forEmptySlot(Slot slot) {
+                List<Component> lines = getSlotTooltip(slot);
+                return lines.isEmpty() ? null : Tooltip.createForItem(lines, ItemStack.EMPTY);
+            }
+        };
+        List<SlotWidget> widgets = new ArrayList<>(menu.slots.size());
+        for (Slot slot : menu.slots) {
+            widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, tooltip));
+        }
+        setSlotWidgets(widgets);
+    }
+
+    /**
+     * The lines shown for a hovered or focused slot. An empty slot has none by default.
+     */
+    protected List<Component> getSlotTooltip(Slot slot) {
+        return slot.hasItem() ? getTooltipFromItem(minecraft, slot.getItem()) : List.of();
+    }
+
+    protected <W extends Renderable> W addRenderableOnly(W widget) {
+        renderables.add(widget);
+        return widget;
     }
 
     @Override
@@ -127,16 +167,18 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	}*/
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(graphics);
 
         renderForeground(graphics, mouseX, mouseY, partialTicks);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         // no-op to prevent screen- and inventory-title from being rendered at incorrect
         // location
         // could also set this.titleX/Y and this.playerInventoryTitleX/Y to the proper
@@ -144,7 +186,6 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
     }
 
     protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        extractTooltip(graphics, mouseX, mouseY);
         for (Renderable widget : renderables) {
             if (widget instanceof AbstractSimiWidget simiWidget && simiWidget.isMouseOver(mouseX, mouseY)) {
                 List<Component> tooltip = simiWidget.getToolTip();
@@ -223,6 +264,10 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
     }
 
     protected void playUiSound(SoundEvent sound, float volume, float pitch) {
+        playUiSound(Holder.direct(sound), volume, pitch);
+    }
+
+    protected void playUiSound(Holder<SoundEvent> sound, float volume, float pitch) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume * 0.25f));
     }
 

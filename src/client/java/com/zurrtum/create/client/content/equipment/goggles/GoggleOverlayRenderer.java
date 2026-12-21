@@ -246,8 +246,8 @@ public class GoggleOverlayRenderer {
         MouseHandler mouseHandler = mc.mouseHandler;
         Window window = mc.getWindow();
         double guiScale = window.getGuiScale();
-        double cursorX = mouseHandler.xpos();
-        double cursorY = mouseHandler.ypos();
+        double cursorX = mouseHandler.xpos;
+        double cursorY = mouseHandler.ypos;
         mouseHandler.xpos = Math.round(cursorX / guiScale) * guiScale;
         mouseHandler.ypos = Math.round(cursorY / guiScale) * guiScale;
 

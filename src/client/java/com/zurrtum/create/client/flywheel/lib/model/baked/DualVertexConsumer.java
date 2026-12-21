@@ -15,12 +15,6 @@ public class DualVertexConsumer extends VertexMultiConsumer.Double {
     }
 
     @Override
-    public void putBlockBakedQuad(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
-        first.putBlockBakedQuad(x, y, z, quad, instance);
-        second.putBlockBakedQuad(x, y, z, quad, instance);
-    }
-
-    @Override
     public void putBakedQuad(PoseStack.Pose pose, BakedQuad quad, QuadInstance instance) {
         first.putBakedQuad(pose, quad, instance);
         second.putBakedQuad(pose, quad, instance);

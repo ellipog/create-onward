@@ -7,11 +7,6 @@ import org.jspecify.annotations.Nullable;
 
 public record RrvStockSearchSync(ItemViewOverlay overlay) implements StockSearchSync {
     @Override
-    public boolean slotSync() {
-        return true;
-    }
-
-    @Override
     public void set(String value) {
         EditBox searchbar = overlay.getSearchbar();
         if (searchbar != null) {

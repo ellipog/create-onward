@@ -15,8 +15,6 @@ public class Samplers {
     public static final GlTextureUnit COEFFICIENTS = GlTextureUnit.T8;
     public static final GlTextureUnit NOISE = GlTextureUnit.T9;
 
-    public static final GlTextureUnit COEFF0 = GlTextureUnit.T8;
-    public static final GlTextureUnit COEFF1 = GlTextureUnit.T9;
-    public static final GlTextureUnit COEFF2 = GlTextureUnit.T10;
-    public static final GlTextureUnit COEFF3 = GlTextureUnit.T11;
+    // One for each of LevelRenderer.OIT_TRANSMITTANCE_TARGET_COUNT. GlStateManager only tracks units 0 to 11.
+    public static final GlTextureUnit[] VANILLA_BINS = {GlTextureUnit.T8, GlTextureUnit.T9};
 }

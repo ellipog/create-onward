@@ -85,6 +85,11 @@ public abstract class AbstractSimiScreen extends Screen {
         }
     }
 
+    protected <W extends Renderable> W addRenderableOnly(W widget) {
+        renderables.add(widget);
+        return widget;
+    }
+
     protected void removeWidgets(GuiEventListener... widgets) {
         for (GuiEventListener widget : widgets) {
             removeWidget(widget);
@@ -98,8 +103,10 @@ public abstract class AbstractSimiScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        partialTicks = NavigatableSimiScreen.currentlyRenderingPreviousScreen ? 0 :
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = NavigatableSimiScreen.currentlyRenderingPreviousScreen ? 0 :
             AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
         Matrix3x2fStack poseStack = graphics.pose();
 
@@ -111,7 +118,7 @@ public abstract class AbstractSimiScreen extends Screen {
         renderWindow(graphics, mouseX, mouseY, partialTicks);
 
         for (Renderable renderable : getRenderables()) {
-            renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            renderable.extractRenderState(graphics);
         }
 
         renderWindowForeground(graphics, mouseX, mouseY, partialTicks);

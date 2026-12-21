@@ -16,7 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.SubtitleOverlay;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -348,7 +347,6 @@ public class CarriageAudioBehaviour extends EntityBehaviour<CarriageContraptionE
         private static final SubtitleOverlay OVERLAY = Minecraft.getInstance().gui.hud.subtitleOverlay;
 
         private final boolean repeatSubtitle;
-        private final WeighedSoundEvents weighedSoundEvents = getOrResolve(Minecraft.getInstance().getSoundManager());
         private byte subtitleTimer;
 
         protected LoopingSound(SoundEvent soundEvent, SoundSource source, boolean repeatSubtitle) {
@@ -365,7 +363,7 @@ public class CarriageAudioBehaviour extends EntityBehaviour<CarriageContraptionE
                 subtitleTimer++;
 
                 if (subtitleTimer == 20) {
-                    OVERLAY.onPlaySound(this, weighedSoundEvents, sound.getAttenuationDistance());
+                    OVERLAY.onPlaySound(this, getSoundEvent(), sound.getAttenuationDistance(), true);
                     subtitleTimer = 0;
                 }
             }

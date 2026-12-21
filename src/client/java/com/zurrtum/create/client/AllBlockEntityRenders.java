@@ -140,15 +140,28 @@ import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVis
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer.Factory;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.FilterBlockEntityRenderer;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.LinkBlockEntityRenderer;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import java.util.function.Predicate;
 
 public class AllBlockEntityRenders {
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void register(
+        BlockEntityType<? extends T> type,
+        BlockEntityRendererProvider<T, S> rendererFactory
+    ) {
+        BlockEntityRenderers.register(
+            (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+            type,
+            rendererFactory
+        );
+    }
+
     public static <T extends BlockEntity, P extends T, S extends BlockEntityRenderState> void visual(
         BlockEntityType<P> type,
         BlockEntityRendererProvider<T, S> rendererFactory,
@@ -171,7 +184,7 @@ public class AllBlockEntityRenders {
         Factory<P> visualizerFactory,
         Predicate<P> skipVanillaRender
     ) {
-        BlockEntityRenderers.register(type, rendererFactory);
+        register(type, rendererFactory);
         SimpleBlockEntityVisualizer.builder(type).factory(visualizerFactory).skipVanillaRender(skipVanillaRender)
             .apply();
     }
@@ -180,7 +193,7 @@ public class AllBlockEntityRenders {
         BlockEntityType<P> type,
         BlockEntityRendererProvider<T, S> rendererFactory
     ) {
-        BlockEntityRenderers.register(type, rendererFactory);
+        register(type, rendererFactory);
     }
 
     public static void register() {

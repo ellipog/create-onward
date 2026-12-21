@@ -1,7 +1,7 @@
 package com.zurrtum.create.client.flywheel.backend.gl.shader;
 
 import com.mojang.logging.LogUtils;
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
+import com.zurrtum.create.client.flywheel.backend.gl.GlContext;
 import com.zurrtum.create.client.flywheel.backend.gl.GlObject;
 import com.zurrtum.create.client.flywheel.backend.gl.GlTextureUnit;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -25,11 +25,11 @@ public class GlProgram extends GlObject {
     }
 
     public void bind() {
-        GlStateManager._glUseProgram(handle());
+        GlContext.useProgram(handle());
     }
 
     public static void unbind() {
-        GlStateManager._glUseProgram(0);
+        GlContext.useProgram(0);
     }
 
     public void setFloat(String glslName, float value) {

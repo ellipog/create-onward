@@ -73,7 +73,6 @@ public class PonderWorldParticles {
     }
 
     @Nullable
-    @SuppressWarnings("unchecked")
     public <T extends ParticleOptions> Particle addParticle(
         T parameters,
         double x,
@@ -83,8 +82,7 @@ public class PonderWorldParticles {
         double velocityY,
         double velocityZ
     ) {
-        ParticleProvider<T> particleFactory = (ParticleProvider<T>) particleManager.resourceManager.getProviders()
-            .get(BuiltInRegistries.PARTICLE_TYPE.getId(parameters.getType()));
+        ParticleProvider<T> particleFactory = particleManager.resourceManager.getProvider(parameters);
         if (particleFactory == null) {
             return null;
         }

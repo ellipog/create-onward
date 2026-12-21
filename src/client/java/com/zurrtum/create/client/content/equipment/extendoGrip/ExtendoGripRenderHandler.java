@@ -97,7 +97,7 @@ public class ExtendoGripRenderHandler {
             pose.translate(flip * 5.6F, 0.0F, 0.0F);
             pose.rotate(Axis.YP, flip * Radians.DEG_40);
             pose.translate(flip * 0.05f, -0.3f, -0.3f);
-            renderer.renderPlayerHand(ms, queue, light, rightHand ? HumanoidArm.RIGHT : HumanoidArm.LEFT, playerState);
+            renderer.submitPlayerHand(ms, queue, light, rightHand ? HumanoidArm.RIGHT : HumanoidArm.LEFT, playerState);
             ms.popPose();
 
             // Render gun

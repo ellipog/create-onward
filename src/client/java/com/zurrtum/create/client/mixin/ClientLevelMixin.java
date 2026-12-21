@@ -56,8 +56,6 @@ public abstract class ClientLevelMixin extends Level {
         RegistryAccess registryAccess,
         Holder<DimensionType> dimensionTypeRegistration,
         boolean isClientSide,
-        boolean isDebug,
-        long biomeZoomSeed,
         int maxChainedNeighborUpdates
     ) {
         super(
@@ -66,8 +64,6 @@ public abstract class ClientLevelMixin extends Level {
             registryAccess,
             dimensionTypeRegistration,
             isClientSide,
-            isDebug,
-            biomeZoomSeed,
             maxChainedNeighborUpdates
         );
     }

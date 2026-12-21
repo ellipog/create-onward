@@ -181,12 +181,6 @@ public class ItemMeshEmitter implements VertexConsumer {
     }
 
     @Override
-    public void putBlockBakedQuad(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
-        prepareForGeometry(quad);
-        bufferBuilder.putBlockBakedQuad(x, y, z, quad, instance);
-    }
-
-    @Override
     public void putBakedQuad(PoseStack.Pose pose, BakedQuad quad, QuadInstance instance) {
         prepareForGeometry(quad);
         bufferBuilder.putBakedQuad(pose, quad, instance);

@@ -1,7 +1,5 @@
 package com.zurrtum.create.client.flywheel.backend.gl;
 
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
-
 import static org.lwjgl.opengl.GL13.GL_TEXTURE0;
 
 public enum GlTextureUnit {
@@ -47,14 +45,6 @@ public enum GlTextureUnit {
     }
 
     public void makeActive() {
-        GlStateManager._activeTexture(glEnum);
-    }
-
-    public static GlTextureUnit getActive() {
-        return fromActiveTexture(GlStateManager.activeTexture);
-    }
-
-    public static GlTextureUnit fromActiveTexture(int activeTexture) {
-        return values()[activeTexture];
+        GlContext.state()._activeTexture(glEnum);
     }
 }

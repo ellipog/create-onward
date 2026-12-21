@@ -1,7 +1,7 @@
 package com.zurrtum.create.client.flywheel.backend.gl.array;
 
 import com.zurrtum.create.client.flywheel.backend.gl.GlCompat;
-import com.zurrtum.create.client.flywheel.backend.gl.GlStateTracker;
+import com.zurrtum.create.client.flywheel.backend.gl.GlContext;
 import com.zurrtum.create.client.flywheel.backend.gl.buffer.GlBufferType;
 import net.minecraft.util.Util;
 import org.lwjgl.opengl.GL43C;
@@ -30,7 +30,7 @@ public class GlVertexArraySeparateAttributes extends GlVertexArray {
     @Override
     public void bindVertexBuffer(final int bindingIndex, final int vbo, final long offset, final int stride) {
         if (bindingBuffers[bindingIndex] != vbo || bindingOffsets[bindingIndex] != offset || bindingStrides[bindingIndex] != stride) {
-            GlStateTracker.bindVao(handle());
+            GlContext.bindVertexArray(handle());
             GL43C.glBindVertexBuffer(bindingIndex, vbo, offset, stride);
             bindingBuffers[bindingIndex] = vbo;
             bindingOffsets[bindingIndex] = offset;
@@ -52,7 +52,7 @@ public class GlVertexArraySeparateAttributes extends GlVertexArray {
         final int startAttribIndex,
         List<VertexAttribute> vertexAttributes
     ) {
-        GlStateTracker.bindVao(handle());
+        GlContext.bindVertexArray(handle());
         int attribIndex = startAttribIndex;
         int offset = 0;
 
@@ -84,7 +84,7 @@ public class GlVertexArraySeparateAttributes extends GlVertexArray {
     @Override
     public void setElementBuffer(int ebo) {
         if (elementBufferBinding != ebo) {
-            GlStateTracker.bindVao(handle());
+            GlContext.bindVertexArray(handle());
             GlBufferType.ELEMENT_ARRAY_BUFFER.bind(ebo);
             elementBufferBinding = ebo;
         }

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.AbstractMeshBuffer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.BufferEmitter;
 import com.zurrtum.create.client.flywheel.lib.model.baked.BufferEmitterOutput;
+import com.zurrtum.create.client.flywheel.lib.model.baked.QuadWriter;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo;
@@ -84,7 +85,7 @@ public class EntityBlockSbbBuilder implements BufferEmitter {
     @Override
     public void put(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
         MaterialInfo info = quad.materialInfo();
-        getBuffer(info.shadeDirectionOverride(), info.layer()).putBlockBakedQuad(x, y, z, quad, instance);
+        QuadWriter.putBlockQuad(getBuffer(info.shadeDirectionOverride(), info.layer()), x, y, z, quad, instance);
     }
 
     public SuperByteBuffer build() {

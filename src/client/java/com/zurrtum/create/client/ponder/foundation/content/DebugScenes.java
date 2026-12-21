@@ -13,6 +13,7 @@ import com.zurrtum.create.client.ponder.api.scene.SceneBuildingUtil;
 import com.zurrtum.create.client.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -168,7 +169,7 @@ public class DebugScenes {
         ParticleEmitter emitter = scene.effects()
             .simpleParticleEmitter(ParticleTypes.LAVA, util.vector().of(0, 0.1, 0));
         ParticleEmitter rotation = scene.effects()
-            .simpleParticleEmitter(ParticleTypes.BUBBLE_COLUMN_UP, util.vector().of(0, 0.1, 0));
+            .simpleParticleEmitter(new BubbleColumnUpParticleOptions(0), util.vector().of(0, 0.1, 0));
 
         scene.overlay().showText(20).text("Incoming...").pointAt(emitterPos);
         scene.idle(30);

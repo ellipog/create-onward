@@ -117,7 +117,7 @@ public class QuadParticleRenderState extends net.minecraft.client.renderer.state
             floatValues[i++] = y;
             floatValues[i++] = z;
             floatValues[i] = scale;
-            intValues[currentParticleIndex * 2] = color;
+            intValues[currentParticleIndex] = color;
             currentParticleIndex++;
         }
 

@@ -8,7 +8,7 @@ import com.zurrtum.create.client.catnip.gui.element.ScreenElement;
 import com.zurrtum.create.client.catnip.render.ColoredRenderable;
 import com.zurrtum.create.client.ponder.Ponder;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public enum PonderGuiTextures implements TextureSheetSegment, ScreenElement, ColoredRenderable {
@@ -92,7 +92,7 @@ public enum PonderGuiTextures implements TextureSheetSegment, ScreenElement, Col
     @Override
     public void render(GuiGraphicsExtractor graphics, int x, int y) {
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            GuiPipeline.TEXTURED,
             getLocation(),
             x,
             y,

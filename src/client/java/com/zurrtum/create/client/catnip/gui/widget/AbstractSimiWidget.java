@@ -2,6 +2,8 @@ package com.zurrtum.create.client.catnip.gui.widget;
 
 import com.zurrtum.create.catnip.data.Couple;
 import com.zurrtum.create.catnip.theme.Color;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
+import com.zurrtum.create.client.catnip.gui.NavigatableSimiScreen;
 import com.zurrtum.create.client.catnip.gui.TickableGuiEventListener;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -96,20 +98,28 @@ public abstract class AbstractSimiWidget extends AbstractWidget implements Ticka
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if (visible) {
-            isHovered = isMouseOver(mouseX, mouseY);
-            extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
-            renderTooltip(graphics, mouseX, mouseY, partialTicks);
-            wasHovered = isHoveredOrFocused();
+            isHovered = isMouseOver(graphics.mouseX(), graphics.mouseY());
+            extractWidgetRenderState(graphics);
+            renderTooltip(graphics, graphics.mouseX(), graphics.mouseY(), partialTicks(graphics));
+            wasHovered = isHighlighted();
         }
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = partialTicks(graphics);
         beforeRender(graphics, mouseX, mouseY, partialTicks);
         doRender(graphics, mouseX, mouseY, partialTicks);
         afterRender(graphics, mouseX, mouseY, partialTicks);
+    }
+
+    private static float partialTicks(GuiGraphicsExtractor graphics) {
+        return NavigatableSimiScreen.isCurrentlyRenderingPreviousScreen() ? 0 :
+            AnimationTickHolder.getPartialTicksUI(graphics.minecraft.getDeltaTracker());
     }
 
     protected void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {

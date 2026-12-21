@@ -39,7 +39,6 @@ import com.zurrtum.create.foundation.gui.menu.MenuType;
 import com.zurrtum.create.infrastructure.component.ClipboardEntry;
 import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
 import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts.CraftingEntry;
-import com.zurrtum.create.infrastructure.items.ItemStackHandler;
 import com.zurrtum.create.infrastructure.packet.c2s.LogisticalStockRequestPacket;
 import com.zurrtum.create.infrastructure.packet.c2s.PackageOrderRequestPacket;
 import com.zurrtum.create.infrastructure.packet.c2s.StockKeeperCategoryHidingPacket;
@@ -50,13 +49,15 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -68,8 +69,8 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -79,6 +80,8 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.UnknownNullability;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLMouse;
 
@@ -158,8 +161,6 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
     private InventorySummary forcedEntries = new InventorySummary();
     private boolean canRequestCraftingPackage;
 
-    private @Nullable Slot cursorSlot;
-
     public StockKeeperRequestScreen(StockKeeperRequestMenu container, Inventory inv, Component title) {
         super(container, inv, title, 226, getAppropriateHeight());
         blockEntity = container.contentHolder;
@@ -188,10 +189,6 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             if (!anyItems) {
                 clipboardItem = null;
             }
-        }
-
-        if (searchSync != null && searchSync.slotSync()) {
-            cursorSlot = new Slot(new ItemStackHandler(), 0, 0, 0);
         }
 
         // Find the keeper for rendering
@@ -296,7 +293,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
         }
 
         if (initial) {
-            playUiSound(SoundEvents.WOOD_HIT, 0.5f, 1.5f);
+            playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.WOOD, BlockSoundSet::hitSound), 0.5f, 1.5f);
             playUiSound(SoundEvents.BOOK_PAGE_TURN, 1, 1);
             syncSearch(false);
         }
@@ -513,13 +510,15 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractBackground(graphics);
         if (this != minecraft.gui.screen()) {
             return; // stencil buffer does not cooperate with ponders gui fade out
         }
 
-        partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
+        float partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
         Matrix3x2fStack ms = graphics.pose();
         float currentScroll = itemScroll.getValue(partialTicks);
         Couple<Integer> hoveredSlot = getHoveredSlot(mouseX, mouseY);
@@ -558,14 +557,13 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             int entitySizeOffsetY = (int) (Math.max(0, keeper.getBoundingBox().getYsize() - 1) * 25);
             int entityX = x - 35 - entitySizeOffset;
             int entityY = y + imageHeight - 47 - entitySizeOffsetY;
-            InventoryScreen.extractEntityInInventoryFollowsMouse(
+            extractKeeper(
                 graphics,
                 entityX - 100,
                 entityY - 100,
                 entityX + 100,
                 entityY + 100,
                 50,
-                0,
                 mouseX,
                 Clamp.clamp(mouseY, entityY - 50, entityY + 10),
                 keeper
@@ -713,7 +711,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
 
         // Search bar
         AllGuiTextures.STOCK_KEEPER_REQUEST_SEARCH.render(graphics, x + 42, searchBox.getY() - 5);
-        searchBox.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        searchBox.extractRenderState(graphics);
         if (searchBox.getValue().isBlank() && !searchBox.isFocused()) {
             graphics.text(
                 font,
@@ -826,7 +824,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             ms.translate(0, currentScroll * rowHeight / totalH * (windowH - 2));
             AllGuiTextures pad = AllGuiTextures.STOCK_KEEPER_REQUEST_SCROLL_PAD;
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 pad.location,
                 barX,
                 barY,
@@ -951,6 +949,31 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
         }
     }
 
+    private static void extractKeeper(
+        GuiGraphicsExtractor graphics,
+        int x0,
+        int y0,
+        int x1,
+        int y1,
+        int size,
+        int mouseX,
+        int mouseY,
+        LivingEntity keeper
+    ) {
+        float yaw = (float) Math.atan(((x0 + x1) / 2.0F - mouseX) / 40.0F) * 20.0F;
+        float pitch = (float) Math.atan(((y0 + y1) / 2.0F - mouseY) / 40.0F) * 20.0F;
+        Quaternionf tilt = new Quaternionf().rotateX(pitch * Mth.DEG_TO_RAD);
+        Quaternionf rotation = new Quaternionf().rotateZ(Mth.PI).mul(tilt);
+        EntityRenderState state = EntityPortraitWidget.extractRenderState(keeper);
+        if (state instanceof LivingEntityRenderState livingState) {
+            livingState.bodyRot = 180.0F + yaw;
+            livingState.yRot = yaw;
+            livingState.xRot = livingState.pose == Pose.FALL_FLYING ? 0.0F : -pitch;
+        }
+        Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight / 2.0F, 0.0F);
+        graphics.entity(state, size, translation, rotation, tilt, x0, y0, x1, y1);
+    }
+
     private void renderItemEntry(
         GuiGraphicsExtractor graphics,
         BigItemStack entry,
@@ -1044,7 +1067,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             }
 
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 NUMBERS.location,
                 14 + x,
                 10,
@@ -1289,7 +1312,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
                 moveToTopNextTick = true;
                 syncSearch(false);
 
-                playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1, 1);
+                playUiSound(SoundEvents.UI_BUTTON_CLICK, 1, 1);
                 return true;
             }
 
@@ -1297,7 +1320,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             if (isAdmin && pMouseX > lockX && pMouseX <= lockX + 15) {
                 isLocked = !isLocked;
                 minecraft.player.connection.send(new StockKeeperLockPacket(blockEntity.getBlockPos(), isLocked));
-                playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1, 1);
+                playUiSound(SoundEvents.UI_BUTTON_CLICK, 1, 1);
                 return true;
             }
         }
@@ -1305,7 +1328,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
         // Confirm
         if (lmb && isConfirmHovered((int) pMouseX, (int) pMouseY)) {
             sendIt();
-            playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1, 1);
+            playUiSound(SoundEvents.UI_BUTTON_CLICK, 1, 1);
             return true;
         }
 
@@ -1369,7 +1392,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             }
             itemsToOrder.add(existingOrder = new BigItemStack(itemStack.copyWithCount(1), 0));
             playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.WOOL, BlockSoundSet::stepSound), 0.75f, 1.2f);
-            playUiSound(SoundEvents.BAMBOO_WOOD_STEP, 0.75f, 0.8f);
+            playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.BAMBOO_WOOD, BlockSoundSet::stepSound), 0.75f, 0.8f);
         }
 
         int current = existingOrder.count;
@@ -1379,7 +1402,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             if (existingOrder.count <= 0) {
                 itemsToOrder.remove(existingOrder);
                 playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.WOOL, BlockSoundSet::stepSound), 0.75f, 1.8f);
-                playUiSound(SoundEvents.BAMBOO_WOOD_STEP, 0.75f, 1.8f);
+                playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.BAMBOO_WOOD, BlockSoundSet::stepSound), 0.75f, 1.8f);
             }
             return true;
         }
@@ -1441,7 +1464,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             }
             itemsToOrder.add(existingOrder = new BigItemStack(entry.stack.copyWithCount(1), 0));
             playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.WOOL, BlockSoundSet::stepSound), 0.75f, 1.2f);
-            playUiSound(SoundEvents.BAMBOO_WOOD_STEP, 0.75f, 0.8f);
+            playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.BAMBOO_WOOD, BlockSoundSet::stepSound), 0.75f, 0.8f);
         }
 
         int current = existingOrder.count;
@@ -1451,7 +1474,7 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             if (existingOrder.count <= 0) {
                 itemsToOrder.remove(existingOrder);
                 playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.WOOL, BlockSoundSet::stepSound), 0.75f, 1.8f);
-                playUiSound(SoundEvents.BAMBOO_WOOD_STEP, 0.75f, 1.8f);
+                playUiSound(BlockSounds.event(minecraft.level, BlockSoundSets.BAMBOO_WOOD, BlockSoundSet::stepSound), 0.75f, 1.8f);
             } else if (existingOrder.count != current) {
                 playUiSound(AllSoundEvents.SCROLL_VALUE.getMainEvent(), 0.25f, 1.2f);
             }
@@ -1587,18 +1610,6 @@ public class StockKeeperRequestScreen extends AbstractSimiContainerScreen<StockK
             syncSearch(false);
         }
         return true;
-    }
-
-    @Override
-    public void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-        super.extractContents(context, mouseX, mouseY, deltaTicks);
-        if (cursorSlot != null) {
-            ItemStack stack = getHoveredItemStack(mouseX, mouseY);
-            if (stack != null) {
-                cursorSlot.set(stack);
-                hoveredSlot = cursorSlot;
-            }
-        }
     }
 
     @Override

@@ -113,7 +113,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     protected void startEditing(int index) {
-        confirmButton.visible = false;
+        confirmButton.setVisible(false);
 
         editorConfirm = new IconButton(leftPos + 36 + 131, topPos + 59, AllIcons.I_CONFIRM);
         menu.slotsActive = true;
@@ -142,12 +142,12 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     protected void stopEditing() {
-        confirmButton.visible = true;
+        confirmButton.setVisible(true);
         if (editingItem == null) {
             return;
         }
 
-        playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1, 1);
+        playUiSound(SoundEvents.UI_BUTTON_CLICK, 1, 1);
         removeWidget(editorConfirm);
         removeWidget(editorEditBox);
 
@@ -196,14 +196,16 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
 
         if (menu.slotsActive) {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            super.extractRenderState(graphics);
         } else {
             for (Renderable widget : renderables) {
-                widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+                widget.extractRenderState(graphics);
             }
             renderForeground(graphics, mouseX, mouseY, partialTicks);
         }
@@ -415,7 +417,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
                 my
             );
             if (click == InputConstants.MOUSE_BUTTON_LEFT) {
-                playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 1.0f);
+                playUiSound(SoundEvents.UI_BUTTON_CLICK, 1.0f, 1.0f);
                 startEditing(-1);
             }
         }
@@ -430,8 +432,8 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     @Override
-    protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
-        if (super.hasClickedOutside(mx, my, xo, yo)) {
+    protected boolean hasClickedOutside(double mx, double my) {
+        if (super.hasClickedOutside(mx, my)) {
             if (menu.slotsActive) {
                 for (Slot slot : menu.slots) {
                     if (slot.isActive() && isHovering(slot.x, slot.y, 16, 16, mx, my)) {
@@ -453,7 +455,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
             return true;
         }
         if (action(click, null, pMouseX, pMouseY, click.button())) {
-            playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 1.0f);
+            playUiSound(SoundEvents.UI_BUTTON_CLICK, 1.0f, 1.0f);
             return true;
         }
 
@@ -516,17 +518,6 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
             return;
         }
 
-        if (hoveredSlot != null && hoveredSlot.container == menu.proxyInventory && hoveredSlot.getItem().isEmpty()) {
-            graphics.setComponentTooltipForNextFrame(
-                font, List.of(
-                    CreateLang.translate("gui.stock_ticker.category_filter").color(ScrollInput.HEADER_RGB).component(),
-                    CreateLang.translate("gui.stock_ticker.category_filter_tip").style(ChatFormatting.GRAY).component(),
-                    CreateLang.translate("gui.stock_ticker.category_filter_tip_1").style(ChatFormatting.GRAY)
-                        .component()
-                ), mouseX, mouseY
-            );
-        }
-
         if (editorEditBox != null && editorEditBox.isHovered() && !editorEditBox.isFocused()) {
             graphics.setComponentTooltipForNextFrame(
                 font, List.of(
@@ -539,9 +530,11 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractBackground(graphics, pMouseX, pMouseY, pPartialTick);
-        pPartialTick = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int pMouseX = graphics.mouseX();
+        int pMouseY = graphics.mouseY();
+        super.extractBackground(graphics);
+        float pPartialTick = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
         int y = topPos;
         AllGuiTextures.STOCK_KEEPER_CATEGORY_HEADER.render(graphics, leftPos, y);
         y += AllGuiTextures.STOCK_KEEPER_CATEGORY_HEADER.getHeight();
@@ -602,16 +595,22 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack pStack) {
-        List<Component> tooltip = super.getTooltipFromContainerItem(pStack);
-        if (hoveredSlot == null || hoveredSlot.container != menu.proxyInventory) {
+    protected List<Component> getSlotTooltip(Slot slot) {
+        List<Component> tooltip = super.getSlotTooltip(slot);
+        if (slot.container != menu.proxyInventory) {
             return tooltip;
         }
-        if (!tooltip.isEmpty()) {
-            tooltip.set(
-                0,
-                CreateLang.translate("gui.stock_ticker.category_filter").color(ScrollInput.HEADER_RGB).component()
+        Component title = CreateLang.translate("gui.stock_ticker.category_filter").color(ScrollInput.HEADER_RGB)
+            .component();
+        if (!slot.hasItem()) {
+            return List.of(
+                title,
+                CreateLang.translate("gui.stock_ticker.category_filter_tip").style(ChatFormatting.GRAY).component(),
+                CreateLang.translate("gui.stock_ticker.category_filter_tip_1").style(ChatFormatting.GRAY).component()
             );
+        }
+        if (!tooltip.isEmpty()) {
+            tooltip.set(0, title);
         }
         return tooltip;
     }

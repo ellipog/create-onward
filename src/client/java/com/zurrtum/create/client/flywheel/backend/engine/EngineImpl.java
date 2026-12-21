@@ -16,7 +16,6 @@ import com.zurrtum.create.client.flywheel.backend.engine.embed.EmbeddedEnvironme
 import com.zurrtum.create.client.flywheel.backend.engine.embed.Environment;
 import com.zurrtum.create.client.flywheel.backend.engine.embed.EnvironmentStorage;
 import com.zurrtum.create.client.flywheel.backend.engine.uniform.Uniforms;
-import com.zurrtum.create.client.flywheel.backend.gl.GlStateTracker;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -101,8 +100,7 @@ public class EngineImpl implements Engine {
 
     @Override
     public void render(CrumblingBlockManager crumblingBlockManager, RenderContext context) {
-        try (var state = GlStateTracker.getRestoreState()) {
-            // Process the render queue for font updates
+        try {
             Uniforms.update(context);
             environmentStorage.flush();
             drawManager.render(lightStorage, environmentStorage);

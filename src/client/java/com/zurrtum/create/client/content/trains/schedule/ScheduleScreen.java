@@ -218,11 +218,11 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
         boolean allowDeletion
     ) {
         onEditorClose = onClose;
-        confirmButton.visible = false;
-        cyclicButton.visible = false;
-        cyclicIndicator.visible = false;
-        skipProgress.visible = false;
-        resetProgress.visible = false;
+        confirmButton.setVisible(false);
+        cyclicButton.setVisible(false);
+        cyclicIndicator.setVisible(false);
+        skipProgress.setVisible(false);
+        resetProgress.setVisible(false);
 
         scrollInput = new SelectionScrollInput(leftPos + 56, topPos + 65, 143, 16);
         scrollInputLabel = new Label(leftPos + 59, topPos + 69, CommonComponents.EMPTY).withShadow();
@@ -300,11 +300,11 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
     }
 
     protected void stopEditing() {
-        confirmButton.visible = true;
-        cyclicButton.visible = true;
-        cyclicIndicator.visible = true;
-        skipProgress.visible = true;
-        resetProgress.visible = true;
+        confirmButton.setVisible(true);
+        cyclicButton.setVisible(true);
+        cyclicIndicator.setVisible(true);
+        skipProgress.setVisible(true);
+        resetProgress.setVisible(true);
 
         ScheduleDataEntry input;
         if (editingCondition != null) {
@@ -437,14 +437,16 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        partialTicks = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
         if (menu.slotsActive) {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            super.extractRenderState(graphics);
         } else {
             for (Renderable widget : renderables) {
-                widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+                widget.extractRenderState(graphics);
             }
             renderForeground(graphics, mouseX, mouseY, partialTicks);
         }
@@ -755,7 +757,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
         }
 
         if (text != null) {
-            graphics.text(font, font.substrByWidth(text, 120).getString(), hasItem ? 28 : 8, 4, 0xff_f2f2ee, true);
+            graphics.text(font, font.substrByWidth(text, 120).getString(Integer.MAX_VALUE), hasItem ? 28 : 8, 4, 0xff_f2f2ee, true);
         }
 
         matrixStack.popMatrix();
@@ -1178,7 +1180,7 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
         Matrix3x2fStack matrixStack = graphics.pose();
         if (destinationSuggestions != null) {
             matrixStack.pushMatrix();
-            destinationSuggestions.extractRenderState(graphics, mouseX, mouseY);
+            destinationSuggestions.extractRenderState(graphics);
             matrixStack.popMatrix();
         }
 
@@ -1219,9 +1221,11 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractBackground(graphics, pMouseX, pMouseY, pPartialTick);
-        pPartialTick = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int pMouseX = graphics.mouseX();
+        int pMouseY = graphics.mouseY();
+        super.extractBackground(graphics);
+        float pPartialTick = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
         AllGuiTextures.SCHEDULE.render(graphics, leftPos, topPos);
         FormattedCharSequence formattedcharsequence = title.getVisualOrderText();
         int center = leftPos + (AllGuiTextures.SCHEDULE.getWidth() - 8) / 2;
