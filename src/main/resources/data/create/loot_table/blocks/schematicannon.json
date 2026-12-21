@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:copy_components",
+              "include": [
+                "create:schematicannon_options"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "create:schematicannon"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "create:blocks/schematicannon"
+}

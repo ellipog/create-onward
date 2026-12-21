@@ -1,0 +1,70 @@
+package com.zurrtum.create.client.compat.rrv.view;
+
+import cc.cassian.rrv.api.client.RecipeScreenContext;
+import cc.cassian.rrv.api.recipe.ReliableClientRecipeType;
+import cc.cassian.rrv.api.recipe.SlotPlacementDefinition;
+import cc.cassian.rrv.common.recipe.inventory.SlotContent;
+import com.zurrtum.create.client.compat.rrv.CreateView;
+import com.zurrtum.create.client.compat.rrv.category.BlockCuttingCategory;
+import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
+import com.zurrtum.create.client.foundation.gui.render.SawRenderState;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import org.joml.Matrix3x2f;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class BlockCuttingView extends CreateView {
+    private final Identifier id;
+    private final SlotContent ingredient;
+    private final List<SlotContent> results;
+
+    public BlockCuttingView(Identifier id, Ingredient input, List<List<ItemStack>> outputs) {
+        this.id = id;
+        ingredient = SlotContent.of(input);
+        int size = outputs.size();
+        results = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            results.add(SlotContent.of(outputs.get(i)));
+        }
+    }
+
+    @Override
+    public Identifier getId() {
+        return id;
+    }
+
+    @Override
+    public ReliableClientRecipeType getType() {
+        return BlockCuttingCategory.INSTANCE;
+    }
+
+    @Override
+    public List<SlotContent> getIngredients() {
+        return List.of(ingredient);
+    }
+
+    @Override
+    public List<SlotContent> getResults() {
+        return results;
+    }
+
+    @Override
+    public void addSlots(SlotPlacementDefinition builder) {
+        builder.addItemSlot(3, 1).bindSlot(ingredient).addSlotBackground(SLOT);
+        for (int i = 0, size = results.size(), left = 76, top = 44; i < size; i++) {
+            builder.addItemSlot(left + i % 5 * 19, top + i / 5 * -19).bindSlot(results.get(i)).addSlotBackground(SLOT);
+        }
+    }
+
+    @Override
+    public void renderRecipe(RecipeScreenContext context) {
+        GuiGraphicsExtractor graphics = context.guiGraphics();
+        AllGuiTextures.JEI_DOWN_ARROW.render(graphics, 29, 2);
+        AllGuiTextures.JEI_SHADOW.render(graphics, 14, 46);
+        graphics.guiRenderState.addPicturesInPictureState(new SawRenderState(new Matrix3x2f(graphics.pose()), 23, 22));
+    }
+}

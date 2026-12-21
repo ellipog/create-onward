@@ -1,0 +1,85 @@
+package com.zurrtum.create.client.compat.rrv.view;
+
+import cc.cassian.rrv.api.client.RecipeScreenContext;
+import cc.cassian.rrv.api.recipe.ReliableClientRecipeType;
+import cc.cassian.rrv.api.recipe.SlotPlacementDefinition;
+import cc.cassian.rrv.common.recipe.inventory.SlotContent;
+import com.zurrtum.create.client.compat.rrv.CreateView;
+import com.zurrtum.create.client.compat.rrv.category.MillingCategory;
+import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
+import com.zurrtum.create.client.foundation.gui.render.MillstoneRenderState;
+import com.zurrtum.create.content.kinetics.millstone.MillingRecipe;
+import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
+import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import it.unimi.dsi.fastutil.floats.FloatList;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import org.joml.Matrix3x2f;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MillingView extends CreateView {
+    private final Identifier id;
+    private final List<SlotContent> results;
+    private final SlotContent ingredient;
+    private final FloatList chances;
+
+    public MillingView(Identifier id, MillingRecipe recipe) {
+        this.id = id;
+        List<ProcessingOutput> results = recipe.results();
+        int size = results.size();
+        this.results = new ArrayList<>(size);
+        chances = new FloatArrayList(size);
+        for (int i = 0; i < size; i++) {
+            ProcessingOutput result = results.get(i);
+            this.results.add(SlotContent.of(result.create()));
+            chances.add(result.chance());
+        }
+        ingredient = SlotContent.of(recipe.ingredient());
+    }
+
+    @Override
+    public Identifier getId() {
+        return id;
+    }
+
+    @Override
+    public ReliableClientRecipeType getType() {
+        return MillingCategory.INSTANCE;
+    }
+
+    @Override
+    public List<SlotContent> getIngredients() {
+        return List.of(ingredient);
+    }
+
+    @Override
+    public List<SlotContent> getResults() {
+        return results;
+    }
+
+    @Override
+    public void addSlots(SlotPlacementDefinition builder) {
+        builder.addItemSlot(8, 5).bindSlot(ingredient).addSlotBackground(SLOT);
+        for (int i = 0, size = results.size(); i < size; i++) {
+            bindChanceSlot(
+                builder.addItemSlot(i % 2 == 0 ? 126 : 145, 23 + i / 2 * -19).bindSlot(results.get(i)),
+                chances.getFloat(i)
+            );
+        }
+    }
+
+    @Override
+    public void renderRecipe(RecipeScreenContext context) {
+        GuiGraphicsExtractor graphics = context.guiGraphics();
+        AllGuiTextures.JEI_ARROW.render(graphics, 78, 28);
+        AllGuiTextures.JEI_DOWN_ARROW.render(graphics, 36, 0);
+        AllGuiTextures.JEI_SHADOW.render(graphics, 25, 36);
+        graphics.guiRenderState.addPicturesInPictureState(new MillstoneRenderState(
+            new Matrix3x2f(graphics.pose()),
+            35,
+            15
+        ));
+    }
+}

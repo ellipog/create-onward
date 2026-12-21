@@ -1,0 +1,69 @@
+package com.zurrtum.create.client.compat.rrv.view;
+
+import cc.cassian.rrv.api.client.RecipeScreenContext;
+import cc.cassian.rrv.api.recipe.ReliableClientRecipeType;
+import cc.cassian.rrv.api.recipe.SlotPlacementDefinition;
+import cc.cassian.rrv.common.recipe.inventory.SlotContent;
+import com.zurrtum.create.client.compat.rrv.CreateView;
+import com.zurrtum.create.client.compat.rrv.category.SandPaperPolishingCategory;
+import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
+import com.zurrtum.create.client.foundation.gui.render.SandPaperRenderState;
+import com.zurrtum.create.content.equipment.sandPaper.SandPaperPolishingRecipe;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3x2f;
+
+import java.util.List;
+
+public class SandPaperPolishingView extends CreateView {
+    private final Identifier id;
+    private final SlotContent result;
+    private final SlotContent ingredient;
+
+    public SandPaperPolishingView(Identifier id, SandPaperPolishingRecipe recipe) {
+        this.id = id;
+        result = SlotContent.of(recipe.result());
+        ingredient = SlotContent.of(recipe.ingredient());
+    }
+
+    @Override
+    public Identifier getId() {
+        return id;
+    }
+
+    @Override
+    public ReliableClientRecipeType getType() {
+        return SandPaperPolishingCategory.INSTANCE;
+    }
+
+    @Override
+    public List<SlotContent> getIngredients() {
+        return List.of(ingredient);
+    }
+
+    @Override
+    public List<SlotContent> getResults() {
+        return List.of(result);
+    }
+
+    @Override
+    public void addSlots(SlotPlacementDefinition builder) {
+        builder.addItemSlot(27, 31).bindSlot(ingredient).addSlotBackground(SLOT);
+        builder.addItemSlot(132, 31).bindSlot(result).addSlotBackground(SLOT);
+    }
+
+    @Override
+    public void renderRecipe(RecipeScreenContext context) {
+        GuiGraphicsExtractor graphics = context.guiGraphics();
+        AllGuiTextures.JEI_SHADOW.render(graphics, 61, 23);
+        AllGuiTextures.JEI_LONG_ARROW.render(graphics, 52, 34);
+        ItemStack stack = ingredient.getByIndex(ingredient.index());
+        graphics.guiRenderState.addPicturesInPictureState(new SandPaperRenderState(
+            new Matrix3x2f(graphics.pose()),
+            stack,
+            74,
+            0
+        ));
+    }
+}
