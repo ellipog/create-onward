@@ -143,7 +143,7 @@ public interface FluidInventory extends Clearable, Iterable<FluidStack> {
     }
 
     default FluidStack countAny(int maxAmount, @Nullable Direction side) {
-        return extractAny(maxAmount);
+        return countAny(maxAmount);
     }
 
     default FluidStack countAny(int maxAmount) {

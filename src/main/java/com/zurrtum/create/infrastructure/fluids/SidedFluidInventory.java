@@ -88,7 +88,7 @@ public interface SidedFluidInventory extends FluidInventory {
         int[] slots = getAvailableSlots(side);
         for (int i = 0, size = slots.length; i < size; i++) {
             int slot = slots[i];
-            FluidStack findStack = getStack(i);
+            FluidStack findStack = getStack(slot);
             if (findStack.isEmpty()) {
                 continue;
             }
@@ -138,7 +138,7 @@ public interface SidedFluidInventory extends FluidInventory {
 
     @Override
     default FluidStack countAny(int maxAmount) {
-        return extractAny(maxAmount, null);
+        return countAny(maxAmount, null);
     }
 
     @Override
