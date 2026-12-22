@@ -1,11 +1,11 @@
 package com.zurrtum.create.client.infrastructure.command;
 
 import com.mojang.brigadier.Command;
-import net.minecraft.client.Minecraft;
-import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.zurrtum.create.client.content.kinetics.KineticDebugger;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

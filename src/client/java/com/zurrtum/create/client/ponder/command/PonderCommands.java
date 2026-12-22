@@ -12,8 +12,8 @@ import com.zurrtum.create.client.ponder.foundation.ui.PonderIndexScreen;
 import com.zurrtum.create.client.ponder.foundation.ui.PonderTagIndexScreen;
 import com.zurrtum.create.client.ponder.foundation.ui.PonderUI;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
 
 public class PonderCommands {

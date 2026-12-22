@@ -1,9 +1,9 @@
 package com.zurrtum.create.gametest.tests;
 
-import net.minecraft.world.entity.EntityTypes;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.world.entity.EntityTypes;
 
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllBlocks;
@@ -16,8 +16,8 @@ import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
 
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
-import net.minecraft.core.BlockPos;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;

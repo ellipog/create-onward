@@ -6,11 +6,11 @@ import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
 
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
-import net.minecraft.util.Util;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;

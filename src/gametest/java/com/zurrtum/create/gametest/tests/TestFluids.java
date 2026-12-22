@@ -1,14 +1,14 @@
 package com.zurrtum.create.gametest.tests;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EntityTypes;
 import com.zurrtum.create.infrastructure.fluids.BucketFluidInventory;
-import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
-import net.minecraft.world.Container;
+import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.EntityTypes;
 
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
@@ -21,10 +21,10 @@ import com.zurrtum.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
 
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;

@@ -2,7 +2,6 @@ package com.zurrtum.create.client.flywheel.impl;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.zurrtum.create.catnip.config.ConfigBase.ConfigBool;
 import com.zurrtum.create.catnip.config.ConfigBase.ConfigEnum;
@@ -17,13 +16,14 @@ import com.zurrtum.create.client.flywheel.backend.engine.uniform.FrameUniforms;
 import com.zurrtum.create.client.infrastructure.command.ClientCommand;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 

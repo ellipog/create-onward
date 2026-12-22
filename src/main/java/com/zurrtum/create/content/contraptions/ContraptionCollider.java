@@ -1,8 +1,5 @@
 package com.zurrtum.create.content.contraptions;
 
-import com.zurrtum.create.foundation.block.BlockSounds;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.AllAdvancements;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllDamageSources;
@@ -14,6 +11,7 @@ import com.zurrtum.create.content.contraptions.AbstractContraptionEntity.Contrap
 import com.zurrtum.create.content.contraptions.actors.harvester.HarvesterMovementBehaviour;
 import com.zurrtum.create.content.kinetics.base.BlockBreakingMovementBehaviour;
 import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
+import com.zurrtum.create.foundation.block.BlockSounds;
 import com.zurrtum.create.foundation.collision.CollisionList;
 import com.zurrtum.create.foundation.collision.CollisionList.Populate;
 import com.zurrtum.create.foundation.collision.ContinuousOBBCollider;
@@ -37,6 +35,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CocoaBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.AABB;

@@ -1,7 +1,7 @@
 package com.zurrtum.create.content.decoration.copycat;
 
-import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.zurrtum.create.foundation.block.BlockSounds;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllBlockTags;

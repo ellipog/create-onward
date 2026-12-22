@@ -1,9 +1,9 @@
 package com.zurrtum.create.client.infrastructure.command;
 
 import com.mojang.brigadier.Command;
-import net.minecraft.commands.arguments.FloatArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.zurrtum.create.client.content.trains.CameraDistanceModifier;
+import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class CameraDistanceCommand {

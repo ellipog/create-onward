@@ -1,9 +1,9 @@
 package com.zurrtum.create.content.trains.display;
 
-import java.util.function.Predicate;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.foundation.utility.GlobCache;
+import java.util.function.Predicate;
 import net.minecraft.network.chat.MutableComponent;
 
 import java.util.*;

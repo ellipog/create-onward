@@ -1,7 +1,7 @@
 package com.zurrtum.create.client.flywheel.backend.gl.array;
 
-import com.zurrtum.create.client.flywheel.backend.gl.GlObject;
 import com.zurrtum.create.client.flywheel.backend.gl.GlContext;
+import com.zurrtum.create.client.flywheel.backend.gl.GlObject;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL32;
 

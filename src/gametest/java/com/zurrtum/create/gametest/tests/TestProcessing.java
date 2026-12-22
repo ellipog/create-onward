@@ -1,11 +1,11 @@
 package com.zurrtum.create.gametest.tests;
 
+import java.util.List;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
-import java.util.List;
 
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
@@ -17,8 +17,8 @@ import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
 import com.zurrtum.create.infrastructure.component.SequencedAssemblyJunk;
 
-import net.minecraft.core.BlockPos;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
