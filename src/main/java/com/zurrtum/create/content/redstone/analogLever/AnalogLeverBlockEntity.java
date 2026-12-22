@@ -70,6 +70,14 @@ public class AnalogLeverBlockEntity extends SmartBlockEntity {
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
     }
 
+    @Override
+    public void destroy() {
+        super.destroy();
+        if (state != 0) {
+            updateOutput();
+        }
+    }
+
     public void changeState(boolean back) {
         int prevState = state;
         state += back ? -1 : 1;

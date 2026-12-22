@@ -5,6 +5,7 @@ import com.zurrtum.create.content.contraptions.StructureTransform;
 import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.BehaviourType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
@@ -79,6 +80,22 @@ public class BracketedBlockEntityBehaviour extends BlockEntityBehaviour<SmartBlo
         }
         blockEntity.getBlockState().updateNeighbourShapes(world, getPos(), 3);
         return removed;
+    }
+
+    /**
+     * Drops the bracket. The block entity is already gone by the time its block hears of the removal.
+     */
+    @Override
+    public void destroy() {
+        super.destroy();
+        Level world = getLevel();
+        if (world.isClientSide()) {
+            return;
+        }
+        BlockState removed = removeBracket(true);
+        if (removed != null) {
+            Block.popResource(world, getPos(), new ItemStack(removed.getBlock()));
+        }
     }
 
     public boolean isBracketPresent() {

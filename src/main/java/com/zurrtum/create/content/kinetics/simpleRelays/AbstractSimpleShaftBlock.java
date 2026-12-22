@@ -6,7 +6,6 @@ import com.zurrtum.create.content.decoration.bracket.BracketedBlockEntityBehavio
 import com.zurrtum.create.content.equipment.wrench.IWrenchableWithBracket;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -26,13 +25,6 @@ public abstract class AbstractSimpleShaftBlock extends AbstractShaftBlock implem
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         return IWrenchableWithBracket.super.onWrenched(state, context);
-    }
-
-    @Override
-    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel world, BlockPos pos, boolean isMoving) {
-        if (!isMoving) {
-            removeBracket(world, pos, true).ifPresent(stack -> popResource(world, pos, stack));
-        }
     }
 
     @Override

@@ -53,6 +53,8 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
     public void preRemoveSideEffects(BlockPos pos, BlockState oldState) {
         cancelDrops |= level.getBlockState(pos).is(AllBlocks.TRACK);
         removeInboundConnections(true);
+        // while the curves that start here can still be read; the block does the same for tracks without any
+        TrackPropagator.onRailRemoved(level, pos, oldState);
     }
 
     public Map<BlockPos, BezierConnection> getConnections() {

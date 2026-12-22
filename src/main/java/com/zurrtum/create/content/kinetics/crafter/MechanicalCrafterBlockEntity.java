@@ -5,6 +5,7 @@ import com.zurrtum.create.catnip.math.Clamp;
 import com.zurrtum.create.*;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
+import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.catnip.math.BlockFace;
 import com.zurrtum.create.catnip.math.Pointing;
@@ -31,6 +32,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -507,6 +509,29 @@ public class MechanicalCrafterBlockEntity extends KineticBlockEntity implements 
         }
         if (!inserted.isEmpty() || chagedPhase) {
             sendData();
+        }
+    }
+
+    @Override
+    public void destroy() {
+        super.destroy();
+        if (covered) {
+            Block.popResource(level, worldPosition, AllItems.CRAFTER_SLOT_COVER.getDefaultInstance());
+        }
+        ejectWholeGrid();
+
+        for (Direction direction : Iterate.directions) {
+            if (direction.getAxis() == getBlockState().getValue(HORIZONTAL_FACING).getAxis()) {
+                continue;
+            }
+            BlockPos otherPos = worldPosition.relative(direction);
+            ConnectedInput otherInput = CrafterHelper.getInput(level, otherPos);
+            if (otherInput == null) {
+                continue;
+            }
+            if (worldPosition.offset(input.data.getFirst()).equals(otherPos.offset(otherInput.data.getFirst()))) {
+                ConnectedInputHandler.toggleConnection(level, worldPosition, otherPos);
+            }
         }
     }
 

@@ -4,13 +4,11 @@ import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.catnip.math.Pointing;
 import com.zurrtum.create.catnip.math.VecHelper;
 import com.zurrtum.create.content.kinetics.base.HorizontalKineticBlock;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
-import com.zurrtum.create.content.kinetics.crafter.ConnectedInputHandler.ConnectedInput;
 import com.zurrtum.create.content.kinetics.crafter.MechanicalCrafterBlockEntity.CrafterItemHandler;
 import com.zurrtum.create.content.kinetics.crafter.MechanicalCrafterBlockEntity.Phase;
 import com.zurrtum.create.content.kinetics.simpleRelays.ICogWheel;
@@ -22,7 +20,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -102,42 +99,6 @@ public class MechanicalCrafterBlock extends HorizontalKineticBlock implements IB
                 crafter.blockChanged();
             }
         }
-    }
-
-    @Override
-    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel worldIn, BlockPos pos, boolean isMoving) {
-        if (state.hasBlockEntity()) {
-            MechanicalCrafterBlockEntity crafter = CrafterHelper.getCrafter(worldIn, pos);
-            if (crafter != null) {
-                if (crafter.covered) {
-                    popResource(worldIn, pos, AllItems.CRAFTER_SLOT_COVER.getDefaultInstance());
-                }
-                if (!isMoving) {
-                    crafter.ejectWholeGrid();
-                }
-            }
-
-            for (Direction direction : Iterate.directions) {
-                if (direction.getAxis() == state.getValue(HORIZONTAL_FACING).getAxis()) {
-                    continue;
-                }
-
-                BlockPos otherPos = pos.relative(direction);
-                ConnectedInput thisInput = CrafterHelper.getInput(worldIn, pos);
-                ConnectedInput otherInput = CrafterHelper.getInput(worldIn, otherPos);
-
-                if (thisInput == null || otherInput == null) {
-                    continue;
-                }
-                if (!pos.offset(thisInput.data.getFirst()).equals(otherPos.offset(otherInput.data.getFirst()))) {
-                    continue;
-                }
-
-                ConnectedInputHandler.toggleConnection(worldIn, pos, otherPos);
-            }
-        }
-
-        super.affectNeighborsAfterRemoval(state, worldIn, pos, isMoving);
     }
 
     public static Pointing pointingFromFacing(Direction pointingFace, Direction blockFacing) {

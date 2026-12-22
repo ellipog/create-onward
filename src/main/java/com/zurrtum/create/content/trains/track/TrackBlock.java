@@ -171,10 +171,21 @@ public class TrackBlock extends Block implements IBE<TrackBlockEntity>, IWrencha
     @Override
     public void onPlace(BlockState pState, Level pLevel, BlockPos pPos, BlockState pOldState, boolean pIsMoving) {
         if (pOldState.is(this)) {
-            if (pState.setValue(HAS_BE, true) == pOldState.setValue(HAS_BE, true)) {
+            boolean removeBE = pOldState.getValue(HAS_BE) && !pState.getValue(HAS_BE);
+            if (removeBE && !pLevel.isClientSide() && pLevel.getBlockEntity(pPos) instanceof TrackBlockEntity tbe) {
+                tbe.cancelDrops = true;
+                tbe.removeInboundConnections(true);
+            }
+            boolean sameRail = pState.setValue(HAS_BE, true) == pOldState.setValue(HAS_BE, true);
+            if (!sameRail) {
+                TrackPropagator.onRailRemoved(pLevel, pPos, pOldState);
+            }
+            if (removeBE) {
+                pLevel.removeBlockEntity(pPos);
+            }
+            if (sameRail) {
                 return;
             }
-            TrackPropagator.onRailRemoved(pLevel, pPos, pState);
         }
         if (pLevel.isClientSide()) {
             return;

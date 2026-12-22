@@ -148,6 +148,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Clearable
                     getBlockState().setValue(TableClothBlock.HAS_BE, false),
                     Block.UPDATE_ALL
                 );
+                level.removeBlockEntity(worldPosition);
                 if (level instanceof ServerLevel serverLevel) {
                     Packet<?> packet = new RemoveBlockEntityPacket(worldPosition);
                     for (ServerPlayer serverPlayer : serverLevel.getChunkSource().chunkMap.getPlayers(

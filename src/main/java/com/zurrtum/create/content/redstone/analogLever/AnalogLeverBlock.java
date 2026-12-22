@@ -6,7 +6,6 @@ import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -105,21 +104,6 @@ public class AnalogLeverBlock extends FaceAttachedHorizontalDirectionalBlock imp
                 if (be.state != 0 && rand.nextFloat() < 0.25F) {
                     addParticles(stateIn, worldIn, pos, 0.5F);
                 }
-            }
-        );
-    }
-
-    @Override
-    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel worldIn, BlockPos pos, boolean isMoving) {
-        if (isMoving) {
-            return;
-        }
-        withBlockEntityDo(
-            worldIn, pos, be -> {
-                if (be.state != 0) {
-                    updateNeighbors(state, worldIn, pos);
-                }
-                worldIn.removeBlockEntity(pos);
             }
         );
     }
