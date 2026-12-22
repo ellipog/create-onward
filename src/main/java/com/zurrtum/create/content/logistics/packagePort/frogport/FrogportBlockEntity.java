@@ -70,7 +70,8 @@ public class FrogportBlockEntity extends PackagePortBlockEntity {
     }
 
     public boolean isAnimationInProgress() {
-        return animationProgress.getChaseTarget() == 1;
+        // One that was just loaded with a package takes no other before it has begun with that
+        return animationProgress.getChaseTarget() == 1 || deferAnimationStart != null && level != null && !level.isClientSide();
     }
 
     @Override
@@ -121,8 +122,12 @@ public class FrogportBlockEntity extends PackagePortBlockEntity {
         super.tick();
 
         if (deferAnimationStart != null) {
-            startAnimation(deferAnimationStart, deferAnimationInward);
+            ItemStack box = deferAnimationStart;
             deferAnimationStart = null;
+            startAnimation(box, deferAnimationInward);
+            if (animatedPackage != box && !level.isClientSide()) {
+                drop(box);
+            }
         }
 
         if (anticipationProgress.getValue() == 1) {
@@ -158,6 +163,7 @@ public class FrogportBlockEntity extends PackagePortBlockEntity {
                         drop(animatedPackage);
                     }
                     animatedPackage = null;
+                    level.blockEntityChanged(worldPosition);
                 }
             } else {
                 if (value > 0.7 && animatedPackage != null) {
@@ -197,6 +203,7 @@ public class FrogportBlockEntity extends PackagePortBlockEntity {
         }
 
         animatedPackage = null;
+        level.blockEntityChanged(worldPosition);
     }
 
     public void startAnimation(ItemStack box, boolean deposit) {
@@ -356,7 +363,10 @@ public class FrogportBlockEntity extends PackagePortBlockEntity {
     protected void write(ValueOutput view, boolean clientPacket) {
         super.write(view, clientPacket);
         view.putFloat("PlacedYaw", passiveYaw);
-        if (animatedPackage != null && isAnimationInProgress()) {
+        if (deferAnimationStart != null) {
+            view.store("AnimatedPackage", ItemStack.CODEC, deferAnimationStart);
+            view.putBoolean("Deposit", deferAnimationInward);
+        } else if (animatedPackage != null && isAnimationInProgress()) {
             view.store("AnimatedPackage", ItemStack.CODEC, animatedPackage);
             view.putBoolean("Deposit", currentlyDepositing);
         }
@@ -380,6 +390,8 @@ public class FrogportBlockEntity extends PackagePortBlockEntity {
         goggles = view.getBooleanOr("Goggles", false);
         if (!clientPacket) {
             animatedPackage = null;
+            deferAnimationStart = null;
+            animationProgress.startWithValue(0);
         }
         view.read("AnimatedPackage", ItemStack.CODEC).ifPresent(stack -> {
             deferAnimationInward = view.getBooleanOr("Deposit", false);
@@ -388,6 +400,27 @@ public class FrogportBlockEntity extends PackagePortBlockEntity {
         if (clientPacket && view.getBooleanOr("Anticipate", false)) {
             anticipate();
         }
+    }
+
+    @Override
+    public void clearContent() {
+        super.clearContent();
+        animatedPackage = null;
+        deferAnimationStart = null;
+    }
+
+    @Override
+    public void destroy() {
+        super.destroy();
+        // What's in its mouth is in no inventory
+        if (deferAnimationStart != null) {
+            drop(deferAnimationStart);
+            deferAnimationStart = null;
+        }
+        if (animatedPackage != null && !(currentlyDepositing && target != null && target.depositImmediately())) {
+            drop(animatedPackage);
+        }
+        animatedPackage = null;
     }
 
     public float getYaw() {
