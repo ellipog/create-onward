@@ -17,6 +17,8 @@ import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -271,25 +273,13 @@ public class ServerFilteringBehaviour extends BlockEntityBehaviour<SmartBlockEnt
             refund = filter.copy();
         }
 
-        ItemStack copied = filterItem.get();
-
+        ItemStack copied = plainFilter(filterItem.get());
+        Item filterType = copied.getItem();
         Inventory inventory = player.getInventory();
-        if (copied.getItem() instanceof FilterItem filterType && !player.isCreative()) {
-            if (refund.getItem() == filterType) {
-                setFilter(side, copied);
-                return true;
-            }
-            if (inventory.extract(filterType.getDefaultInstance()) == 1 || !inventory.extract(
-                stack -> stack.getItem() == filterType,
-                1
-            ).isEmpty()) {
-                if (!refund.isEmpty()) {
-                    inventory.placeItemBackInInventory(refund, Prediction.SERVER_ONLY);
-                }
-                setFilter(side, copied);
-                return true;
-            }
-
+        // One of the same kind that's in already is written over
+        boolean sameType = !refund.isEmpty() && refund.is(filterType);
+        boolean pays = filterType instanceof FilterItem && !player.isCreative() && !sameType;
+        if (pays && inventory.count(stack -> stack.is(filterType), 1).isEmpty()) {
             player.sendOverlayMessage(Component.translatable(
                 "create.logistics.filter.requires_item_in_inventory",
                 copied.getHoverName().copy().withStyle(ChatFormatting.WHITE)
@@ -298,11 +288,33 @@ public class ServerFilteringBehaviour extends BlockEntityBehaviour<SmartBlockEnt
             return false;
         }
 
-        if (!refund.isEmpty()) {
+        // It may be refused, and then nothing changes hands
+        if (!setFilter(side, copied)) {
+            return false;
+        }
+        if (pays && inventory.extract(filterType.getDefaultInstance()) != 1) {
+            inventory.extract(stack -> stack.is(filterType), 1);
+        }
+        if (!refund.isEmpty() && !sameType) {
             inventory.placeItemBackInInventory(refund, Prediction.SERVER_ONLY);
         }
+        return true;
+    }
 
-        return setFilter(side, copied);
+    /**
+     * One filter with what a filter says and its name. A clipboard's content comes from the client, which may have
+     * written more of them or something else in it.
+     */
+    private static ItemStack plainFilter(ItemStack copied) {
+        if (!(copied.getItem() instanceof FilterItem filterType)) {
+            return copied;
+        }
+        ItemStack plain = filterType.getDefaultInstance();
+        for (DataComponentType<?> type : filterType.getComponentTypes()) {
+            plain.copyFrom(type, copied);
+        }
+        plain.copyFrom(DataComponents.CUSTOM_NAME, copied);
+        return plain;
     }
 
     @Override
@@ -319,14 +331,7 @@ public class ServerFilteringBehaviour extends BlockEntityBehaviour<SmartBlockEnt
             return;
         }
 
-        ItemStack filter = getFilter(side);
-        if (filter.getItem() instanceof FilterItem) {
-            Inventory inventory = player.getInventory();
-            if (!player.isCreative() || inventory.count(filter, 1) == 0) {
-                inventory.placeItemBackInInventory(filter.copy(), Prediction.SERVER_ONLY);
-            }
-        }
-
+        ItemStack filter = getFilter(side).copy();
         if (toApply.getItem() instanceof FilterItem) {
             toApply.setCount(1);
         }
@@ -344,6 +349,13 @@ public class ServerFilteringBehaviour extends BlockEntityBehaviour<SmartBlockEnt
                 } else {
                     itemInHand.shrink(1);
                 }
+            }
+        }
+
+        if (filter.getItem() instanceof FilterItem) {
+            Inventory inventory = player.getInventory();
+            if (!player.isCreative() || inventory.count(filter, 1) == 0) {
+                inventory.placeItemBackInInventory(filter, Prediction.SERVER_ONLY);
             }
         }
 

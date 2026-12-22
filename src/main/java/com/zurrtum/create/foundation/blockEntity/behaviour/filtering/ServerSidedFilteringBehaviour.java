@@ -90,11 +90,8 @@ public class ServerSidedFilteringBehaviour extends ServerFilteringBehaviour {
 
     @Override
     public boolean setFilter(Direction side, ItemStack stack) {
-        if (!sidedFilters.containsKey(side)) {
-            return true;
-        }
-        sidedFilters.get(side).setFilter(stack);
-        return true;
+        // What isn't put in stays with the player
+        return sidedFilters.containsKey(side) && sidedFilters.get(side).setFilter(stack);
     }
 
     @Override
