@@ -47,6 +47,13 @@ The mod ID is `gearwright`. Blocks, items and everything else in a registry keep
 Don't open worlds made with Create for NeoForge. Block entities are saved in another form here, so their contents can get
 lost. Schematics made with it are converted when they're used.
 
+## Missing
+
+- Train maps in FTB Chunks, JourneyMap and Xaero's maps.
+- ComputerCraft peripherals: the code is there, but CC: Tweaked has no 26.4 version to test it with.
+- Compatibility with Dynamic Trees, Framed Blocks, Farmer's Delight and other mods that Create for NeoForge has.
+- With the recipe viewer RRV, looking up an item under the cursor in the stock keeper's screen.
+
 ## Licenses
 
 The code is under the licenses in `licenses/`: Create, Flywheel (with Vanillin), Ponder, and small parts of Fabric API

@@ -13,9 +13,16 @@ import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Set;
+
 public record GpuTexture(int width, int height, com.mojang.renderpearl.api.textures.GpuTexture texture,
                          GpuTextureView textureView, com.mojang.renderpearl.api.textures.GpuTexture depthTexture,
                          GpuTextureView depthTextureView) {
+    private static final Set<GpuTexture> OPEN = Collections.newSetFromMap(new IdentityHashMap<>());
+
     public static GpuTexture create(int size) {
         return create(size, size, 1);
     }
@@ -46,7 +53,16 @@ public record GpuTexture(int width, int height, com.mojang.renderpearl.api.textu
             1
         );
         GpuTextureView depthTextureView = gpuDevice.createTextureView(depthTexture);
-        return new GpuTexture(width, height, texture, textureView, depthTexture, depthTextureView);
+        GpuTexture created = new GpuTexture(width, height, texture, textureView, depthTexture, depthTextureView);
+        OPEN.add(created);
+        return created;
+    }
+
+    /**
+     * Closes the textures still open when the game exits.
+     */
+    public static void closeAll() {
+        List.copyOf(OPEN).forEach(GpuTexture::close);
     }
 
     public void prepare(Projection projection, ProjectionMatrixBuffer projectionMatrixBuffer) {
@@ -79,6 +95,7 @@ public record GpuTexture(int width, int height, com.mojang.renderpearl.api.textu
     }
 
     public void close() {
+        OPEN.remove(this);
         texture.close();
         textureView.close();
         depthTexture.close();

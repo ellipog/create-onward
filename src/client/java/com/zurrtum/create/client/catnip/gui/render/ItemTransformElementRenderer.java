@@ -125,6 +125,12 @@ public class ItemTransformElementRenderer extends PictureInPictureRenderer<ItemT
     }
 
     @Override
+    public void close() {
+        super.close();
+        GpuTexture.closeAll();
+    }
+
+    @Override
     protected String getTextureLabel() {
         return "Item Transform";
     }
