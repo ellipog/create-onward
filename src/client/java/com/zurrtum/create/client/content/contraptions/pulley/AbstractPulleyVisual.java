@@ -162,13 +162,14 @@ public abstract class AbstractPulleyVisual<T extends KineticBlockEntity> extends
         rope.delete();
     }
 
+    // The frame and the light update run side by side, and both write here.
     private class LightCache {
         private final ByteList data = new ByteArrayList();
         private final LongSet sections = new LongOpenHashSet();
         private final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         private int sectionCount;
 
-        public void setSize(int size) {
+        public synchronized void setSize(int size) {
             if (size != data.size()) {
                 data.size(size);
                 update();
@@ -198,7 +199,7 @@ public abstract class AbstractPulleyVisual<T extends KineticBlockEntity> extends
             lightSections.sections(sections);
         }
 
-        public void update() {
+        public synchronized void update() {
             mutablePos.set(pos);
 
             for (int i = 0; i < data.size(); i++) {
@@ -210,7 +211,7 @@ public abstract class AbstractPulleyVisual<T extends KineticBlockEntity> extends
             }
         }
 
-        public int getPackedLight(int offset) {
+        public synchronized int getPackedLight(int offset) {
             if (offset < 0 || offset >= data.size()) {
                 return 0;
             }
