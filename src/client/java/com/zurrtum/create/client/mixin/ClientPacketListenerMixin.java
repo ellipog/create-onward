@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.brigadier.ParseResults;
 import com.zurrtum.create.client.infrastructure.command.ClientCommand;
 import com.zurrtum.create.foundation.blockEntity.SyncedBlockEntity;
+import com.zurrtum.create.infrastructure.packet.c2s.RegisterChannelsPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -12,6 +13,7 @@ import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.client.multiplayer.CommonListenerCookie;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.game.ClientboundStartConfigurationPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import org.spongepowered.asm.mixin.Final;
@@ -39,6 +41,11 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             clientCommand.run(command, commandString);
             ci.cancel();
         }
+    }
+
+    @Inject(method = "handleConfigurationStart", at = @At("TAIL"))
+    private void registerChannels(ClientboundStartConfigurationPacket packet, CallbackInfo ci) {
+        connection.send(RegisterChannelsPacket.create());
     }
 
     @WrapOperation(method = "lambda$handleBlockEntityData$0(Lnet/minecraft/network/protocol/game/ClientboundBlockEntityDataPacket;Lnet/minecraft/world/level/block/entity/BlockEntity;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/BlockEntity;loadWithComponents(Lnet/minecraft/world/level/storage/ValueInput;)V"))

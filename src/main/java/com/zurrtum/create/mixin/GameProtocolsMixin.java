@@ -3,6 +3,7 @@ package com.zurrtum.create.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.zurrtum.create.AllPackets;
+import com.zurrtum.create.infrastructure.packet.PayloadProtocol;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.ProtocolInfoBuilder;
@@ -20,31 +21,20 @@ import java.util.function.Consumer;
 @Mixin(GameProtocols.class)
 public class GameProtocolsMixin {
     @WrapOperation(method = "<clinit>", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/ProtocolInfoBuilder;clientboundProtocol(Lnet/minecraft/network/ConnectionProtocol;Ljava/util/function/Consumer;)Lnet/minecraft/network/protocol/SimpleUnboundProtocol;"))
-    private static SimpleUnboundProtocol<ClientGamePacketListener, RegistryFriendlyByteBuf> addS2CPacket(
+    private static SimpleUnboundProtocol<ClientGamePacketListener, RegistryFriendlyByteBuf> addS2CPayloads(
         ConnectionProtocol id,
         Consumer<ProtocolInfoBuilder<ClientGamePacketListener, RegistryFriendlyByteBuf, Unit>> config,
         Operation<SimpleUnboundProtocol<ClientGamePacketListener, RegistryFriendlyByteBuf>> original
     ) {
-        return original.call(
-            id, (Consumer<ProtocolInfoBuilder<ClientGamePacketListener, RegistryFriendlyByteBuf, Unit>>) builder -> {
-                config.accept(builder);
-                AllPackets.S2C.forEach(builder::addPacket);
-            }
-        );
+        return PayloadProtocol.of(original.call(id, config), AllPackets.S2C);
     }
 
     @WrapOperation(method = "<clinit>", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/ProtocolInfoBuilder;contextServerboundProtocol(Lnet/minecraft/network/ConnectionProtocol;Ljava/util/function/Consumer;)Lnet/minecraft/network/protocol/UnboundProtocol;"))
-    private static UnboundProtocol<ServerGamePacketListener, RegistryFriendlyByteBuf, GameProtocols.Context> addC2SPacket(
+    private static UnboundProtocol<ServerGamePacketListener, RegistryFriendlyByteBuf, GameProtocols.Context> addC2SPayloads(
         ConnectionProtocol id,
         Consumer<ProtocolInfoBuilder<ServerGamePacketListener, RegistryFriendlyByteBuf, GameProtocols.Context>> config,
         Operation<UnboundProtocol<ServerGamePacketListener, RegistryFriendlyByteBuf, GameProtocols.Context>> original
     ) {
-        return original.call(
-            id,
-            (Consumer<ProtocolInfoBuilder<ServerGamePacketListener, RegistryFriendlyByteBuf, GameProtocols.Context>>) builder -> {
-                config.accept(builder);
-                AllPackets.C2S.forEach(builder::addPacket);
-            }
-        );
+        return PayloadProtocol.of(original.call(id, config), AllPackets.C2S);
     }
 }

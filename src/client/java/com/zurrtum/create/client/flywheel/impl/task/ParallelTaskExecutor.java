@@ -246,7 +246,12 @@ public class ParallelTaskExecutor implements TaskExecutorImpl {
 
                 onSpinWait();
             }
-            taskNotifier.awaitNotification();
+            synchronized (taskNotifier) {
+                // Asked again under the lock, or a stop since the last look would leave the thread asleep for good
+                if (running.get() && taskQueue.isEmpty()) {
+                    taskNotifier.awaitNotification();
+                }
+            }
         }
     }
 }

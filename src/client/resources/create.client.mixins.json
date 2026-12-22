@@ -18,6 +18,7 @@
     "CameraRenderStateMixin",
     "ClientChunkCacheMixin",
     "ClientCommonPacketListenerImplMixin",
+    "ClientHandshakePacketListenerImplMixin",
     "ClientLevelDataMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",

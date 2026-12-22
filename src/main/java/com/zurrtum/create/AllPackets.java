@@ -23,6 +23,10 @@ public class AllPackets {
     public static final Map<PacketType<Packet<ServerGamePacketListener>>, StreamCodec<? super RegistryFriendlyByteBuf, Packet<ServerGamePacketListener>>> C2S = new LinkedHashMap<>();
     public static final Map<PacketType<Packet<ClientGamePacketListener>>, StreamCodec<? super RegistryFriendlyByteBuf, Packet<ClientGamePacketListener>>> S2C = new LinkedHashMap<>();
     public static final Map<PacketType<Packet<ClientConfigurationPacketListener>>, StreamCodec<? super RegistryFriendlyByteBuf, Packet<ClientConfigurationPacketListener>>> S2C_CONFIG = new LinkedHashMap<>();
+    public static final PacketType<RegisterChannelsPacket> REGISTER_CHANNELS = new PacketType<>(
+        PacketFlow.SERVERBOUND,
+        Identifier.withDefaultNamespace("register")
+    );
     public static final PacketType<ConfigureSchematicannonPacket> CONFIGURE_SCHEMATICANNON = c2s("configure_schematicannon",
         ConfigureSchematicannonPacket.CODEC
     );

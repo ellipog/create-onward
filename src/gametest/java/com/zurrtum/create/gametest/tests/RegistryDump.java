@@ -17,15 +17,20 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SupportType;
@@ -38,9 +43,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -54,7 +63,7 @@ public class RegistryDump extends CreateGameTests {
 	private RegistryOps<Tag> ops;
 
 	@GameTest
-	public void registryDump(CreateGameTestHelper helper) throws IOException {
+	public void registryDump(CreateGameTestHelper helper) throws IOException, ReflectiveOperationException {
 		String target = System.getProperty("gearwright.dumpRegistries");
 		if (target == null) {
 			helper.succeed();
@@ -285,7 +294,32 @@ public class RegistryDump extends CreateGameTests {
 		return out.toString();
 	}
 
-	private static JsonArray entityTypes(CreateGameTestHelper helper) {
+	/** The entity's synced data by index: each slot's serializer, the name of the constant for it, and its value at first. */
+	private static JsonArray synchedData(Entity entity) throws ReflectiveOperationException {
+		Map<EntityDataAccessor<?>, String> names = new HashMap<>();
+		for (Class<?> type = entity.getClass(); type != Object.class; type = type.getSuperclass()) {
+			for (Field field : type.getDeclaredFields()) {
+				if (Modifier.isStatic(field.getModifiers()) && field.getType() == EntityDataAccessor.class) {
+					field.setAccessible(true);
+					names.put((EntityDataAccessor<?>) field.get(null), field.getName().toLowerCase(Locale.ROOT));
+				}
+			}
+		}
+		Field items = SynchedEntityData.class.getDeclaredField("itemsById");
+		items.setAccessible(true);
+		JsonArray out = new JsonArray();
+		for (SynchedEntityData.DataItem<?> item : (SynchedEntityData.DataItem<?>[]) items.get(entity.getEntityData())) {
+			JsonObject slot = new JsonObject();
+			slot.addProperty("index", item.getAccessor().id());
+			slot.addProperty("serializer", EntityDataSerializers.getSerializedId(item.getAccessor().serializer()));
+			slot.addProperty("name", names.getOrDefault(item.getAccessor(), ""));
+			slot.addProperty("value", String.valueOf(item.getValue()));
+			out.add(slot);
+		}
+		return out;
+	}
+
+	private static JsonArray entityTypes(CreateGameTestHelper helper) throws ReflectiveOperationException {
 		JsonArray out = new JsonArray();
 		for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
 			Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
@@ -304,8 +338,12 @@ public class RegistryDump extends CreateGameTests {
 			json.addProperty("fire_immune", type.fireImmune());
 			json.addProperty("summonable", type.canSummon());
 			json.addProperty("saved", type.canSerialize());
-			Entity entity = type.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+			Entity entity = type == EntityTypes.PLAYER ? helper.makeMockPlayer(GameType.SURVIVAL) :
+				type.create(helper.getLevel(), EntitySpawnReason.COMMAND);
 			json.addProperty("class", entity == null ? "" : className(entity));
+			if (entity != null) {
+				json.add("data", synchedData(entity));
+			}
 			out.add(json);
 		}
 		return out;

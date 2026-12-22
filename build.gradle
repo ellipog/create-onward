@@ -89,6 +89,10 @@ loom {
             if (project.hasProperty("clientTests")) {
                 vmArg "-Dgearwright.clientTests=$clientTests"
             }
+            if (project.hasProperty("joinServer")) {
+                // The clock is the server's, not the test's
+                vmArgs "-Dgearwright.joinServer=$joinServer", "-Dgearwright.joinScript=$joinScript", "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
+            }
             if (project.hasProperty("graphicsBackend")) {
                 programArgs "--graphicsBackend", graphicsBackend
             }

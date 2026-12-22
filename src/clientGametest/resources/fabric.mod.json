@@ -7,6 +7,7 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
+      "com.zurrtum.create.client.gametest.TestJoin",
       "com.zurrtum.create.client.gametest.TestModels",
       "com.zurrtum.create.client.gametest.TestScreens",
       "com.zurrtum.create.client.gametest.TestEntities",
