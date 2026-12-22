@@ -204,6 +204,10 @@ public class PackageRepackageHelper {
 
         List<BigItemStack> packages = new ArrayList<>();
         for (CraftingEntry craftingEntry : order.orderedCrafts()) {
+            // Nothing would ever run out for a craft of nothing
+            if (craftingEntry.pattern().stacks().stream().allMatch(required -> required.stack.isEmpty())) {
+                continue;
+            }
             int packagesToCreate = 0;
             Crafts:
             for (int i = 0; i < craftingEntry.count(); i++) {
