@@ -54,6 +54,12 @@ public abstract class PackagePortBlockEntity extends SmartBlockEntity implements
         inventory = new PackagePortInventory();
     }
 
+    /**
+     * Called before anything reads, changes or saves what's in it.
+     */
+    protected void beforeInventoryUse() {
+    }
+
     public boolean isBackedUp() {
         for (int i = 0, size = inventory.getContainerSize(); i < size; i++) {
             if (inventory.getItem(i).isEmpty()) {
@@ -291,6 +297,7 @@ public abstract class PackagePortBlockEntity extends SmartBlockEntity implements
 
         @Override
         public ItemStack getItem(int slot) {
+            beforeInventoryUse();
             if (slot >= 18) {
                 return ItemStack.EMPTY;
             }
@@ -299,6 +306,7 @@ public abstract class PackagePortBlockEntity extends SmartBlockEntity implements
 
         @Override
         public void setItem(int slot, ItemStack stack) {
+            beforeInventoryUse();
             if (slot >= 18) {
                 return;
             }
@@ -311,6 +319,7 @@ public abstract class PackagePortBlockEntity extends SmartBlockEntity implements
         }
 
         public void write(ValueOutput view) {
+            beforeInventoryUse();
             ValueOutput.TypedOutputList<ItemStackWithSlot> list = view.list("Inventory", ItemStackWithSlot.CODEC);
             for (int i = 0; i < 18; i++) {
                 ItemStack stack = stacks.get(i);

@@ -33,7 +33,7 @@ public class GlobalPackagePort {
     }
 
     public void restoreOfflineBuffer(PackagePortBlockEntity ppbe) {
-        if (!primed) {
+        if (!primed || restoring) {
             return;
         }
 

@@ -6,9 +6,13 @@ import com.zurrtum.create.Create;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.catnip.animation.LerpedFloat.Chaser;
 import com.zurrtum.create.content.logistics.packagePort.PackagePortBlockEntity;
+import com.zurrtum.create.content.logistics.packagePort.PackagePortTarget;
+import com.zurrtum.create.content.trains.graph.EdgePointType;
+import com.zurrtum.create.content.trains.graph.TrackGraph;
 import com.zurrtum.create.content.trains.station.GlobalPackagePort;
 import com.zurrtum.create.content.trains.station.GlobalStation;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.BoneMealItem;
@@ -27,6 +31,7 @@ public class PostboxBlockEntity extends PackagePortBlockEntity {
     public boolean forceFlag;
 
     private boolean sendParticles;
+    private boolean lookedForStation;
 
     public PostboxBlockEntity(BlockPos pos, BlockState state) {
         super(AllBlockEntityTypes.PACKAGE_POSTBOX, pos, state);
@@ -102,11 +107,49 @@ public class PostboxBlockEntity extends PackagePortBlockEntity {
         sendParticles = clientPacket && view.getBooleanOr("Particles", false);
     }
 
+    /**
+     * A train may have been there while this wasn't loaded. The station itself is only asked once this ticks, or later if it
+     * isn't loaded yet, and hoppers would lose or double packages until then.
+     */
+    @Override
+    protected void beforeInventoryUse() {
+        GlobalStation station = findStation();
+        if (station == null) {
+            return;
+        }
+        GlobalPackagePort port = station.connectedPorts.get(worldPosition);
+        if (port != null) {
+            port.restoreOfflineBuffer(this);
+        }
+    }
+
+    /** The station that has a port for this postbox, also if this hasn't ticked since it was loaded. */
+    @Nullable
+    private GlobalStation findStation() {
+        GlobalStation station = trackedGlobalStation.get();
+        if (station != null || lookedForStation) {
+            return station;
+        }
+        if (!(level instanceof ServerLevel) || !(target instanceof PackagePortTarget.TrainStationFrogportTarget)) {
+            return null;
+        }
+        lookedForStation = true;
+        for (TrackGraph graph : Create.RAILWAYS.trackNetworks.values()) {
+            for (GlobalStation other : graph.getPoints(EdgePointType.STATION)) {
+                if (other.getBlockEntityDimension() == level.dimension() && other.connectedPorts.containsKey(worldPosition)) {
+                    trackedGlobalStation = new WeakReference<>(other);
+                    return other;
+                }
+            }
+        }
+        return null;
+    }
+
     /** Not only when it's broken: a contraption that takes it has what's in it. */
     @Override
     public void remove() {
         super.remove();
-        GlobalStation station = trackedGlobalStation.get();
+        GlobalStation station = findStation();
         if (station != null && station.connectedPorts.remove(worldPosition) != null) {
             Create.RAILWAYS.markTracksDirty();
         }
@@ -122,7 +165,7 @@ public class PostboxBlockEntity extends PackagePortBlockEntity {
         if (level == null || level.isClientSide()) {
             return;
         }
-        GlobalStation station = trackedGlobalStation.get();
+        GlobalStation station = findStation();
         if (station == null) {
             return;
         }
