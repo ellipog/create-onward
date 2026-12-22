@@ -440,7 +440,7 @@ public class TestBehaviour extends CreateGameTests {
 		click(helper, player, relative, Direction.NORTH);
 	}
 
-	private static void click(CreateGameTestHelper helper, ServerPlayer player, BlockPos relative, Direction face) {
+	static void click(CreateGameTestHelper helper, ServerPlayer player, BlockPos relative, Direction face) {
 		player.gameMode.useItemOn(
 			player,
 			helper.getLevel(),
@@ -587,12 +587,12 @@ public class TestBehaviour extends CreateGameTests {
 		helper.succeed();
 	}
 
-	private static BlockHitResult hit(CreateGameTestHelper helper, BlockPos relative, Direction face) {
+	static BlockHitResult hit(CreateGameTestHelper helper, BlockPos relative, Direction face) {
 		BlockPos pos = helper.absolutePos(relative);
 		return new BlockHitResult(Vec3.atCenterOf(pos).relative(face, 0.5), face, pos, false);
 	}
 
-	private static ServerPlayer joinInSurvival(CreateGameTestHelper helper) {
+	static ServerPlayer joinInSurvival(CreateGameTestHelper helper) {
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(
 			new GameProfile(UUID.randomUUID(), "gearwright-test"),
 			false
@@ -612,7 +612,7 @@ public class TestBehaviour extends CreateGameTests {
 		return player;
 	}
 
-	private static void leave(ServerPlayer player) {
+	static void leave(ServerPlayer player) {
 		player.level().getServer().getPlayerList().remove(player);
 	}
 }

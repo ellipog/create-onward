@@ -17,6 +17,7 @@
       "com.zurrtum.create.gametest.tests.TestData",
       "com.zurrtum.create.gametest.tests.TestFluids",
       "com.zurrtum.create.gametest.tests.TestItems",
+      "com.zurrtum.create.gametest.tests.TestLostItems",
       "com.zurrtum.create.gametest.tests.TestMisc",
       "com.zurrtum.create.gametest.tests.TestProcessing",
       "com.zurrtum.create.gametest.tests.TestRegressions",
