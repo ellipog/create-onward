@@ -43,7 +43,6 @@ import com.zurrtum.create.content.logistics.factoryBoard.FactoryPanelConnection;
 import com.zurrtum.create.content.logistics.factoryBoard.FactoryPanelPosition;
 import com.zurrtum.create.content.logistics.factoryBoard.ServerFactoryPanelBehaviour;
 import com.zurrtum.create.content.logistics.filter.AttributeFilterMenu;
-import com.zurrtum.create.content.logistics.filter.FilterItem;
 import com.zurrtum.create.content.logistics.filter.FilterMenu;
 import com.zurrtum.create.content.logistics.filter.PackageFilterMenu;
 import com.zurrtum.create.content.logistics.item.filter.attribute.ItemAttribute;
@@ -945,7 +944,7 @@ public class AllHandle {
         onBlockEntityConfiguration(
             listener, packet.pos(), 20, blockEntity -> {
                 if (blockEntity instanceof StockTickerBlockEntity be) {
-                    be.categories = packet.schedule();
+                    be.arrangeCategories(packet.schedule());
                     return true;
                 }
                 return false;
@@ -960,9 +959,10 @@ public class AllHandle {
         PacketUtils.ensureRunningOnSameThread(packet, listener, listener.server.packetProcessor());
         onBlockEntityConfiguration(
             listener, packet.pos(), 20, blockEntity -> {
-                if (blockEntity instanceof StockTickerBlockEntity be) {
-                    ItemStack filter = packet.filter();
-                    if (!filter.isEmpty() && filter.getItem() instanceof FilterItem) {
+                if (blockEntity instanceof StockTickerBlockEntity be &&
+                    listener.player.containerMenu instanceof StockKeeperCategoryMenu menu && menu.contentHolder == be) {
+                    ItemStack filter = be.takeCategory(packet.filter());
+                    if (!filter.isEmpty()) {
                         listener.player.getInventory().placeItemBackInInventory(filter, Prediction.SERVER_ONLY);
                     }
                     return true;
@@ -1396,9 +1396,12 @@ public class AllHandle {
         if (containerMenu instanceof GhostItemMenu<?> menu) {
             menu.ghostInventory.setItem(slot, item);
             menu.getSlot(36 + slot).setChanged();
-        } else if (containerMenu instanceof StockKeeperCategoryMenu menu && (item.isEmpty() || item.getItem() instanceof FilterItem)) {
-            menu.proxyInventory.setItem(slot, item);
-            menu.getSlot(36 + slot).setChanged();
+        } else if (containerMenu instanceof StockKeeperCategoryMenu menu) {
+            if (item.isEmpty()) {
+                menu.stopEditing();
+            } else {
+                menu.startEditing(item);
+            }
         }
     }
 

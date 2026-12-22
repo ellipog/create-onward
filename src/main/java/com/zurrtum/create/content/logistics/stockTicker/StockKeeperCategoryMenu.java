@@ -10,10 +10,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
+
 public class StockKeeperCategoryMenu extends MenuBase<StockTickerBlockEntity> {
 
     public boolean slotsActive = true;
     public ItemStackHandler proxyInventory;
+    // Where the category in the slot came from, or -1 for a new one
+    private int editedIndex = -1;
+    private ItemStack editedFilter = ItemStack.EMPTY;
 
     public StockKeeperCategoryMenu(int id, Inventory inv, StockTickerBlockEntity contentHolder) {
         super(AllMenuTypes.STOCK_KEEPER_CATEGORY, id, inv, contentHolder);
@@ -37,6 +42,52 @@ public class StockKeeperCategoryMenu extends MenuBase<StockTickerBlockEntity> {
 
     @Override
     protected void saveData(StockTickerBlockEntity contentHolder) {
+    }
+
+    /**
+     * A client starts to edit a category. Its filter moves to the slot, so it's in one place only.
+     */
+    public void startEditing(ItemStack category) {
+        stopEditing();
+        int index = StockTickerBlockEntity.findCategory(contentHolder.categories, category);
+        if (index == -1) {
+            // The client already shows it in the slot
+            sendAllDataToRemote();
+            return;
+        }
+        editedFilter = contentHolder.categories.remove(index);
+        editedIndex = index;
+        proxyInventory.setItem(0, editedFilter.copy());
+        contentHolder.notifyUpdate();
+    }
+
+    /**
+     * What's in the slot becomes the category that was edited, or a new one.
+     */
+    public void stopEditing() {
+        ItemStack filter = proxyInventory.getItem(0);
+        if (!filter.isEmpty() && !contentHolder.isRemoved()) {
+            List<ItemStack> categories = contentHolder.categories;
+            int index = editedIndex == -1 ? categories.size() : Math.min(editedIndex, categories.size());
+            categories.add(index, filter.copy());
+            proxyInventory.setItem(0, ItemStack.EMPTY);
+            contentHolder.notifyUpdate();
+        }
+        editedIndex = -1;
+        editedFilter = ItemStack.EMPTY;
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (player.level().isClientSide()) {
+            return;
+        }
+        // Closed without confirming: a category that wasn't changed stays one, anything else is the player's
+        if (editedIndex != -1 && ItemStack.matches(proxyInventory.getItem(0), editedFilter)) {
+            stopEditing();
+        }
+        clearContainer(player, proxyInventory);
     }
 
     @Override

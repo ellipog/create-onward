@@ -19,6 +19,7 @@ import com.zurrtum.create.infrastructure.items.ItemStackHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
@@ -188,6 +189,70 @@ public class StockTickerBlockEntity extends StockCheckingBlockEntity implements 
         List<BigItemStack> unsorted = new ArrayList<>(newlyReceivedStockSnapshot);
         lastClientsideStockSnapshot.add(unsorted);
         newlyReceivedStockSnapshot = null;
+    }
+
+    /**
+     * Finds a category as a client describes it. The name may differ, as clients change it on their own
+     * until the screen is closed.
+     *
+     * @return where the category was, or -1 if there's none like it
+     */
+    public static int findCategory(List<ItemStack> categories, ItemStack wanted) {
+        if (wanted.isEmpty()) {
+            return -1;
+        }
+        for (int i = 0; i < categories.size(); i++) {
+            if (ItemStack.matches(categories.get(i), wanted)) {
+                return i;
+            }
+        }
+        ItemStack unnamed = withNameOf(wanted, ItemStack.EMPTY);
+        for (int i = 0; i < categories.size(); i++) {
+            if (ItemStack.matches(withNameOf(categories.get(i), ItemStack.EMPTY), unnamed)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static ItemStack withNameOf(ItemStack filter, ItemStack named) {
+        ItemStack result = filter.copy();
+        result.set(DataComponents.CUSTOM_NAME, named.get(DataComponents.CUSTOM_NAME));
+        return result;
+    }
+
+    /**
+     * Takes a category out for a player.
+     *
+     * @return the filter with the name the client gave it, or nothing if there's no such category
+     */
+    public ItemStack takeCategory(ItemStack wanted) {
+        int index = findCategory(categories, wanted);
+        return index == -1 ? ItemStack.EMPTY : withNameOf(categories.remove(index), wanted);
+    }
+
+    /**
+     * Puts the categories in the order and gives them the names a client asks for. Filters that aren't here are left
+     * out, and the ones the client doesn't mention stay at the end.
+     */
+    public void arrangeCategories(List<ItemStack> wanted) {
+        List<ItemStack> left = new ArrayList<>(categories);
+        List<ItemStack> arranged = new ArrayList<>();
+        for (ItemStack stack : wanted) {
+            if (stack.isEmpty()) {
+                if (left.removeIf(ItemStack::isEmpty)) {
+                    arranged.add(ItemStack.EMPTY);
+                }
+                continue;
+            }
+            int index = findCategory(left, stack);
+            if (index != -1) {
+                arranged.add(withNameOf(left.remove(index), stack));
+            }
+        }
+        left.removeIf(ItemStack::isEmpty);
+        arranged.addAll(left);
+        categories = arranged;
     }
 
     public boolean isKeeperPresent() {
