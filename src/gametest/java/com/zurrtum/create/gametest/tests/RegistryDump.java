@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.io.IOException;
@@ -67,6 +68,7 @@ public class RegistryDump extends CreateGameTests {
 	private final Map<String, Integer> shapes = new LinkedHashMap<>();
 	private final JsonArray shapeList = new JsonArray();
 	private RegistryOps<Tag> ops;
+	private Map<String, Entity> askers;
 
 	@GameTest
 	public void registryDump(CreateGameTestHelper helper) throws IOException, ReflectiveOperationException {
@@ -76,6 +78,7 @@ public class RegistryDump extends CreateGameTests {
 			return;
 		}
 		ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+		askers = askers(helper);
 		JsonObject root = new JsonObject();
 		root.add("registries", registries());
 		root.add("blocks", blocks(helper));
@@ -247,6 +250,7 @@ public class RegistryDump extends CreateGameTests {
 		json.addProperty("light", state.getLightEmission());
 		json.addProperty("dampening", state.getLightDampening());
 		json.addProperty("collision", shape(() -> state.getCollisionShape(EMPTY, BlockPos.ZERO)));
+		askers.forEach((name, entity) -> json.addProperty("collision_" + name, shape(() -> state.getCollisionShape(EMPTY, BlockPos.ZERO, CollisionContext.of(entity)))));
 		json.addProperty("outline", shape(() -> state.getShape(EMPTY, BlockPos.ZERO)));
 		json.addProperty("occlusion", shape(state::getOcclusionShape));
 		json.addProperty("support", shape(() -> state.getBlockSupportShape(EMPTY, BlockPos.ZERO)));
@@ -281,6 +285,17 @@ public class RegistryDump extends CreateGameTests {
 		flag(flags, "pathfindable", () -> state.isPathfindable(PathComputationType.LAND));
 		json.addProperty("flags", flags.toString());
 		return json;
+	}
+
+	/** One of each kind that some block's collision differs for, above the block. */
+	private static Map<String, Entity> askers(CreateGameTestHelper helper) {
+		Map<String, Entity> out = new LinkedHashMap<>();
+		out.put("mob", EntityTypes.PIG.create(helper.getLevel(), EntitySpawnReason.COMMAND));
+		out.put("player", helper.makeMockPlayer(GameType.SURVIVAL));
+		out.put("item", EntityTypes.ITEM.create(helper.getLevel(), EntitySpawnReason.COMMAND));
+		out.put("minecart", EntityTypes.MINECART.create(helper.getLevel(), EntitySpawnReason.COMMAND));
+		out.values().forEach(entity -> entity.setPos(0.5, 2, 0.5));
+		return out;
 	}
 
 	private static void flag(StringBuilder flags, String name, Supplier<Boolean> value) {
