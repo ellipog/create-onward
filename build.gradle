@@ -108,6 +108,17 @@ loom {
             vmArgs "-Xmx3G", "-Dfabric-api.gametest", "-Dfabric-api.gametest.filter=gearwright-gametest:registry_dump*"
             vmArg "-Dgearwright.dumpRegistries=${layout.buildDirectory.file("registries.json").get().asFile}"
         }
+        // Reads what another server sent, which its test host wrote down, as the client would: gradle runCheckPackets -Ppackets=<folder>
+        checkPackets {
+            server()
+            source = sourceSets.gametest
+            runDir = "build/gametest"
+            vmArgs "-Xmx3G", "-Dfabric-api.gametest", "-Dfabric-api.gametest.filter=gearwright-gametest:packet_check*"
+            def packets = project.findProperty("packets")
+            if (packets != null) {
+                vmArg "-Dgearwright.packets=$packets"
+            }
+        }
         auditServerMixins {
             server()
             source = sourceSets.gametest
