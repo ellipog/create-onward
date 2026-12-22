@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelAccessor;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.Nullable;
@@ -65,13 +66,20 @@ public record ShoppingList(@Unmodifiable List<IntAttached<BlockPos>> purchases, 
             if (!(level.getBlockEntity(entry.getValue()) instanceof TableClothBlockEntity dcbe)) {
                 continue;
             }
-            input.add(dcbe.getPaymentItem(), dcbe.getPaymentAmount() * entry.getFirst());
+            addTimes(input, dcbe.getPaymentItem(), dcbe.getPaymentAmount(), entry.getFirst());
             for (BigItemStack stackEntry : dcbe.requestData.encodedRequest().stacks()) {
-                output.add(stackEntry.stack, stackEntry.count * entry.getFirst());
+                addTimes(output, stackEntry.stack, stackEntry.count, entry.getFirst());
             }
         }
 
         return Couple.create(output, input);
+    }
+
+    // The amounts come from an item, so they can be anything
+    private static void addTimes(InventorySummary summary, ItemStack stack, int count, int times) {
+        if (count > 0 && times > 0) {
+            summary.add(stack, (int) Math.min((long) count * times, BigItemStack.INF));
+        }
     }
 
     public static class Mutable {

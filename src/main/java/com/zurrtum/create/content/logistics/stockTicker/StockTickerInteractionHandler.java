@@ -1,5 +1,6 @@
 package com.zurrtum.create.content.logistics.stockTicker;
 
+import com.google.common.collect.Multimap;
 import com.zurrtum.create.AllEntityTypes;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.AllSoundEvents;
@@ -8,9 +9,13 @@ import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.content.contraptions.actors.seat.SeatEntity;
 import com.zurrtum.create.content.logistics.BigItemStack;
 import com.zurrtum.create.content.logistics.packager.InventorySummary;
+import com.zurrtum.create.content.logistics.packager.PackagerBlockEntity;
+import com.zurrtum.create.content.logistics.packager.PackagingRequest;
 import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType;
+import com.zurrtum.create.content.logistics.packagerLink.LogisticsManager;
 import com.zurrtum.create.content.logistics.tableCloth.ShoppingListItem;
 import com.zurrtum.create.foundation.gui.menu.MenuProvider;
+import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
 import com.zurrtum.create.infrastructure.component.ShoppingList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -100,16 +105,18 @@ public class StockTickerInteractionHandler {
         InventorySummary orderEntries = bakeEntries.getFirst();
         PackageOrder order = new PackageOrder(orderEntries.getStacksByCount());
 
-        // Must be up-to-date
-        tickerBE.getAccurateSummary();
-
-        // Check stock levels
-        InventorySummary recentSummary = tickerBE.getRecentSummary();
-        for (BigItemStack entry : order.stacks()) {
-            if (recentSummary.getCountOf(entry.stack) >= entry.count) {
-                continue;
-            }
-
+        // Ask the packagers before anything is paid. The summaries may be a second old, and a packager that has too
+        // much to do turns an order down.
+        String address = ShoppingListItem.getAddress(mainHandItem);
+        Multimap<PackagerBlockEntity, PackagingRequest> requests = LogisticsManager.findPackagersForRequest(
+            list.shopNetwork(),
+            PackageOrderWithCrafts.simple(order.stacks()),
+            null,
+            address
+        );
+        long wanted = order.stacks().stream().mapToLong(entry -> entry.count).sum();
+        long found = requests.values().stream().mapToLong(PackagingRequest::getCount).sum();
+        if (found < wanted || requests.keySet().stream().anyMatch(packager -> packager.isTooBusyFor(RequestType.PLAYER))) {
             AllSoundEvents.DENY.playOnServer(level, player.blockPosition());
             player.sendOverlayMessage(Component.translatable("create.stock_keeper.stock_level_too_low")
                 .withStyle(ChatFormatting.RED));
@@ -147,7 +154,7 @@ public class StockTickerInteractionHandler {
                     continue;
                 }
                 int countOf = tally.getCountOf(item);
-                if (countOf == 0) {
+                if (countOf <= 0) {
                     continue;
                 }
                 int toRemove = Math.min(item.getCount(), countOf);
@@ -162,7 +169,8 @@ public class StockTickerInteractionHandler {
                 toTransfer.add(item.copyWithCount(toRemove));
             }
 
-            if (simulate && tally.getTotalCount() != 0) {
+            // Each on its own, as too much of one doesn't make up for another
+            if (simulate && tally.getStacks().stream().anyMatch(entry -> entry.count != 0)) {
                 AllSoundEvents.DENY.playOnServer(level, player.blockPosition());
                 player.sendOverlayMessage(Component.translatable("create.stock_keeper.too_broke")
                     .withStyle(ChatFormatting.RED));
@@ -176,7 +184,9 @@ public class StockTickerInteractionHandler {
             receivedPayments.insert(toTransfer);
         }
 
-        tickerBE.broadcastPackageRequest(RequestType.PLAYER, order, null, ShoppingListItem.getAddress(mainHandItem));
+        LogisticsManager.performPackageRequests(requests);
+        tickerBE.previouslyUsedAddress = address;
+        tickerBE.notifyUpdate();
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         if (!order.isEmpty()) {
             AllSoundEvents.STOCK_TICKER_TRADE.playOnServer(level, tickerBE.getBlockPos());

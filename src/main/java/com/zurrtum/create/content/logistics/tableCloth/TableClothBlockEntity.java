@@ -256,7 +256,7 @@ public class TableClothBlockEntity extends SmartBlockEntity implements Clearable
         if (list.getPurchases(worldPosition) >= stockLevel) {
             for (IntAttached<BlockPos> entry : list.purchases()) {
                 if (worldPosition.equals(entry.getValue())) {
-                    entry.setFirst(Math.min(stockLevel, entry.getFirst()));
+                    entry.setFirst(Math.min(Math.max(stockLevel, 0), entry.getFirst()));
                 }
             }
 
