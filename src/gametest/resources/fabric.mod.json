@@ -13,6 +13,7 @@
       "com.zurrtum.create.gametest.tests.PacketCheck",
       "com.zurrtum.create.gametest.tests.RegistryDump",
       "com.zurrtum.create.gametest.tests.TestBehaviour",
+      "com.zurrtum.create.gametest.tests.TestBlockTags",
       "com.zurrtum.create.gametest.tests.TestContraptions",
       "com.zurrtum.create.gametest.tests.TestData",
       "com.zurrtum.create.gametest.tests.TestFluids",
