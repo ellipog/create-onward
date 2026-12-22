@@ -35,6 +35,7 @@ import com.zurrtum.create.content.kinetics.gauge.StressGaugeBlockEntity;
 import com.zurrtum.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 import com.zurrtum.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity;
 import com.zurrtum.create.content.logistics.BigItemStack;
+import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.depot.EjectorBlock;
 import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
 import com.zurrtum.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
@@ -625,6 +626,13 @@ public class AllHandle {
                     if (!(world.getBlockEntity(targetPos) instanceof ChainConveyorBlockEntity clbe)) {
                         return true;
                     }
+                    // Connecting twice would take chains for nothing, and taking off what isn't there give some.
+                    if (connect == be.connections.contains(targetPos.subtract(be.getBlockPos()))) {
+                        return true;
+                    }
+                    if (connect && !packet.chain().is(Items.IRON_CHAIN)) {
+                        return true;
+                    }
 
                     if (connect && !player.isCreative()) {
                         int chainCost = ChainConveyorBlockEntity.getChainCost(targetPos.subtract(be.getBlockPos()));
@@ -745,9 +753,12 @@ public class AllHandle {
                         list.remove(best);
                         be.sendData();
                     } else {
+                        if (!PackageItem.isPackage(player.getMainHandItem())) {
+                            return true;
+                        }
                         ChainConveyorPackage chainConveyorPackage = new ChainConveyorPackage(
                             chainPosition,
-                            player.getMainHandItem().copy()
+                            player.getMainHandItem().copyWithCount(1)
                         );
                         if (!be.canAcceptPackagesFor(selectedConnection)) {
                             return true;

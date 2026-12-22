@@ -207,16 +207,25 @@ public class PackageRepackageHelper {
             int packagesToCreate = 0;
             Crafts:
             for (int i = 0; i < craftingEntry.count(); i++) {
+                List<ItemStack> taken = new ArrayList<>();
                 for (BigItemStack required : craftingEntry.pattern().stacks()) {
                     if (required.stack.isEmpty()) {
                         continue;
                     }
                     if (summary.getCountOf(required.stack) <= 0) {
+                        // What this craft already took goes with the rest of the order.
+                        for (ItemStack stack : taken) {
+                            summary.add(stack, 1);
+                        }
                         break Crafts;
                     }
                     summary.add(required.stack, -1);
+                    taken.add(required.stack);
                 }
                 packagesToCreate++;
+            }
+            if (packagesToCreate == 0) {
+                continue;
             }
 
             ItemStackHandler target = new ItemStackHandler(PackageItem.SLOTS);

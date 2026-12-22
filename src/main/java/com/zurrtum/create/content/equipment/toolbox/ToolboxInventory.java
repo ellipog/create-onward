@@ -165,7 +165,7 @@ public class ToolboxInventory implements ItemInventory {
                     return directCopy(findStack, maxAmount);
                 }
                 for (int j = i - 1; j >= index; j--) {
-                    ItemStack stack = getItem(i);
+                    ItemStack stack = getItem(j);
                     if (stack.isEmpty()) {
                         continue;
                     }
@@ -210,12 +210,12 @@ public class ToolboxInventory implements ItemInventory {
                 }
                 count = stack.getCount();
                 if (count < remaining) {
-                    setItem(i, ItemStack.EMPTY);
+                    setItem(j, ItemStack.EMPTY);
                     remaining -= count;
                     continue;
                 }
                 if (count == remaining) {
-                    setItem(i, ItemStack.EMPTY);
+                    setItem(j, ItemStack.EMPTY);
                 } else {
                     stack.setCount(count - remaining);
                 }

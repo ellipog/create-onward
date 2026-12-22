@@ -8,19 +8,27 @@ import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllFluids;
+import com.zurrtum.create.AllHandle;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.equipment.potatoCannon.PotatoProjectileBlockHitAction;
 import com.zurrtum.create.api.registry.SimpleRegistry;
 import com.zurrtum.create.content.decoration.copycat.CopycatBlockEntity;
 import com.zurrtum.create.content.equipment.potatoCannon.AllPotatoProjectileBlockHitActions.PlantCrop;
 import com.zurrtum.create.content.equipment.symmetryWand.mirror.PlaneMirror;
+import com.zurrtum.create.content.equipment.toolbox.ToolboxBlockEntity;
+import com.zurrtum.create.content.equipment.toolbox.ToolboxInventory;
 import com.zurrtum.create.content.fluids.drain.ItemDrainBlockEntity;
 import com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock;
+import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlock;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.zurrtum.create.content.kinetics.simpleRelays.ShaftBlock;
+import com.zurrtum.create.content.logistics.BigItemStack;
+import com.zurrtum.create.content.logistics.box.PackageItem;
 import com.zurrtum.create.content.logistics.itemHatch.ItemHatchBlock;
+import com.zurrtum.create.content.logistics.packager.repackager.PackageRepackageHelper;
+import com.zurrtum.create.content.logistics.stockTicker.PackageOrder;
 import com.zurrtum.create.content.logistics.vault.ItemVaultBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
@@ -29,7 +37,11 @@ import com.zurrtum.create.foundation.utility.BlockHelper;
 import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
 import com.zurrtum.create.impl.registry.TagProviderImpl;
+import com.zurrtum.create.infrastructure.component.PackageOrderWithCrafts;
 import com.zurrtum.create.infrastructure.items.CombinedInvWrapper;
+import com.zurrtum.create.infrastructure.items.ItemStackHandler;
+import com.zurrtum.create.infrastructure.packet.c2s.ChainConveyorConnectionPacket;
+import com.zurrtum.create.infrastructure.packet.c2s.ChainPackageInteractionPacket;
 
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -47,6 +59,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
@@ -55,6 +68,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -468,6 +482,109 @@ public class TestBehaviour extends CreateGameTests {
 		helper.assertValueEqual(taken.getCount(), 64, "diamonds taken");
 		helper.assertValueEqual(inventory.countItem(Items.DIAMOND), 56, "diamonds left");
 		inventory.clearContent();
+	}
+
+	@GameTest(maxTicks = FIVE_SECONDS)
+	public static void toolboxGivesWhatItHas(CreateGameTestHelper helper) {
+		helper.setBlock(CENTER, AllBlocks.TOOLBOX.brown().defaultBlockState());
+		ToolboxInventory inventory = helper.getBlockEntity(CENTER, ToolboxBlockEntity.class).inventory;
+		inventory.setItem(0, new ItemStack(Items.STICK, 5));
+		inventory.setItem(1, new ItemStack(Items.STICK, 2));
+		inventory.setItem(3, new ItemStack(Items.STICK, 1));
+		helper.assertValueEqual(inventory.takeFromCompartment(64, 0, true).getCount(), 8, "sticks it says it has");
+		helper.assertValueEqual(inventory.takeFromCompartment(3, 0, false).getCount(), 3, "sticks taken");
+		helper.assertValueEqual(inventory.countItem(Items.STICK), 5, "sticks left");
+		helper.assertValueEqual(inventory.takeFromCompartment(64, 0, false).getCount(), 5, "sticks taken after that");
+		helper.assertValueEqual(inventory.countItem(Items.STICK), 0, "sticks left at the end");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = FIVE_SECONDS)
+	public static void repackagerMakesOnlyWhatItHas(CreateGameTestHelper helper) {
+		List<BigItemStack> pattern = List.of(
+			new BigItemStack(new ItemStack(Items.STICK), 1),
+			new BigItemStack(new ItemStack(Items.DIAMOND), 1)
+		);
+		helper.assertValueEqual(repackaged(pattern, 3, 1), List.of(1, 3, 1), "crafts, sticks, diamonds of a short order");
+		helper.assertValueEqual(repackaged(pattern, 2, 0), List.of(0, 2, 0), "crafts, sticks, diamonds without diamonds");
+		helper.succeed();
+	}
+
+	// An order for two crafts, repackaged with this many of each: how many boxes are for a craft, and what's in all of them.
+	private static List<Integer> repackaged(List<BigItemStack> pattern, int sticks, int diamonds) {
+		ItemStackHandler contents = new ItemStackHandler(PackageItem.SLOTS);
+		contents.setItem(0, new ItemStack(Items.STICK, sticks));
+		contents.setItem(1, new ItemStack(Items.DIAMOND, diamonds));
+		ItemStack box = PackageItem.containing(contents);
+		PackageOrderWithCrafts order = new PackageOrderWithCrafts(
+			new PackageOrder(pattern),
+			List.of(new PackageOrderWithCrafts.CraftingEntry(new PackageOrder(pattern), 2))
+		);
+		PackageItem.setOrder(box, 7, 0, true, 0, true, order);
+		PackageRepackageHelper helper = new PackageRepackageHelper();
+		int id = helper.addPackageFragment(box);
+		int crafts = 0;
+		int[] found = new int[2];
+		for (BigItemStack made : helper.repack(id, RandomSource.create(1))) {
+			if (made.count < 1) {
+				return List.of(-1, -1, -1);
+			}
+			ItemStackHandler inside = PackageItem.getContents(made.stack);
+			if (inside.getItem(0).is(Items.STICK) && inside.getItem(1).is(Items.DIAMOND)) {
+				crafts += made.count;
+			}
+			for (int slot = 0; slot < inside.getContainerSize(); slot++) {
+				ItemStack stack = inside.getItem(slot);
+				if (stack.is(Items.STICK)) {
+					found[0] += stack.getCount() * made.count;
+				} else if (stack.is(Items.DIAMOND)) {
+					found[1] += stack.getCount() * made.count;
+				}
+			}
+		}
+		return List.of(crafts, found[0], found[1]);
+	}
+
+	@GameTest(maxTicks = FIVE_SECONDS)
+	public static void chainsArePaidForOnce(CreateGameTestHelper helper) {
+		BlockPos first = CENTER.above();
+		BlockPos second = first.east(3);
+		helper.setBlock(first, AllBlocks.CHAIN_CONVEYOR.defaultBlockState());
+		helper.setBlock(second, AllBlocks.CHAIN_CONVEYOR.defaultBlockState());
+		helper.runAfterDelay(5, () -> payForChains(helper, first, second));
+	}
+
+	private static void payForChains(CreateGameTestHelper helper, BlockPos first, BlockPos second) {
+		ServerPlayer player = joinInSurvival(helper);
+		Inventory inventory = player.getInventory();
+		inventory.setItem(0, new ItemStack(Items.IRON_CHAIN, 64));
+		inventory.setItem(1, new ItemStack(Items.DIRT, 64));
+		BlockPos from = helper.absolutePos(first);
+		BlockPos to = helper.absolutePos(second);
+		ItemStack chain = new ItemStack(Items.IRON_CHAIN);
+
+		AllHandle.onChainConveyorConnection(player.connection, new ChainConveyorConnectionPacket(from, to, chain, false));
+		helper.assertValueEqual(inventory.countItem(Items.IRON_CHAIN), 64, "chains after taking off nothing");
+		AllHandle.onChainConveyorConnection(player.connection, new ChainConveyorConnectionPacket(from, to, new ItemStack(Items.DIRT), true));
+		helper.assertValueEqual(inventory.countItem(Items.DIRT), 64, "dirt after paying with it");
+		AllHandle.onChainConveyorConnection(player.connection, new ChainConveyorConnectionPacket(from, to, chain, true));
+		int left = inventory.countItem(Items.IRON_CHAIN);
+		helper.assertTrue(left < 64, "connecting took no chains");
+		AllHandle.onChainConveyorConnection(player.connection, new ChainConveyorConnectionPacket(from, to, chain, true));
+		helper.assertValueEqual(inventory.countItem(Items.IRON_CHAIN), left, "chains after connecting again");
+
+		ChainConveyorBlockEntity conveyor = helper.getBlockEntity(first, ChainConveyorBlockEntity.class);
+		inventory.setSelectedSlot(1);
+		AllHandle.onChainPackageInteraction(player.connection, new ChainPackageInteractionPacket(from, BlockPos.ZERO, 10, false));
+		helper.assertValueEqual(inventory.countItem(Items.DIRT), 64, "dirt after hanging it up");
+		helper.assertValueEqual(conveyor.getLoopingPackages().size(), 0, "what hangs there");
+
+		AllHandle.onChainConveyorConnection(player.connection, new ChainConveyorConnectionPacket(from, to, chain, false));
+		helper.assertValueEqual(inventory.countItem(Items.IRON_CHAIN), 64, "chains after taking them off");
+		AllHandle.onChainConveyorConnection(player.connection, new ChainConveyorConnectionPacket(from, to, chain, false));
+		helper.assertValueEqual(inventory.countItem(Items.IRON_CHAIN), 64, "chains after taking them off again");
+		leave(player);
+		helper.succeed();
 	}
 
 	private static BlockHitResult hit(CreateGameTestHelper helper, BlockPos relative, Direction face) {
