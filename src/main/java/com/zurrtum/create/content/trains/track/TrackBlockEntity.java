@@ -228,10 +228,8 @@ public class TrackBlockEntity extends SmartBlockEntity implements TransformableB
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
         connections.clear();
-        view.childrenListOrEmpty("Connections").forEach(item -> {
-            BezierConnection connection = new BezierConnection(item, worldPosition);
-            connections.put(connection.getKey(), connection);
-        });
+        view.childrenListOrEmpty("Connections").forEach(item -> BezierConnection.read(item, worldPosition)
+            .ifPresent(connection -> connections.put(connection.getKey(), connection)));
 
         boolean smoothingPreviously = tilt.smoothingAngle.isPresent();
         tilt.smoothingAngle = view.read("Smoothing", Codec.DOUBLE);

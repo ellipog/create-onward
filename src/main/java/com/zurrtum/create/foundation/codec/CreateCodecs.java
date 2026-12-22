@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Function;
@@ -106,17 +107,24 @@ public class CreateCodecs {
         return new Codec<>() {
             @Override
             public <T> DataResult<com.mojang.datafixers.util.Pair<Map<K, V>, T>> decode(DynamicOps<T> ops, T input) {
-                MapLike<T> map = ops.getMap(input).getOrThrow();
-                Iterator<T> keys = ops.getStream(map.get("Keys")).getOrThrow().iterator();
-                Iterator<T> values = ops.getStream(map.get("Values")).getOrThrow().iterator();
-                HashMap<K, V> result = new HashMap<>();
-                while (keys.hasNext()) {
-                    result.put(
-                        keyCodec.parse(ops, keys.next()).getOrThrow(),
-                        valueCodec.parse(ops, values.next()).getOrThrow()
-                    );
-                }
-                return DataResult.success(com.mojang.datafixers.util.Pair.of(result, ops.empty()));
+                return ops.getMap(input).flatMap(map -> list(keyCodec, ops, map.get("Keys")).flatMap(keys -> list(
+                    valueCodec,
+                    ops,
+                    map.get("Values")
+                ).flatMap(values -> {
+                    if (keys.size() != values.size()) {
+                        return DataResult.error(() -> keys.size() + " keys, but " + values.size() + " values");
+                    }
+                    Map<K, V> result = new HashMap<>();
+                    for (int i = 0; i < keys.size(); i++) {
+                        result.put(keys.get(i), values.get(i));
+                    }
+                    return DataResult.success(com.mojang.datafixers.util.Pair.of(result, ops.empty()));
+                })));
+            }
+
+            private static <E, T> DataResult<List<E>> list(Codec<E> codec, DynamicOps<T> ops, @Nullable T input) {
+                return input == null ? DataResult.success(List.of()) : codec.listOf().parse(ops, input);
             }
 
             @Override

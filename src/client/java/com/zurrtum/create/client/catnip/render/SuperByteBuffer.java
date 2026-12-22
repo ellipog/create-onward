@@ -134,7 +134,7 @@ public class SuperByteBuffer implements Transform<SuperByteBuffer> {
         if (light == CardinalLighting.DEFAULT) {
             task.flag |= 0b010000000;
         } else if (light == CardinalLighting.NETHER) {
-            task.flag |= (byte) 0b100000000;
+            task.flag |= 0b100000000;
         } else {
             task.flag &= 0b001111111;
         }

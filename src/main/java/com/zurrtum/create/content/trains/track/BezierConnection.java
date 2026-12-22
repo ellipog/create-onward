@@ -148,19 +148,27 @@ public class BezierConnection implements Iterable<BezierConnection.Segment> {
         this.smoothing = smoothing.orElse(null);
     }
 
-    public BezierConnection(ValueInput view, BlockPos localTo) {
-        this(
-            view.read("Positions", CreateCodecs.COUPLE_BLOCK_POS_CODEC).orElseThrow().map(b -> b.offset(localTo)),
-            view.read("Starts", CreateCodecs.COUPLE_VEC3D_CODEC).orElseThrow()
-                .map(v -> v.add(Vec3.atLowerCornerOf(localTo))),
-            view.read("Axes", CreateCodecs.COUPLE_VEC3D_CODEC).orElseThrow(),
-            view.read("Normals", CreateCodecs.COUPLE_VEC3D_CODEC).orElseThrow(),
+    /**
+     * @return empty if a part of the connection is missing or can't be read
+     */
+    public static Optional<BezierConnection> read(ValueInput view, BlockPos localTo) {
+        Optional<Couple<BlockPos>> positions = view.read("Positions", CreateCodecs.COUPLE_BLOCK_POS_CODEC);
+        Optional<Couple<Vec3>> starts = view.read("Starts", CreateCodecs.COUPLE_VEC3D_CODEC);
+        Optional<Couple<Vec3>> axes = view.read("Axes", CreateCodecs.COUPLE_VEC3D_CODEC);
+        Optional<Couple<Vec3>> normals = view.read("Normals", CreateCodecs.COUPLE_VEC3D_CODEC);
+        if (positions.isEmpty() || starts.isEmpty() || axes.isEmpty() || normals.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new BezierConnection(
+            positions.get().map(b -> b.offset(localTo)),
+            starts.get().map(v -> v.add(Vec3.atLowerCornerOf(localTo))),
+            axes.get(),
+            normals.get(),
             view.getBooleanOr("Primary", false),
             view.getBooleanOr("Girder", false),
-            view.read("Material", TrackMaterial.CODEC).orElse(AllTrackMaterials.ANDESITE)
-        );
-
-        view.read("Smoothing", CreateCodecs.COUPLE_INT_CODEC).ifPresent(couple -> smoothing = couple);
+            view.read("Material", TrackMaterial.CODEC).orElse(AllTrackMaterials.ANDESITE),
+            view.read("Smoothing", CreateCodecs.COUPLE_INT_CODEC)
+        ));
     }
 
     public void write(ValueOutput view, BlockPos localTo) {

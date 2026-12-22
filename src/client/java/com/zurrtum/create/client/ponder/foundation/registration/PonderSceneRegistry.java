@@ -9,6 +9,7 @@ import com.zurrtum.create.client.ponder.api.registration.StoryBoardEntry;
 import com.zurrtum.create.client.ponder.api.scene.SceneBuilder;
 import com.zurrtum.create.client.ponder.foundation.PonderIndex;
 import com.zurrtum.create.client.ponder.foundation.PonderScene;
+import com.zurrtum.create.datafix.StructureUpdater;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleResources;
@@ -17,6 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -33,6 +35,9 @@ import java.util.*;
 import java.util.zip.GZIPInputStream;
 
 public class PonderSceneRegistry implements SceneRegistryAccess {
+
+    // What vanilla assumes for structures that don't name their version
+    private static final int UNKNOWN_DATA_VERSION = 500;
 
     private final PonderLocalization localization;
     private final Multimap<Identifier, StoryBoardEntry> scenes;
@@ -152,7 +157,7 @@ public class PonderSceneRegistry implements SceneRegistryAccess {
         if (optionalResource.isEmpty()) {
             Ponder.LOGGER.error("Ponder schematic missing: " + location1);
 
-            return new StructureTemplate();
+            return StructureTemplate.EMPTY;
         }
 
         Resource resource = optionalResource.get();
@@ -162,15 +167,16 @@ public class PonderSceneRegistry implements SceneRegistryAccess {
             Ponder.LOGGER.error("Failed to read ponder schematic: " + location1, e);
         }
 
-        return new StructureTemplate();
+        return StructureTemplate.EMPTY;
     }
 
     public static StructureTemplate loadSchematic(InputStream resourceStream) throws IOException {
-        StructureTemplate t = new StructureTemplate();
+        return StructureTemplate.load(BuiltInRegistries.BLOCK, readSchematic(resourceStream));
+    }
+
+    public static CompoundTag readSchematic(InputStream resourceStream) throws IOException {
         DataInputStream stream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(resourceStream)));
         CompoundTag nbt = NbtIo.read(stream, NbtAccounter.create(0x20000000L));
-        //t.load(Minecraft.getInstance().level.holderLookup(Registries.BLOCK), nbt);
-        t.load(BuiltInRegistries.BLOCK, nbt);
-        return t;
+        return StructureUpdater.update(nbt, NbtUtils.getDataVersion(nbt, UNKNOWN_DATA_VERSION));
     }
 }

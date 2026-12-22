@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.zurrtum.create.AllClientHandle;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllItems;
+import com.zurrtum.create.datafix.StructureUpdater;
 import com.zurrtum.create.foundation.utility.CreatePaths;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
@@ -14,8 +15,6 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -142,42 +141,29 @@ public class SchematicItem extends Item {
     private static CompoundTag updateToCurrentVersion(CompoundTag nbt, boolean clientSide, Path dir, Path file) {
         int currentVersion = SharedConstants.getCurrentVersion().dataVersion().version();
         int fromVersion = NbtUtils.getDataVersion(nbt, currentVersion);
-        if (currentVersion == fromVersion || nbt.contains("SkipUpdate")) {
+        if (currentVersion == fromVersion) {
             return nbt;
         }
+        CompoundTag updated = StructureUpdater.update(nbt, fromVersion);
         String prefix = dir.relativize(file).toString();
         prefix = prefix.substring(0, prefix.length() - 4);
-        CompoundTag updated = DataFixTypes.STRUCTURE.update(
-            DataFixers.getDataFixer(),
-            nbt,
-            fromVersion,
-            currentVersion
-        );
-        if (updated != nbt) {
-            Path backups =
-                clientSide ? CreatePaths.SCHEMATICS_BACKUPS_DIR : CreatePaths.UPLOADED_SCHEMATICS_BACKUPS_DIR;
-            try {
-                int index = 0;
-                Path target;
-                do {
-                    target = backups.resolve(prefix + (index == 0 ? "" : "_" + index) + ".nbt");
-                    index++;
-                } while (Files.exists(target));
-                Files.createDirectories(target.getParent());
-                Files.move(file, target);
-                try (OutputStream out = Files.newOutputStream(file, StandardOpenOption.CREATE)) {
-                    NbtIo.writeCompressed(NbtUtils.addDataVersion(updated, currentVersion), out);
-                }
-                return updated;
-            } catch (Exception _) {
+        Path backups = clientSide ? CreatePaths.SCHEMATICS_BACKUPS_DIR : CreatePaths.UPLOADED_SCHEMATICS_BACKUPS_DIR;
+        try {
+            int index = 0;
+            Path target;
+            do {
+                target = backups.resolve(prefix + (index == 0 ? "" : "_" + index) + ".nbt");
+                index++;
+            } while (Files.exists(target));
+            Files.createDirectories(target.getParent());
+            Files.move(file, target);
+            try (OutputStream out = Files.newOutputStream(file, StandardOpenOption.CREATE)) {
+                NbtIo.writeCompressed(updated, out);
             }
+        } catch (IOException e) {
+            LOGGER.warn("Failed to save the updated schematic", e);
         }
-        nbt.putBoolean("SkipUpdate", true);
-        try (OutputStream out = Files.newOutputStream(file)) {
-            NbtIo.writeCompressed(nbt, out);
-        } catch (Exception _) {
-        }
-        return nbt;
+        return updated;
     }
 
     @Override
