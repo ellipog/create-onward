@@ -3,6 +3,7 @@ package com.zurrtum.create.client.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.client.content.kinetics.chainConveyor.ChainConveyorConnectionHandler;
 import com.zurrtum.create.client.content.kinetics.mechanicalArm.ArmInteractionPointHandler;
 import com.zurrtum.create.client.content.logistics.depot.EjectorTargetHandler;
@@ -216,7 +217,7 @@ public class MultiPlayerGameModeMixin {
                 hand,
                 state,
                 itemStack
-            ) || ExtendoGripItem.shouldInteraction(player, hand, itemStack));
+            ) || ExtendoGripItem.shouldInteraction(player, hand, itemStack) || state.is(AllBlocks.ITEM_HATCH));
         }
         return FunnelItem.funnelItemAlwaysPlacesWhenUsed(itemStack) || ClickToLinkBlockItem.linkableItemAlwaysPlacesWhenUsed(minecraft.level,
             pos,

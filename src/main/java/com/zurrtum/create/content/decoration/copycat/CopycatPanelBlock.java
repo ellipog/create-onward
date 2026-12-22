@@ -185,27 +185,30 @@ public class CopycatPanelBlock extends WaterloggedCopycatBlock {
         return false;
     }
 
-    //TODO
-    //    @Override
-    //    public boolean supportsExternalFaceHiding(BlockState state) {
-    //        return true;
-    //    }
+    @Override
+    public boolean hidesNeighborFace(
+        BlockGetter level,
+        BlockPos pos,
+        BlockState state,
+        BlockState neighborState,
+        Direction direction
+    ) {
+        BlockState material = getMaterial(level, pos);
+        if (neighborState.is(this)) {
+            BlockState neighborMaterial = getMaterial(level, pos.relative(direction));
+            if (CopycatSpecialCases.isBarsMaterial(material) && CopycatSpecialCases.isBarsMaterial(neighborMaterial)) {
+                return state.getValue(FACING) == neighborState.getValue(FACING);
+            }
+            if (material.skipRendering(neighborMaterial, direction.getOpposite())) {
+                return isOccluded(state, neighborState, direction.getOpposite());
+            }
+        }
 
-    //TODO
-    //    @Override
-    //    public boolean hidesNeighborFace(BlockView level, BlockPos pos, BlockState state, BlockState neighborState, Direction dir) {
-    //        if (state.isOf(this) == neighborState.isOf(this)) {
-    //            if (CopycatSpecialCases.isBarsMaterial(getMaterial(level, pos)) && CopycatSpecialCases.isBarsMaterial(getMaterial(
-    //                level,
-    //                pos.offset(dir)
-    //            )))
-    //                return state.get(FACING) == neighborState.get(FACING);
-    //            if (getMaterial(level, pos).skipRendering(getMaterial(level, pos.offset(dir)), dir.getOpposite()))
-    //                return isOccluded(state, neighborState, dir.getOpposite());
-    //        }
-    //
-    //        return state.get(FACING) == dir.getOpposite() && getMaterial(level, pos).skipRendering(neighborState, dir.getOpposite());
-    //    }
+        return state.getValue(FACING) == direction.getOpposite() && material.skipRendering(
+            neighborState,
+            direction.getOpposite()
+        );
+    }
 
     public static boolean isOccluded(BlockState state, BlockState other, Direction pDirection) {
         state = state.setValue(WATERLOGGED, false);

@@ -80,20 +80,11 @@ public class MetalScaffoldingBlock extends ScaffoldingBlock implements IWrenchab
         ) : pState;
     }
 
-    //TODO
-    //    @Override
-    //    public boolean supportsExternalFaceHiding(BlockState state) {
-    //        return true;
-    //    }
-
-    //TODO
-    //    @Override
-    //    public boolean hidesNeighborFace(BlockView level, BlockPos pos, BlockState state, BlockState neighborState, Direction dir) {
-    //        if (!(neighborState.getBlock() instanceof MetalScaffoldingBlock))
-    //            return false;
-    //        if (!neighborState.get(BOTTOM) && state.get(BOTTOM))
-    //            return false;
-    //        return dir.getAxis() != Axis.Y;
-    //    }
-
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState neighborState, Direction direction) {
+        if (neighborState.getBlock() instanceof MetalScaffoldingBlock && direction.getAxis() != Direction.Axis.Y) {
+            return state.getValue(BOTTOM) || !neighborState.getValue(BOTTOM);
+        }
+        return super.skipRendering(state, neighborState, direction);
+    }
 }

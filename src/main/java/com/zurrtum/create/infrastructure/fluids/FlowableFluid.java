@@ -1,16 +1,18 @@
 package com.zurrtum.create.infrastructure.fluids;
 
+import com.zurrtum.create.AllFluidTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.WaterFluid;
@@ -40,16 +42,7 @@ public class FlowableFluid extends WaterFluid {
     }
 
     @Override
-    protected void spreadTo(
-        LevelAccessor world,
-        BlockPos pos,
-        BlockState state,
-        Direction direction,
-        FluidState fluidState
-    ) {
-        if (state.getBlock() instanceof LiquidBlockContainer || state.getFluidState().isEmpty()) {
-            super.spreadTo(world, pos, state, direction, fluidState);
-        }
+    protected void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
     }
 
     @Override
@@ -80,6 +73,13 @@ public class FlowableFluid extends WaterFluid {
         FluidState other,
         Direction direction
     ) {
-        return false;
+        return direction == Direction.DOWN && other.getType() != this;
+    }
+
+    /**
+     * Whether an entity can only breathe with something that helps it under water.
+     */
+    public static boolean coversEyes(Entity entity) {
+        return entity.isEyeInFluid(FluidTags.WATER) || entity.isEyeInFluid(AllFluidTags.WATER_PHYSICS);
     }
 }

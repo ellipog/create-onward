@@ -22,8 +22,15 @@ public class AllFlowCollision {
         Flow.put(new FlowEntry(Fluids.LAVA, AllFluids.HONEY), AllBlocks.LIMESTONE.defaultBlockState());
         Flow.put(new FlowEntry(Fluids.LAVA, AllFluids.CHOCOLATE), AllBlocks.SCORIA.defaultBlockState());
         spill(Fluids.LAVA, Fluids.WATER, Blocks.OBSIDIAN, Blocks.COBBLESTONE);
-        spill(Fluids.LAVA, AllFluids.HONEY, Blocks.OBSIDIAN, AllBlocks.LIMESTONE);
-        spill(Fluids.LAVA, AllFluids.CHOCOLATE, Blocks.OBSIDIAN, AllBlocks.SCORIA);
+        // They leave a lava source alone
+        Spill.put(
+            new SpillEntry(Fluids.LAVA, false, AllFluids.HONEY),
+            AllBlocks.LIMESTONE.defaultBlockState()
+        );
+        Spill.put(
+            new SpillEntry(Fluids.LAVA, false, AllFluids.CHOCOLATE),
+            AllBlocks.SCORIA.defaultBlockState()
+        );
         spill(Fluids.WATER, Fluids.LAVA, Blocks.STONE, Blocks.COBBLESTONE);
         spill(AllFluids.HONEY, Fluids.LAVA, AllBlocks.LIMESTONE, AllBlocks.LIMESTONE);
         spill(AllFluids.CHOCOLATE, Fluids.LAVA, AllBlocks.SCORIA, AllBlocks.SCORIA);

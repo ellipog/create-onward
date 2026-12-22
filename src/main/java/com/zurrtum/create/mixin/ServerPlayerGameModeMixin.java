@@ -3,22 +3,16 @@ package com.zurrtum.create.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.zurrtum.create.content.equipment.clipboard.ClipboardValueSettingsHandler;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.decoration.copycat.CopycatBlockEntity;
 import com.zurrtum.create.content.equipment.extendoGrip.ExtendoGripItem;
 import com.zurrtum.create.content.equipment.symmetryWand.SymmetryHandler;
-import com.zurrtum.create.content.equipment.tool.CardboardSwordItem;
-import com.zurrtum.create.content.equipment.wrench.WrenchEventHandler;
-import com.zurrtum.create.content.equipment.zapper.ZapperInteractionHandler;
 import com.zurrtum.create.content.kinetics.crank.HandCrankBlock;
-import com.zurrtum.create.content.kinetics.deployer.ManualApplicationHelper;
-import com.zurrtum.create.content.kinetics.simpleRelays.CogwheelBlockItem;
 import com.zurrtum.create.content.logistics.funnel.FunnelItem;
 import com.zurrtum.create.content.redstone.analogLever.AnalogLeverBlock;
 import com.zurrtum.create.content.redstone.displayLink.ClickToLinkBlockItem;
-import com.zurrtum.create.content.redstone.link.controller.LinkedControllerItem;
 import com.zurrtum.create.foundation.block.BreakControlBlock;
-import com.zurrtum.create.foundation.blockEntity.behaviour.edgeInteraction.EdgeInteractionHandler;
-import com.zurrtum.create.infrastructure.click.ServerRightClickHandle;
+import com.zurrtum.create.infrastructure.click.ServerClicks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -33,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Final;
@@ -42,9 +37,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import java.util.Objects;
-import java.util.stream.Stream;
 
 @Mixin(ServerPlayerGameMode.class)
 public class ServerPlayerGameModeMixin {
@@ -65,15 +57,10 @@ public class ServerPlayerGameModeMixin {
         CallbackInfoReturnable<InteractionResult> cir,
         @Local BlockPos pos
     ) {
-        Stream.<ServerRightClickHandle>of(
-                WrenchEventHandler::useOwnWrenchLogicForCreateBlocks,
-                ClipboardValueSettingsHandler::rightClickToCopy,
-                ManualApplicationHelper::manualApplicationRecipesApplyInWorld,
-                EdgeInteractionHandler::onBlockActivated,
-                LinkedControllerItem::onItemUseFirst,
-                CogwheelBlockItem::onItemUseFirst
-            ).map(handler -> handler.onRightClickBlock(world, player, stack, hand, hit, pos)).filter(Objects::nonNull)
-            .findFirst().ifPresent(cir::setReturnValue);
+        InteractionResult result = ServerClicks.rightClickBlock(world, player, stack, hand, hit, pos);
+        if (result != null) {
+            cir.setReturnValue(result);
+        }
     }
 
     @Inject(method = "handleBlockBreakAction(Lnet/minecraft/core/BlockPos;Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;Lnet/minecraft/core/Direction;II)V", at = @At("HEAD"), cancellable = true)
@@ -85,15 +72,24 @@ public class ServerPlayerGameModeMixin {
         int sequence,
         CallbackInfo ci
     ) {
-        ItemStack stack = player.getMainHandItem();
-        if (ZapperInteractionHandler.leftClickingBlocksWithTheZapperSelectsTheBlock(
-            player,
-            stack
-        ) || ClipboardValueSettingsHandler.leftClickToPaste(level, player, stack, direction, pos)) {
+        boolean start = action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK;
+        if (ServerClicks.leftClickBlock(level, player, player.getMainHandItem(), direction, pos, start)) {
             ci.cancel();
-        } else if (action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK) {
-            CardboardSwordItem.cardboardSwordsMakeNoiseOnClick(player, pos);
         }
+    }
+
+    @WrapOperation(method = "destroyBlock(Lnet/minecraft/core/BlockPos;)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;hasCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z"))
+    private boolean harvestCopycatMaterial(
+        ServerPlayer player,
+        BlockState state,
+        Operation<Boolean> original,
+        @Local BlockEntity blockEntity
+    ) {
+        // the block is gone by now
+        if (blockEntity instanceof CopycatBlockEntity copycat) {
+            return original.call(player, copycat.getMaterial());
+        }
+        return original.call(player, state);
     }
 
     @WrapOperation(method = "useItemOn(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;isSecondaryUseActive()Z"))
@@ -111,7 +107,7 @@ public class ServerPlayerGameModeMixin {
                 hand,
                 state,
                 stack
-            ) || ExtendoGripItem.shouldInteraction(player, hand, stack));
+            ) || ExtendoGripItem.shouldInteraction(player, hand, stack) || state.is(AllBlocks.ITEM_HATCH));
         }
         return FunnelItem.funnelItemAlwaysPlacesWhenUsed(stack) || ClickToLinkBlockItem.linkableItemAlwaysPlacesWhenUsed(world,
             pos,

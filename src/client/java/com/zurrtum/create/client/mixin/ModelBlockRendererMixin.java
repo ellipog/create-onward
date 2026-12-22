@@ -2,6 +2,7 @@ package com.zurrtum.create.client.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.zurrtum.create.client.flywheel.lib.model.baked.VanillinMeshEmitterManager;
 import com.zurrtum.create.client.infrastructure.model.WrapperBlockStateModel;
@@ -91,6 +92,27 @@ public abstract class ModelBlockRendererMixin {
         Direction direction,
         BlockPos neighborPos
     );
+
+    @WrapOperation(method = "shouldRenderFace(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;shouldRenderFace(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z"))
+    private boolean hideCopycatFace(
+        BlockState state,
+        BlockState neighborState,
+        Direction direction,
+        Operation<Boolean> original,
+        @Local(argsOnly = true) BlockAndTintGetter level,
+        @Local(argsOnly = true) BlockPos neighborPos
+    ) {
+        if (state.getBlock() instanceof CopycatBlock && neighborState.getBlock() instanceof CopycatBlock neighbor && neighbor.hidesNeighborFace(
+            level,
+            neighborPos,
+            neighborState,
+            state,
+            direction.getOpposite()
+        )) {
+            return false;
+        }
+        return original.call(state, neighborState, direction);
+    }
 
     @WrapOperation(method = "<init>", at = @At(value = "NEW", target = "()Lnet/minecraft/client/renderer/block/BlockModelLighter;"))
     private BlockModelLighter createModelLighter(Operation<BlockModelLighter> original) {

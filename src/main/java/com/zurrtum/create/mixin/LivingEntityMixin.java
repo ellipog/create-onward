@@ -9,6 +9,7 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.zurrtum.create.AllDamageTypes;
+import com.zurrtum.create.AllFluidTags;
 import com.zurrtum.create.AllSynchedDatas;
 import com.zurrtum.create.content.equipment.armor.CardboardArmorHandler;
 import com.zurrtum.create.content.equipment.armor.DivingBootsItem;
@@ -20,6 +21,7 @@ import com.zurrtum.create.foundation.block.ScaffoldingControlBlock;
 import com.zurrtum.create.foundation.block.SlipperinessControlBlock;
 import com.zurrtum.create.foundation.block.SoundControlBlock;
 import com.zurrtum.create.foundation.item.SwingControlItem;
+import com.zurrtum.create.infrastructure.fluids.FlowableFluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -82,13 +84,18 @@ public abstract class LivingEntityMixin extends Entity {
         Operation<Boolean> original,
         @Local ServerLevel level
     ) {
-        if (original.call(entity, tagKey)) {
+        if (original.call(entity, tagKey) || FlowableFluid.coversEyes(entity)) {
             return true;
         }
         if (entity instanceof ServerPlayer serverPlayer && !serverPlayer.getAbilities().invulnerable && entity.isInLava()) {
             DivingHelmetItem.breatheInLava(serverPlayer, level);
         }
         return false;
+    }
+
+    @WrapOperation(method = "travelInFluid(Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"))
+    private boolean travelAsInWater(LivingEntity entity, Operation<Boolean> original) {
+        return original.call(entity) || entity.getFluidHeight(AllFluidTags.WATER_PHYSICS) > 0;
     }
 
     @WrapOperation(method = "baseTick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffectUtil;hasWaterBreathing(Lnet/minecraft/world/entity/LivingEntity;)Z"))

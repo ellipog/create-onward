@@ -11,11 +11,14 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.catnip.levelWrappers.WrappedLevel;
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.mounted.CartAssemblerBlockItem;
+import com.zurrtum.create.content.decoration.copycat.CopycatBlock;
 import com.zurrtum.create.content.equipment.sandPaper.SandPaperItem;
 import com.zurrtum.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity.Mode;
 import com.zurrtum.create.content.trains.track.ITrackBlock;
+import com.zurrtum.create.foundation.block.BreakControlBlock;
 import com.zurrtum.create.foundation.utility.BlockHelper;
+import com.zurrtum.create.infrastructure.click.ServerClicks;
 import com.zurrtum.create.infrastructure.component.SandPaperItemComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -277,16 +280,13 @@ public class DeployerHandler {
                 player.setBlockBreakingProgress(null);
                 return;
             }
-            //TODO
-            //            LeftClickBlock event = CommonHooks.onLeftClickBlock(player, clickedPos, face, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
-            //            if (event.isCanceled())
-            //                return;
+            if (ServerClicks.leftClickBlock(level, serverPlayer, stack, face, clickedPos, true)) {
+                return;
+            }
             if (BlockHelper.extinguishFire(level, serverPlayer, clickedPos, face)) {
                 return;
             }
-            //TODO
-            //            if (event.getUseBlock() != TriState.FALSE)
-            //                clickedState.attack(level, clickedPos, player);
+            clickedState.attack(level, clickedPos, serverPlayer);
             if (stack.isEmpty()) {
                 return;
             }
@@ -319,28 +319,23 @@ public class DeployerHandler {
         }
 
         // Right click
-        //TODO
-        //        TriState useBlock = TriState.DEFAULT;
-        //        TriState useItem = TriState.DEFAULT;
-        //        if (!clickedState.getShape(level, clickedPos).isEmpty()) {
-        //            RightClickBlock event = CommonHooks.onRightClickBlock(player, hand, clickedPos, result);
-        //            useBlock = event.getUseBlock();
-        //            useItem = event.getUseItem();
-        //        }
-
-        // Item has custom active use
-        //        if (useItem != TriState.FALSE) {
-        //            ActionResult actionresult = stack.onItemUseFirst(itemusecontext);
-        //            if (actionresult != ActionResult.PASS)
-        //                return;
-        //        }
-
-        boolean holdingSomething = !serverPlayer.getMainHandItem().isEmpty();
-        boolean flag1 = !(serverPlayer.isShiftKeyDown() && holdingSomething) || !serverPlayer.getMainHandItem()
-            .isEmpty();
+        if (!clickedState.getShape(level, clickedPos).isEmpty()) {
+            // Crafting in world, wrenches, clipboards and items that come before the block
+            InteractionResult actionresult = ServerClicks.rightClickBlock(
+                level,
+                serverPlayer,
+                stack,
+                hand,
+                result,
+                clickedPos
+            );
+            if (actionresult != null && actionresult != InteractionResult.PASS) {
+                return;
+            }
+        }
 
         // Use on block
-        if (flag1 && safeOnUse(clickedState, level, clickedPos, player, hand, result).consumesAction()) {
+        if (!ServerClicks.itemComesBeforeBlock(level, serverPlayer, stack, hand, result) && safeOnUse(clickedState, level, clickedPos, player, hand, result).consumesAction()) {
             return;
         }
         if (stack.isEmpty()) {
@@ -437,10 +432,6 @@ public class DeployerHandler {
         BlockState blockstate = world.getBlockState(pos);
         GameType gameType = interactionManager.getGameModeForPlayer();
 
-        //TODO
-        //        if (CommonHooks.fireBlockBreak(world, gameType, player, pos, blockstate).isCanceled())
-        //            return false;
-
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (serverPlayer.blockActionRestricted(world, pos, gameType)) {
             return false;
@@ -449,7 +440,11 @@ public class DeployerHandler {
         ItemStack prevHeldItem = serverPlayer.getMainHandItem();
         ItemStack heldItem = prevHeldItem.copy();
 
-        boolean canHarvest = serverPlayer.hasCorrectToolForDrops(blockstate) && serverPlayer.mayBuild();
+        boolean canHarvest = serverPlayer.hasCorrectToolForDrops(CopycatBlock.getEffectiveState(
+            world,
+            pos,
+            blockstate
+        )) && serverPlayer.mayBuild();
         prevHeldItem.mineBlock(world, blockstate, pos, player.cast());
 
         BlockPos posUp = pos.above();
@@ -468,6 +463,14 @@ public class DeployerHandler {
                 net.minecraft.world.level.block.Block.UPDATE_ALL | net.minecraft.world.level.block.Block.UPDATE_SUPPRESS_DROPS
             );
         } else {
+            if (blockstate.getBlock() instanceof BreakControlBlock controlBlock && !controlBlock.onDestroyedByPlayer(
+                blockstate,
+                world,
+                pos,
+                serverPlayer
+            )) {
+                return true;
+            }
             blockstate.getBlock().playerWillDestroy(world, pos, blockstate, player.cast());
             if (!world.setBlock(
                 pos,
@@ -485,7 +488,7 @@ public class DeployerHandler {
 
         net.minecraft.world.level.block.Block.getDrops(blockstate, world, pos, blockEntity, player.cast(), prevHeldItem)
             .forEach(item -> serverPlayer.getInventory().placeItemBackInInventory(item, Prediction.SERVER_ONLY));
-        blockstate.spawnAfterBreak(world, pos, prevHeldItem, true, player.cast());
+        blockstate.spawnAfterBreak(world, pos, prevHeldItem, false, player.cast());
         return true;
     }
 

@@ -5,12 +5,12 @@ import com.zurrtum.create.AllSynchedDatas;
 import com.zurrtum.create.catnip.theme.Color;
 import com.zurrtum.create.content.equipment.armor.BacktankUtil;
 import com.zurrtum.create.content.equipment.armor.DivingHelmetItem;
+import com.zurrtum.create.infrastructure.fluids.FlowableFluid;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.player.Player;
@@ -34,7 +34,7 @@ public class RemainingAirOverlay {
         if (timeLeft == 0) {
             return;
         }
-        boolean isAir = !player.isEyeInFluid(FluidTags.WATER) || player.level()
+        boolean isAir = !FlowableFluid.coversEyes(player) || player.level()
             .getBlockState(BlockPos.containing(player.getX(), player.getEyeY(), player.getZ()))
             .is(Blocks.BUBBLE_COLUMN);
         boolean canBreathe = MobEffectUtil.hasWaterBreathing(player) || player.getAbilities().invulnerable;
@@ -87,7 +87,7 @@ public class RemainingAirOverlay {
             return;
         }
         boolean lavaDiving = player.isInLava();
-        if (!lavaDiving && (!player.isEyeInFluid(FluidTags.WATER) || world.getBlockState(BlockPos.containing(
+        if (!lavaDiving && (!FlowableFluid.coversEyes(player) || world.getBlockState(BlockPos.containing(
             player.getX(),
             player.getEyeY(),
             player.getZ()

@@ -262,6 +262,7 @@ accessible method net/minecraft/world/level/block/StairBlock <init> (Lnet/minecr
 accessible method net/minecraft/world/level/block/state/BlockBehaviour getShape (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;
 accessible method net/minecraft/world/level/block/state/BlockBehaviour rotate (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/Rotation;)Lnet/minecraft/world/level/block/state/BlockState;
 accessible method net/minecraft/world/level/block/TransparentBlock <init> (Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+accessible method net/minecraft/world/level/block/FireBlock setFlammable (Lnet/minecraft/world/level/block/Block;II)V
 accessible method net/minecraft/world/level/Level getEntities ()Lnet/minecraft/world/level/entity/LevelEntityGetter;
 accessible method net/minecraft/world/level/levelgen/feature/AbstractOreFeature shouldSkipAirCheck (Lnet/minecraft/util/RandomSource;F)Z
 accessible method net/minecraft/world/level/levelgen/feature/AbstractOreFeature isAdjacentToAir (Ljava/util/function/Function;Lnet/minecraft/core/BlockPos;)Z

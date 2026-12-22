@@ -2,6 +2,7 @@ package com.zurrtum.create.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.zurrtum.create.AllFluidTags;
 import com.zurrtum.create.foundation.block.SlipperinessControlBlock;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -9,12 +10,26 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityMixin extends Entity {
     public ItemEntityMixin(EntityType<?> type, Level world) {
         super(type, world);
+    }
+
+    @Shadow
+    private void setUnderwaterMovement() {
+    }
+
+    @WrapOperation(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;applyGravity()V"))
+    private void floatAsInWater(ItemEntity instance, Operation<Void> original) {
+        if (getFluidHeight(AllFluidTags.WATER_PHYSICS) > 0.1f) {
+            setUnderwaterMovement();
+        } else {
+            original.call(instance);
+        }
     }
 
     @WrapOperation(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))

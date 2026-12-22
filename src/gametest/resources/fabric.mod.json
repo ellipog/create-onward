@@ -10,6 +10,7 @@
       "com.zurrtum.create.gametest.MixinAudit"
     ],
     "fabric-gametest": [
+      "com.zurrtum.create.gametest.tests.TestBehaviour",
       "com.zurrtum.create.gametest.tests.TestContraptions",
       "com.zurrtum.create.gametest.tests.TestFluids",
       "com.zurrtum.create.gametest.tests.TestItems",

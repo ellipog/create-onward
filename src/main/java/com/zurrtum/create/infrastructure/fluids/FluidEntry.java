@@ -23,7 +23,7 @@ public class FluidEntry {
         fluid = new FlowableFluid(this, properties);
     }
 
-    // the same values as water, without its drip particle and dripstone transfer
+    // the same values as water, without its drip particle and dripstone transfer, and with half of a fall left
     private static Fluid.Properties virtualProperties() {
         return Fluid.Properties.of()
             .soundEvent(SoundEvents.BUCKET_FILL)
@@ -31,7 +31,7 @@ public class FluidEntry {
             .drag(0.8f)
             .fogType(FogType.WATER)
             .useCameraPositionForFogDetection()
-            .fallDistanceMultiplier(0)
+            .fallDistanceMultiplier(0.5f)
             .pathfindable();
     }
 }

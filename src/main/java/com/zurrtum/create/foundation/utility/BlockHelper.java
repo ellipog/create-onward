@@ -325,29 +325,13 @@ public class BlockHelper {
         BlockEntity blockEntity = state.hasBlockEntity() ? world.getBlockEntity(pos) : null;
 
         if (player != null) {
-            //TODO
-            //            BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(world, pos, state, player);
-            //            NeoForge.EVENT_BUS.post(event);
-            //            if (event.isCanceled())
-            //                return;
-
             usedTool.mineBlock(world, state, pos, player);
             player.awardStat(Stats.BLOCK_MINED.get(state.getBlock()));
         }
 
-        //TODO check restoringBlockSnapshots
         if (world instanceof ServerLevel serverLevel && serverLevel.getGameRules()
             .get(GameRules.BLOCK_DROPS) && (player == null || !player.isCreative())) {
             List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, blockEntity, player, usedTool);
-            if (player != null) {
-                //TODO
-                //                BlockDropsEvent event = new BlockDropsEvent(serverLevel, pos, state, blockEntity, List.of(), player, usedTool);
-                //                NeoForge.EVENT_BUS.post(event);
-                //                if (!event.isCanceled()) {
-                //                    if (event.getDroppedExperience() > 0)
-                //                        state.getBlock().popExperience(serverLevel, pos, event.getDroppedExperience());
-                //                }
-            }
             for (ItemStack itemStack : drops) {
                 droppedItemCallback.accept(itemStack);
             }
@@ -365,7 +349,9 @@ public class BlockHelper {
                 }
             }
 
-            state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, true, null);
+            // The tool decides about the experience, but silverfish come out whatever it was
+            ItemStack effectiveTool = state.getBlock() instanceof InfestedBlock ? ItemStack.EMPTY : usedTool;
+            state.spawnAfterBreak(serverLevel, pos, effectiveTool, true, player);
         }
 
         world.setBlockAndUpdate(pos, fluidState.createLegacyBlock());

@@ -353,6 +353,29 @@ public abstract class CopycatBlock extends Block implements IBE<CopycatBlockEnti
         return false;
     }
 
+    /**
+     * Whether a copycat covers the face of a copycat next to it.
+     *
+     * @param pos       where this block is
+     * @param direction from this block to its neighbor
+     */
+    public boolean hidesNeighborFace(
+        BlockGetter level,
+        BlockPos pos,
+        BlockState state,
+        BlockState neighborState,
+        Direction direction
+    ) {
+        return false;
+    }
+
+    /**
+     * What a tool, a boss or anything else that doesn't know about copycats should see at a position.
+     */
+    public static BlockState getEffectiveState(BlockGetter level, BlockPos pos, BlockState state) {
+        return state.getBlock() instanceof CopycatBlock ? getMaterial(level, pos) : state;
+    }
+
     // Wrapped properties
 
     @Override

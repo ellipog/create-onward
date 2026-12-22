@@ -8,7 +8,6 @@ import com.zurrtum.create.client.flywheel.lib.memory.FlwMemoryTracker;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntComparators;
 import it.unimi.dsi.fastutil.ints.IntList;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.ClickEvent;
@@ -16,8 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import org.jetbrains.annotations.Nullable;
-
-import java.net.URI;
 
 public final class FlwDebugInfo {
 
@@ -62,13 +59,7 @@ public final class FlwDebugInfo {
 
         return Component.literal(debugInfoString).append(Component.literal("\n\nClick to copy debug info to clipboard")
                 .withStyle(Style.EMPTY.withUnderlined(true).withClickEvent(new ClickEvent.CopyToClipboard(debugInfoString))
-                    .withHoverEvent(new HoverEvent.ShowText(Component.literal(debugInfoString)))))
-            .append(Component.literal("\n\nClick to open an issue on GitHub")
-                .withStyle(Style.EMPTY.withUnderlined(true).withColor(ChatFormatting.BLUE)
-                    .withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/ZurrTum/Create-Fly/issues")))
-                    .withHoverEvent(new HoverEvent.ShowText(Component.literal(
-                        "Opens URL:\nhttps://github.com/ZurrTum/Create-Fly/issues")))));
-
+                    .withHoverEvent(new HoverEvent.ShowText(Component.literal(debugInfoString)))));
     }
 
     private static void addBackendDebugInfo(@Nullable VisualizationManagerImpl manager, StringBuilder out) {

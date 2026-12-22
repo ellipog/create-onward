@@ -10,14 +10,12 @@ import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.Contraption;
 import com.zurrtum.create.content.contraptions.ContraptionCollider;
 import com.zurrtum.create.content.contraptions.ContraptionHandler;
-import com.zurrtum.create.infrastructure.fluids.FluidInteractionPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntityFluidInteraction;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
@@ -53,22 +51,12 @@ public abstract class EntityMixin {
     protected RandomSource random;
     @Shadow
     private EntityDimensions dimensions;
-    @Shadow
-    @Final
-    private EntityFluidInteraction fluidInteraction;
 
     @Shadow
     protected abstract void playStepSound(BlockPos pos, BlockState blockState);
 
     @Shadow
     protected abstract float nextStep();
-
-    @Inject(method = "doWaterSplashEffect()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityDimensions;width()F", ordinal = 0), cancellable = true)
-    private void cancelEffect(CallbackInfo ci) {
-        if (((FluidInteractionPredicate) fluidInteraction).create$inModFluid()) {
-            ci.cancel();
-        }
-    }
 
     @Unique
     private Stream<AbstractContraptionEntity> create$getIntersectionContraptionsStream() {

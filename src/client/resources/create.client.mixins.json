@@ -24,7 +24,6 @@
     "ClientPackSourceMixin",
     "CuboidModelMixin",
     "EntityCallbacksMixin",
-    "EntityFluidInteractionMixin",
     "EntityMixin",
     "EntityTypeMixin",
     "FirstPersonHandsAndItemsRendererMixin",

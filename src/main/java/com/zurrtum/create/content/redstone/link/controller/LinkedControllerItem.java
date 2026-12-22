@@ -77,7 +77,8 @@ public class LinkedControllerItem extends Item implements MenuProvider {
                     }
 
                     if (hitState.is(AllBlocks.LECTERN_CONTROLLER)) {
-                        return InteractionResult.PASS;
+                        // leaves the click to the lectern
+                        return null;
                     }
                 }
             }

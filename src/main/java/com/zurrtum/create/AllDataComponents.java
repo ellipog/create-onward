@@ -59,21 +59,24 @@ public class AllDataComponents {
     public static final DataComponentType<TerrainBrushes> SHAPER_BRUSH = register(
         "shaper_brush",
         builder -> builder.persistent(TerrainBrushes.CODEC).networkSynchronized(TerrainBrushes.STREAM_CODEC)
+            .ignoreSwapAnimation()
     );
 
     public static final DataComponentType<BlockPos> SHAPER_BRUSH_PARAMS = register(
         "shaper_brush_params",
-        builder -> builder.persistent(BlockPos.CODEC).networkSynchronized(BlockPos.STREAM_CODEC)
+        builder -> builder.persistent(BlockPos.CODEC).networkSynchronized(BlockPos.STREAM_CODEC).ignoreSwapAnimation()
     );
 
     public static final DataComponentType<PlacementOptions> SHAPER_PLACEMENT_OPTIONS = register(
         "shaper_placement_options",
         builder -> builder.persistent(PlacementOptions.CODEC).networkSynchronized(PlacementOptions.STREAM_CODEC)
+            .ignoreSwapAnimation()
     );
 
     public static final DataComponentType<TerrainTools> SHAPER_TOOL = register(
         "shaper_tool",
         builder -> builder.persistent(TerrainTools.CODEC).networkSynchronized(TerrainTools.STREAM_CODEC)
+            .ignoreSwapAnimation()
     );
 
     public static final DataComponentType<BlockState> SHAPER_BLOCK_USED = register(
@@ -84,12 +87,13 @@ public class AllDataComponents {
 
     public static final DataComponentType<Boolean> SHAPER_SWAP = register(
         "shaper_swap",
-        builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL)
+        builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).ignoreSwapAnimation()
     );
 
     public static final DataComponentType<CompoundTag> SHAPER_BLOCK_DATA = register(
         "shaper_block_data",
         builder -> builder.persistent(CompoundTag.CODEC).networkSynchronized(ByteBufCodecs.COMPOUND_TAG)
+            .ignoreSwapAnimation()
     );
 
     public static final DataComponentType<ItemContainerContents> FILTER_ITEMS = register(

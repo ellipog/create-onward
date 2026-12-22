@@ -174,22 +174,19 @@ public class CopycatStepBlock extends WaterloggedCopycatBlock {
         return voxelShaper.get(pState.getValue(FACING));
     }
 
-    //TODO
-    //    @Override
-    //    public boolean supportsExternalFaceHiding(BlockState state) {
-    //        return true;
-    //    }
-
-    //TODO
-    //    @Override
-    //    public boolean hidesNeighborFace(BlockView level, BlockPos pos, BlockState state, BlockState neighborState, Direction dir) {
-    //        if (state.isOf(this) == neighborState.isOf(this) && getMaterial(level, pos).skipRendering(
-    //            getMaterial(level, pos.offset(dir)),
-    //            dir.getOpposite()
-    //        ))
-    //            return isOccluded(state, neighborState, dir);
-    //        return false;
-    //    }
+    @Override
+    public boolean hidesNeighborFace(
+        BlockGetter level,
+        BlockPos pos,
+        BlockState state,
+        BlockState neighborState,
+        Direction direction
+    ) {
+        return neighborState.is(this) && getMaterial(level, pos).skipRendering(
+            getMaterial(level, pos.relative(direction)),
+            direction.getOpposite()
+        ) && isOccluded(state, neighborState, direction);
+    }
 
     public static boolean isOccluded(BlockState state, BlockState other, Direction pDirection) {
         state = state.setValue(WATERLOGGED, false);

@@ -14,6 +14,10 @@ public class AllFluidTags {
     public static final TagKey<Fluid> FAN_PROCESSING_CATALYSTS_HAUNTING = create("fan_processing_catalysts/haunting");
     public static final TagKey<Fluid> FAN_PROCESSING_CATALYSTS_SMOKING = create("fan_processing_catalysts/smoking");
     public static final TagKey<Fluid> FAN_PROCESSING_CATALYSTS_SPLASHING = create("fan_processing_catalysts/splashing");
+    /**
+     * Fluids that carry, drown and slow down like water without being water for anything else.
+     */
+    public static final TagKey<Fluid> WATER_PHYSICS = create("water_physics");
     public static final TagKey<Fluid> MILK = createCommon("milk");
     public static final TagKey<Fluid> TEA = createCommon("tea");
     public static final TagKey<Fluid> CHOCOLATE = createCommon("chocolate");

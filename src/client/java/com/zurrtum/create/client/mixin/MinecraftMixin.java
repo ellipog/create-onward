@@ -84,6 +84,9 @@ import net.minecraft.client.main.GameConfig;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
+import com.zurrtum.create.content.logistics.box.PackageEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
@@ -118,6 +121,9 @@ public abstract class MinecraftMixin {
 
     @Shadow
     private int rightClickDelay;
+
+    @Shadow
+    protected int missTime;
 
     @Inject(method = "pick(F)V", at = @At("TAIL"))
     private void bigShapePick(CallbackInfo ci) {
@@ -271,6 +277,22 @@ public abstract class MinecraftMixin {
         if (CurvedTrackInteraction.onClickInput(mc, true) || Create.GLUE_HANDLER.onMouseInput(mc, true)) {
             player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
             cir.setReturnValue(false);
+        }
+    }
+
+    /**
+     * Without a pause, a second click in creative mode breaks the block behind a package that was just punched.
+     */
+    @WrapOperation(method = "startAttack()Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V"))
+    private void pauseAfterPackage(
+        MultiPlayerGameMode gameMode,
+        Player player,
+        Entity entity,
+        Operation<Void> original
+    ) {
+        original.call(gameMode, player, entity);
+        if (entity instanceof PackageEntity) {
+            missTime = 10;
         }
     }
 

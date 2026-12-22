@@ -8,6 +8,7 @@ import com.zurrtum.create.api.registry.CreateRegistryKeys;
 import com.zurrtum.create.api.stress.BlockStressValues;
 import com.zurrtum.create.compat.CompatMod;
 import com.zurrtum.create.content.contraptions.mounted.MinecartContraptionDispenseBehavior;
+import com.zurrtum.create.content.decoration.CardboardBlock;
 import com.zurrtum.create.content.decoration.encasing.EncasingRegistry;
 import com.zurrtum.create.content.equipment.armor.AllArmorMaterials;
 import com.zurrtum.create.content.equipment.armor.AllEquipmentAssetKeys;
@@ -131,6 +132,7 @@ public class Create implements ModInitializer {
         AllPackagePortTargetTypes.register();
         AllUnpackingHandlers.register();
         AllFuelTimes.register();
+        CardboardBlock.registerFlammability();
         AllStructureProcessorTypes.register();
         CreateNBTProcessors.register();
         AllFeatures.register();
