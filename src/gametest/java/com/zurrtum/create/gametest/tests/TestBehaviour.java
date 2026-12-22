@@ -440,6 +440,23 @@ public class TestBehaviour extends CreateGameTests {
 		click(helper, player, relative, Direction.NORTH);
 	}
 
+	// What's used in the tick it came in has no pipes' flows and no player of its own yet.
+	@GameTest
+	public static void blocksAreUsedBeforeTheirFirstTick(CreateGameTestHelper helper) {
+		ServerPlayer player = joinInSurvival(helper);
+		helper.setBlock(CENTER, AllBlocks.FLUID_PIPE.defaultBlockState());
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AllItems.WRENCH));
+		click(helper, player, CENTER, Direction.NORTH);
+		helper.assertBlockPresent(AllBlocks.GLASS_FLUID_PIPE, CENTER);
+
+		helper.setBlock(CENTER, AllBlocks.DEPLOYER.defaultBlockState().setValue(DeployerBlock.FACING, Direction.DOWN));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND));
+		click(helper, player, CENTER, Direction.DOWN);
+		helper.assertTrue(player.getMainHandItem().isEmpty(), "The deployer didn't take it");
+		leave(player);
+		helper.succeed();
+	}
+
 	static void click(CreateGameTestHelper helper, ServerPlayer player, BlockPos relative, Direction face) {
 		player.gameMode.useItemOn(
 			player,

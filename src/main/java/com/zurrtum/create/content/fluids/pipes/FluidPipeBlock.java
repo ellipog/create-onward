@@ -12,6 +12,7 @@ import com.zurrtum.create.content.decoration.encasing.EncasableBlock;
 import com.zurrtum.create.content.equipment.wrench.IWrenchableWithBracket;
 import com.zurrtum.create.content.fluids.FluidPropagator;
 import com.zurrtum.create.content.fluids.FluidTransportBehaviour;
+import com.zurrtum.create.content.fluids.PipeConnection;
 import com.zurrtum.create.foundation.advancement.AdvancementBehaviour;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.foundation.block.NeighborUpdateListeningBlock;
@@ -45,6 +46,7 @@ import net.minecraft.world.ticks.TickPriority;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Optional;
 
 public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock, IWrenchableWithBracket, IBE<FluidPipeBlockEntity>, EncasableBlock, TransformableBlock, NeighborUpdateListeningBlock {
@@ -92,9 +94,14 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
             withBlockEntityDo(
                 world,
                 pos,
-                fpte -> fpte.getBehaviour(FluidTransportBehaviour.TYPE).interfaces.values().stream()
-                    .filter(pc -> pc != null && pc.hasFlow()).findAny()
-                    .ifPresent($ -> AllAdvancements.GLASS_PIPE.trigger((ServerPlayer) context.getPlayer()))
+                fpte -> {
+                    Map<Direction, PipeConnection> interfaces = fpte.getBehaviour(FluidTransportBehaviour.TYPE).interfaces;
+                    // Null until its first tick.
+                    if (interfaces != null) {
+                        interfaces.values().stream().filter(pc -> pc != null && pc.hasFlow()).findAny()
+                            .ifPresent($ -> AllAdvancements.GLASS_PIPE.trigger((ServerPlayer) context.getPlayer()));
+                    }
+                }
             );
 
             FluidTransportBehaviour.cacheFlows(world, pos);

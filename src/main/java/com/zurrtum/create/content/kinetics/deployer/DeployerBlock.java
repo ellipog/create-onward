@@ -90,6 +90,7 @@ public class DeployerBlock extends DirectionalAxisKineticBlock implements IBE<De
             if (!context.getLevel().isClientSide()) {
                 withBlockEntityDo(
                     context.getLevel(), context.getClickedPos(), be -> {
+                        be.initHandler();
                         ServerPlayer serverPlayer = be.player.cast();
                         ItemStack heldByDeployer = serverPlayer.getMainHandItem();
                         ItemStack heldByPlayer = context.getItemInHand();
@@ -175,6 +176,7 @@ public class DeployerBlock extends DirectionalAxisKineticBlock implements IBE<De
 
         withBlockEntityDo(
             level, pos, be -> {
+                be.initHandler();
                 ServerPlayer serverPlayer = be.player.cast();
                 ItemStack heldByDeployer = serverPlayer.getMainHandItem().copy();
                 if (heldByDeployer.isEmpty() && heldByPlayer.isEmpty()) {
