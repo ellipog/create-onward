@@ -11,11 +11,20 @@ import com.zurrtum.create.content.schematics.SchematicExport;
 import com.zurrtum.create.content.schematics.SchematicItem;
 import com.zurrtum.create.content.schematics.cannon.SchematicannonBlockEntity;
 import com.zurrtum.create.content.schematics.cannon.SchematicannonBlockEntity.State;
+import com.zurrtum.create.content.trains.schedule.Schedule;
+import com.zurrtum.create.content.trains.schedule.ScheduleEntry;
+import com.zurrtum.create.content.trains.schedule.ScheduleItem;
 import com.zurrtum.create.foundation.utility.CreatePaths;
 import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
+import com.zurrtum.create.infrastructure.fluids.BucketFluidInventory;
+import com.zurrtum.create.infrastructure.fluids.FluidStack;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.TagParser;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -26,8 +35,14 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.material.Fluids;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class TestMisc extends CreateGameTests {
 	@GameTest(structure = "create:misc/schematicannon", maxTicks = FIFTEEN_SECONDS, skyAccess = true)
@@ -59,6 +74,64 @@ public class TestMisc extends CreateGameTests {
 			}
 			BlockPos lastBlock = new BlockPos(1, 4, 7);
 			helper.assertBlockPresent(Blocks.WOOL.red(), lastBlock);
+		});
+	}
+
+	/** A schematic saved by Create for NeoForge 1.21.1, uploaded to the server. */
+	@GameTest
+	public static void neoForgeSchematicKeepsContents(CreateGameTestHelper helper) throws Exception {
+		CompoundTag saved = TagParser.parseCompoundFully("""
+			{
+				DataVersion: 3955,
+				size: [3, 1, 1],
+				entities: [],
+				palette: [{Name: "create:item_vault"}, {Name: "create:fluid_tank"}, {Name: "minecraft:barrel"}],
+				blocks: [
+					{state: 0, pos: [0, 0, 0], nbt: {
+						id: "create:item_vault", Size: 1, Length: 1,
+						Inventory: {Size: 20, Items: [{Slot: 4, id: "minecraft:grass_block", count: 3}]}
+					}},
+					{state: 1, pos: [1, 0, 0], nbt: {
+						id: "create:fluid_tank", Size: 1, Height: 1, Window: 1b,
+						TankContent: {Fluid: {id: "minecraft:lava", amount: 2000}}
+					}},
+					{state: 2, pos: [2, 0, 0], nbt: {
+						id: "minecraft:barrel",
+						Items: [{Slot: 0b, id: "create:schedule", count: 1, components: {"create:train_schedule": {
+							Cyclic: 1b,
+							Entries: [{
+								Instruction: {Id: "create:destination", Data: {Text: "Station"}},
+								Conditions: [[{Id: "create:delay", Data: {Value: 5, TimeUnit: 1}}]]
+							}]
+						}}}]
+					}}
+				]
+			}""");
+		Path folder = CreatePaths.UPLOADED_SCHEMATICS_DIR.resolve("NeoForge");
+		Files.createDirectories(folder);
+		NbtIo.writeCompressed(saved, folder.resolve("saved_on_neoforge.nbt"));
+		ServerLevel level = helper.getLevel();
+		ItemStack schematic = SchematicItem.create(level, "saved_on_neoforge.nbt", "NeoForge");
+		helper.assertValueEqual(schematic.get(AllDataComponents.SCHEMATIC_BOUNDS), new Vec3i(3, 1, 1), "size");
+		BlockPos vault = new BlockPos(3, 2, 3);
+		BlockPos anchor = helper.absolutePos(vault);
+		SchematicItem.loadSchematic(level, schematic).placeInWorld(
+			level,
+			anchor,
+			anchor,
+			SchematicItem.getSettings(schematic),
+			level.getRandom(),
+			Block.UPDATE_ALL
+		);
+		helper.runAfterDelay(5, () -> {
+			helper.assertContainerContains(vault, new ItemStack(Items.GRASS_BLOCK, 3));
+			helper.assertFluidPresent(new FluidStack(Fluids.LAVA, 2 * BucketFluidInventory.CAPACITY), vault.east());
+			ItemStack item = helper.getBlockEntity(BlockEntityTypes.BARREL, vault.east(2)).getItem(0);
+			Schedule schedule = ScheduleItem.getSchedule(level.registryAccess(), item);
+			ScheduleEntry entry = schedule.entries.getFirst();
+			helper.assertValueEqual(entry.conditions.size(), 1, "columns");
+			helper.assertValueEqual(entry.conditions.getFirst().size(), 1, "conditions");
+			helper.succeed();
 		});
 	}
 

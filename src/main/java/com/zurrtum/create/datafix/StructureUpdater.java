@@ -111,6 +111,8 @@ public class StructureUpdater {
         structure = DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), structure, version);
         if (version <= LAST_NEOFORGE_VERSION) {
             StructureUpdater updater = new StructureUpdater(version);
+            updateComponents(structure.getListOrEmpty("blocks"));
+            updateComponents(structure.getListOrEmpty("entities"));
             for (Tag block : structure.getListOrEmpty("blocks")) {
                 ((CompoundTag) block).getCompound("nbt").ifPresent(updater::updateBlockEntity);
             }
@@ -431,14 +433,38 @@ public class StructureUpdater {
             item.remove("Count");
             item.remove("tag");
         }
-        // The port saves item tags with their #
-        for (Tag entry : item.getCompoundOrEmpty("components").getListOrEmpty("create:attribute_filter_matched_attributes")) {
-            CompoundTag attribute = ((CompoundTag) entry).getCompoundOrEmpty("attribute");
-            if (attribute.getStringOr("type", "").equals("create:in_tag")) {
-                attribute.putString("value", "#" + attribute.getStringOr("value", ""));
-            }
-        }
         return fix(References.ITEM_STACK, item);
+    }
+
+    /**
+     * Updates Create's components of every item in a tag, those in vanilla containers and in other items too.
+     */
+    private static void updateComponents(Tag value) {
+        if (value instanceof ListTag list) {
+            list.forEach(StructureUpdater::updateComponents);
+        } else if (value instanceof CompoundTag compound) {
+            compound.values().forEach(StructureUpdater::updateComponents);
+            compound.getCompound("components").ifPresent(components -> {
+                // The port saves item tags with their #
+                for (Tag entry : components.getListOrEmpty("create:attribute_filter_matched_attributes")) {
+                    CompoundTag attribute = ((CompoundTag) entry).getCompoundOrEmpty("attribute");
+                    if (attribute.getStringOr("type", "").equals("create:in_tag")) {
+                        attribute.putString("value", "#" + attribute.getStringOr("value", ""));
+                    }
+                }
+                for (Tag entry : components.getCompoundOrEmpty("create:train_schedule").getListOrEmpty("Entries")) {
+                    ((CompoundTag) entry).getList("Conditions").ifPresent(conditions -> {
+                        ListTag columns = new ListTag();
+                        for (Tag conditionList : conditions) {
+                            CompoundTag column = new CompoundTag();
+                            column.put("Column", conditionList);
+                            columns.add(column);
+                        }
+                        ((CompoundTag) entry).put("Conditions", columns);
+                    });
+                }
+            });
+        }
     }
 
     private Tag fix(TypeReference type, Tag value) {
