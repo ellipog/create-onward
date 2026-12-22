@@ -28,6 +28,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.GameType;
@@ -39,18 +40,23 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 
 /**
@@ -72,7 +78,7 @@ public class RegistryDump extends CreateGameTests {
 		ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
 		JsonObject root = new JsonObject();
 		root.add("registries", registries());
-		root.add("blocks", blocks());
+		root.add("blocks", blocks(helper));
 		root.add("items", items());
 		root.add("entity_types", entityTypes(helper));
 		root.add("block_entity_types", blockEntityTypes());
@@ -116,7 +122,7 @@ public class RegistryDump extends CreateGameTests {
 		return id.getNamespace().equals("create") || id.getNamespace().equals("minecraft");
 	}
 
-	private JsonArray blocks() {
+	private JsonArray blocks(CreateGameTestHelper helper) {
 		JsonArray out = new JsonArray();
 		for (Block block : BuiltInRegistries.BLOCK) {
 			Identifier id = BuiltInRegistries.BLOCK.getKey(block);
@@ -151,12 +157,71 @@ public class RegistryDump extends CreateGameTests {
 			json.addProperty("loot", block.getLootTable().map(key -> key.identifier().toString()).orElse(""));
 			json.addProperty("item", BuiltInRegistries.ITEM.getKey(block.asItem()).toString());
 			json.addProperty("block_entity", blockEntity(block, def));
+			json.add("overrides", overrides(block.getClass()));
 			JsonArray states = new JsonArray();
 			for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-				states.add(state(state));
+				JsonObject entry = state(state);
+				entry.addProperty("bare", block instanceof EntityBlock && blockEntity(block, state).isEmpty());
+				entry.addProperty("picked", picked(helper, state));
+				states.add(entry);
 			}
 			json.add("states", states);
 			out.add(json);
+		}
+		return out;
+	}
+
+	/** The methods of vanilla's that the mod's own classes have, and the mod's interfaces. */
+	private static JsonArray overrides(Class<?> type) {
+		Set<String> vanilla = new HashSet<>();
+		Set<String> names = new TreeSet<>();
+		for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+			if (!c.getName().startsWith("com.zurrtum.")) {
+				for (Method method : c.getDeclaredMethods()) {
+					vanilla.add(method.getName());
+				}
+			}
+		}
+		for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+			if (c.getName().startsWith("com.zurrtum.")) {
+				for (Method method : c.getDeclaredMethods()) {
+					if (!method.isSynthetic() && vanilla.contains(method.getName())) {
+						names.add(method.getName());
+					}
+				}
+			}
+			interfaces(c, names);
+		}
+		JsonArray out = new JsonArray();
+		names.forEach(out::add);
+		return out;
+	}
+
+	private static void interfaces(Class<?> type, Set<String> names) {
+		for (Class<?> c : type.getInterfaces()) {
+			if (c.getName().startsWith("com.zurrtum.")) {
+				names.add(c.getSimpleName());
+			}
+			interfaces(c, names);
+		}
+	}
+
+	private static String picked(CreateGameTestHelper helper, BlockState state) {
+		try {
+			ItemStack stack = state.getCloneItemStack(helper.getLevel(), helper.absolutePos(new BlockPos(1, 2, 1)), false);
+			return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+		} catch (RuntimeException e) {
+			return "";
+		}
+	}
+
+	/** The sides redstone wire connects from, a bit for each direction from the wire to the block, and 64 for wire higher or lower. */
+	private static int wire(BlockState state) {
+		int out = state.shouldRedstoneWireConnectTo(EMPTY, BlockPos.ZERO, null) ? 64 : 0;
+		for (Direction direction : Direction.values()) {
+			if (state.shouldRedstoneWireConnectTo(EMPTY, BlockPos.ZERO, direction)) {
+				out |= 1 << direction.get3DDataValue();
+			}
 		}
 		return out;
 	}
@@ -197,6 +262,7 @@ public class RegistryDump extends CreateGameTests {
 		json.addProperty("map_color", number(() -> state.getMapColor(EMPTY, BlockPos.ZERO).id));
 		json.addProperty("fluid", state.getFluidState().isEmpty() ? "" : BuiltInRegistries.FLUID.getKey(state.getFluidState().getType()).toString());
 		json.addProperty("instrument", state.instrument().getSerializedName());
+		json.addProperty("wire", number(() -> wire(state)));
 		StringBuilder flags = new StringBuilder();
 		flag(flags, "conductor", () -> state.isRedstoneConductor(EMPTY, BlockPos.ZERO));
 		flag(flags, "suffocating", () -> state.isSuffocating(EMPTY, BlockPos.ZERO));
@@ -212,6 +278,7 @@ public class RegistryDump extends CreateGameTests {
 		flag(flags, "random_ticks", state::isRandomlyTicking);
 		flag(flags, "burns", state::ignitedByLava);
 		flag(flags, "full_collision", () -> state.isCollisionShapeFullBlock(EMPTY, BlockPos.ZERO));
+		flag(flags, "pathfindable", () -> state.isPathfindable(PathComputationType.LAND));
 		json.addProperty("flags", flags.toString());
 		return json;
 	}
@@ -275,6 +342,8 @@ public class RegistryDump extends CreateGameTests {
 			ItemStackTemplate remainder = item.getCraftingRemainder();
 			json.addProperty("remainder", remainder == null ? "" : BuiltInRegistries.ITEM.getKey(remainder.item().value()).toString());
 			json.addProperty("fits_in_containers", item.canFitInsideContainerItems());
+			json.add("overrides", overrides(item.getClass()));
+			json.addProperty("use_duration", number(() -> item.getUseDuration(item.getDefaultInstance(), null)));
 			json.addProperty("components", components(item.components()));
 			out.add(json);
 		}
