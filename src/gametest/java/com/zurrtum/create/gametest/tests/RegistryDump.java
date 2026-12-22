@@ -34,6 +34,8 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -59,6 +61,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * With {@code -Dgearwright.dumpRegistries=<file>}, writes what vanilla and the mod register to a JSON file. Without it, passes and does nothing.
@@ -169,7 +172,22 @@ public class RegistryDump extends CreateGameTests {
 				states.add(entry);
 			}
 			json.add("states", states);
+			json.add("turned", others(block, state -> state.rotate(Rotation.CLOCKWISE_90)));
+			json.add("turned_twice", others(block, state -> state.rotate(Rotation.CLOCKWISE_180)));
+			json.add("turned_back", others(block, state -> state.rotate(Rotation.COUNTERCLOCKWISE_90)));
+			json.add("left_right", others(block, state -> state.mirror(Mirror.LEFT_RIGHT)));
+			json.add("front_back", others(block, state -> state.mirror(Mirror.FRONT_BACK)));
 			out.add(json);
+		}
+		return out;
+	}
+
+	/** What each of a block's states becomes, by its place among them. */
+	private static JsonArray others(Block block, UnaryOperator<BlockState> change) {
+		int first = Block.getId(block.getStateDefinition().getPossibleStates().getFirst());
+		JsonArray out = new JsonArray();
+		for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+			out.add(Block.getId(change.apply(state)) - first);
 		}
 		return out;
 	}
