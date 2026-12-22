@@ -633,6 +633,11 @@ public class AllHandle {
                     if (connect && !packet.chain().is(Items.IRON_CHAIN)) {
                         return true;
                     }
+                    // Only the other one still knows a chain. It forgets it as it checks, and then they can be connected.
+                    if (connect && clbe.connections.contains(be.getBlockPos().subtract(targetPos))) {
+                        clbe.checkInvalid = true;
+                        return true;
+                    }
 
                     if (connect && !player.isCreative()) {
                         int chainCost = ChainConveyorBlockEntity.getChainCost(targetPos.subtract(be.getBlockPos()));
@@ -761,6 +766,12 @@ public class AllHandle {
                             player.getMainHandItem().copyWithCount(1)
                         );
                         if (!be.canAcceptPackagesFor(selectedConnection)) {
+                            return true;
+                        }
+                        if (!Float.isFinite(chainPosition)) {
+                            return true;
+                        }
+                        if (!selectedConnection.equals(BlockPos.ZERO) && !be.connections.contains(selectedConnection)) {
                             return true;
                         }
 

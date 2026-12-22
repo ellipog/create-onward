@@ -168,11 +168,17 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
                     if (box.justFlipped) {
                         continue;
                     }
-                    box.justFlipped = true;
+                    float position = box.chainPosition;
                     float length = (float) Vec3.atLowerCornerOf(offset).length() - 22 / 16.0f;
-                    box.chainPosition = length - box.chainPosition;
-                    otherLift.addTravellingPackage(box, offset.multiply(-1));
-                    iterator.remove();
+                    box.justFlipped = true;
+                    box.chainPosition = length - position;
+                    if (otherLift.addTravellingPackage(box, offset.multiply(-1))) {
+                        iterator.remove();
+                    } else {
+                        // The other one has no chain back
+                        box.justFlipped = false;
+                        box.chainPosition = position;
+                    }
                 }
             }
             notifyUpdate();
@@ -380,6 +386,8 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
         if (!connections.contains(connection)) {
             return false;
         }
+        // The place comes from a client, and it'd never come back from one that's far behind the start or no number
+        box.chainPosition = Float.isFinite(box.chainPosition) ? Math.max(0, box.chainPosition) : 0;
         travellingPackages.computeIfAbsent(connection, $ -> new ArrayList<>()).add(box);
         if (level.isClientSide()) {
             return true;
@@ -395,6 +403,7 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
     }
 
     public boolean addLoopingPackage(ChainConveyorPackage box) {
+        box.chainPosition = Float.isFinite(box.chainPosition) ? wrapAngle(box.chainPosition) : 0;
         loopingPackages.add(box);
         notifyUpdate();
         return true;
@@ -476,6 +485,7 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
         boolean added = connections.add(localTarget);
         if (added) {
             notifyUpdate();
+            prepareStats();
             calculateConnectionStats(localTarget);
             updateChainShapes();
         }
@@ -518,14 +528,17 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
             return false;
         }
 
-        detachKinetics();
-        connections.remove(localTarget);
-        connectionStats.remove(localTarget);
+        // Where they are on the chain is only known while it's there
         List<ChainConveyorPackage> packages = travellingPackages.remove(localTarget);
         if (packages != null) {
             for (ChainConveyorPackage box : packages) {
-                drop(box);
+                drop(box, localTarget);
             }
+        }
+        detachKinetics();
+        connections.remove(localTarget);
+        if (connectionStats != null) {
+            connectionStats.remove(localTarget);
         }
         notifyUpdate();
         updateChainShapes();
@@ -588,11 +601,11 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
         }
 
         for (ChainConveyorPackage box : loopingPackages) {
-            drop(box);
+            drop(box, null);
         }
         for (Map.Entry<BlockPos, List<ChainConveyorPackage>> entry : travellingPackages.entrySet()) {
             for (ChainConveyorPackage box : entry.getValue()) {
-                drop(box);
+                drop(box, entry.getKey());
             }
         }
     }
@@ -635,10 +648,12 @@ public class ChainConveyorBlockEntity extends KineticBlockEntity implements Tran
         }
     }
 
-    private void drop(ChainConveyorPackage box) {
-        if (box.worldPosition != null) {
-            level.addFreshEntity(PackageEntity.fromItemStack(level, box.worldPosition.subtract(0, 0.5, 0), box.item));
-        }
+    /** Lets a package fall from where it is on a chain, or from the wheel if it goes around that or its chain is gone. */
+    private void drop(ChainConveyorPackage box, @Nullable BlockPos connection) {
+        prepareStats();
+        Vec3 position = connection == null || connectionStats.containsKey(connection) ?
+            getPackagePosition(box.chainPosition, connection) : Vec3.atCenterOf(worldPosition);
+        level.addFreshEntity(PackageEntity.fromItemStack(level, position.subtract(0, 0.5, 0), box.item));
     }
 
     @Override
