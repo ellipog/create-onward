@@ -38,6 +38,7 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements Clearable 
     public SmartFluidTankBehaviour internalTank;
     public @Nullable TransportedItemStack heldItem;
     public int processingTicks;
+    private FluidStack syncedFluid = FluidStack.EMPTY;
     public Map<Direction, ItemDrainItemHandler> itemHandlers;
 
     public ItemDrainBlockEntity(BlockPos pos, BlockState state) {
@@ -293,6 +294,9 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements Clearable 
         if (heldItem != null) {
             view.store("HeldItem", TransportedItemStack.CODEC, heldItem);
         }
+        if (clientPacket && heldItem != null && processingTicks > 0) {
+            view.store("ProcessedFluid", FluidStack.OPTIONAL_CODEC, getProcessedFluid());
+        }
         super.write(view, clientPacket);
     }
 
@@ -301,7 +305,23 @@ public class ItemDrainBlockEntity extends SmartBlockEntity implements Clearable 
         heldItem = null;
         processingTicks = view.getIntOr("ProcessingTicks", 0);
         heldItem = view.read("HeldItem", TransportedItemStack.CODEC).orElse(null);
+        if (clientPacket) {
+            syncedFluid = view.read("ProcessedFluid", FluidStack.OPTIONAL_CODEC).orElse(FluidStack.EMPTY);
+        }
         super.read(view, clientPacket);
+    }
+
+    /**
+     * The fluid coming out of the held item. A client doesn't know the emptying recipes, so the server sends it.
+     */
+    public FluidStack getProcessedFluid() {
+        if (heldItem == null) {
+            return FluidStack.EMPTY;
+        }
+        if (!syncedFluid.isEmpty()) {
+            return syncedFluid;
+        }
+        return GenericItemEmptying.emptyItem(level, heldItem.stack, true).getFirst();
     }
 
     public static class ItemDrainFluidHandler extends SmartFluidTankBehaviour.InternalFluidHandler {

@@ -100,12 +100,6 @@ public class SeatBlock extends Block implements ProperWaterloggedBlock, EntityCo
         }
     }
 
-    //TODO
-    //    @Override
-    //    public PathType getBlockPathType(BlockState state, BlockView world, BlockPos pos, @Nullable Mob entity) {
-    //        return PathType.RAIL;
-    //    }
-
     @Override
     public VoxelShape getShape(
         BlockState p_220053_1_,

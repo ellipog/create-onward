@@ -43,7 +43,7 @@ public class GenericItemEmptying {
             return PotionFluidHandler.emptyPotion(stack, simulate);
         }
 
-        //TODO client check recipe
+        // Clients don't know the recipes, the server sends them the fluid where they show it.
         if (level instanceof ServerLevel serverLevel) {
             Optional<RecipeHolder<EmptyingRecipe>> recipe = serverLevel.recipeAccess()
                 .getRecipeFor(AllRecipeTypes.EMPTYING, new SingleRecipeInput(stack), serverLevel);

@@ -1,10 +1,14 @@
 package com.zurrtum.create.catnip.placement;
 
+import com.zurrtum.create.content.contraptions.glue.SuperGlueHandler;
+import com.zurrtum.create.content.equipment.extendoGrip.ExtendoGripItem;
+import com.zurrtum.create.content.equipment.symmetryWand.SymmetryHandler;
 import com.zurrtum.create.foundation.block.BlockSounds;
 
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -143,6 +147,12 @@ public class PlacementOffset {
 
         if (!player.isCreative()) {
             player.getItemInHand(hand).shrink(1);
+        }
+
+        if (world instanceof ServerLevel serverLevel) {
+            SuperGlueHandler.showGlueAtPlacedBlock(serverLevel, player, newPos);
+            SymmetryHandler.onBlockPlacedByHelper(serverLevel, player, newPos, hand);
+            ExtendoGripItem.postPlace(player);
         }
 
         return InteractionResult.SUCCESS;

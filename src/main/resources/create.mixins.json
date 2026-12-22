@@ -48,6 +48,7 @@
     "LiquidBlockMixin",
     "LivingEntityMixin",
     "MapItemSavedDataMixin",
+    "MappedRegistryMixin",
     "MinecraftServerMixin",
     "MobMixin",
     "MultiNeighborUpdateMixin",

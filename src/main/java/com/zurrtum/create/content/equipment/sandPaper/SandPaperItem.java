@@ -8,6 +8,11 @@ import com.zurrtum.create.catnip.math.VecHelper;
 import com.zurrtum.create.foundation.item.CustomTransformSoundItem;
 import com.zurrtum.create.infrastructure.component.SandPaperItemComponent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.BlockTransformer;
+import net.minecraft.core.component.BlockTransformer.BlockTransformData;
+import net.minecraft.core.component.BlockTransformer.TransformParticle;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +30,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.ClipContext.Fluid;
@@ -34,10 +40,29 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class SandPaperItem extends Item implements CustomTransformSoundItem {
 
     public SandPaperItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Holder<BlockTransformer> axe = context.getItemInHand().get(DataComponents.BLOCK_TRANSFORMER);
+        if (axe == null) {
+            return InteractionResult.PASS;
+        }
+        // An axe also strips logs, sandpaper only takes off wax and oxidation.
+        List<BlockTransformData> transforms = new ArrayList<>();
+        for (BlockTransformData transform : axe.value().transforms()) {
+            if (transform.particle() == TransformParticle.SCRAPE || transform.particle() == TransformParticle.WAX_OFF) {
+                transforms.add(transform);
+            }
+        }
+        return new BlockTransformer(transforms).transformBlock(context);
     }
 
     @Override

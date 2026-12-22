@@ -201,11 +201,4 @@ public class WhistleExtenderBlock extends Block implements IWrenchable {
                 size == WhistleSize.MEDIUM ? AllShapes.WHISTLE_EXTENDER_MEDIUM : AllShapes.WHISTLE_EXTENDER_SMALL;
         };
     }
-
-    //TODO
-    //    @Override
-    //    public boolean hidesNeighborFace(BlockGetter level, BlockPos pos, BlockState state, BlockState neighborState,
-    //        Direction dir) {
-    //        return AllBlocks.STEAM_WHISTLE.has(neighborState) && dir == Direction.DOWN;
-    //    }
 }

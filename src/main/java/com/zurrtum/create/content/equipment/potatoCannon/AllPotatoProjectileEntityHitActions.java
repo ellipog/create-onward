@@ -168,10 +168,6 @@ public class AllPotatoProjectileEntityHitActions {
                 );
                 double teleportZ = entityZ + (livingEntity.getRandom().nextDouble() - 0.5D) * teleportDiameter;
 
-                //TODO
-                //                EntityTeleportEvent.ChorusFruit event = EventHooks.onChorusFruitTeleport(livingEntity, teleportX, teleportY, teleportZ);
-                //                if (event.isCanceled())
-                //                    return false;
                 if (livingEntity.randomTeleport(
                     teleportX,
                     teleportY,

@@ -3,6 +3,7 @@ package com.zurrtum.create.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.zurrtum.create.content.equipment.symmetryWand.SymmetryPlacementContext;
 import com.zurrtum.create.foundation.item.CustomBlockPlaceContext;
 import com.zurrtum.create.foundation.item.ItemPlacementSoundContext;
 import net.minecraft.core.Holder;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -26,6 +28,22 @@ public class BlockItemMixin {
             return placementContext;
         }
         return original.call(context);
+    }
+
+    @WrapOperation(method = "place(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/InteractionResult;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/BlockItem;getPlacementState(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/level/block/state/BlockState;"))
+    @Nullable
+    private BlockState placeMirroredState(
+        BlockItem instance,
+        BlockPlaceContext placeContext,
+        Operation<@Nullable BlockState> original
+    ) {
+        if (placeContext instanceof SymmetryPlacementContext context) {
+            BlockState state = context.getMirroredState();
+            if (state != null) {
+                return state;
+            }
+        }
+        return original.call(instance, placeContext);
     }
 
     @WrapOperation(method = "place(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/InteractionResult;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSounds(Lnet/minecraft/world/level/LevelReader;)Lnet/minecraft/world/level/block/sounds/BlockSoundSet;"))

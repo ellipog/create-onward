@@ -15,11 +15,31 @@ import net.minecraft.world.phys.Vec3;
 
 public class SymmetryHandler {
     public static void onBlockPlaced(ServerLevel world, Player player, BlockPos pos, BlockPlaceContext context) {
+        onBlockPlaced(
+            world,
+            player,
+            pos,
+            context.getClickLocation(),
+            context.replacingClickedOnBlock(),
+            context.getClickedFace(),
+            context.getHand()
+        );
+    }
+
+    public static void onBlockPlacedByHelper(ServerLevel world, Player player, BlockPos pos, InteractionHand hand) {
+        onBlockPlaced(world, player, pos, Vec3.atCenterOf(pos), false, Direction.UP, hand);
+    }
+
+    private static void onBlockPlaced(
+        ServerLevel world,
+        Player player,
+        BlockPos pos,
+        Vec3 hitPos,
+        boolean canReplaceExisting,
+        Direction side,
+        InteractionHand hand
+    ) {
         Inventory inv = player.getInventory();
-        Direction side = context.getClickedFace();
-        InteractionHand hand = context.getHand();
-        Vec3 hitPos = context.getClickLocation();
-        boolean canReplaceExisting = context.replacingClickedOnBlock();
         BlockState block = null;
         for (int i = 0, size = Inventory.getSelectionSize(); i < size; i++) {
             ItemStack stack = inv.getItem(i);

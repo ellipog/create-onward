@@ -378,8 +378,6 @@ public class BlueprintEntity extends HangingEntity implements SpecialEntityItemR
             int size = playerInv.getContainerSize();
             boolean firstPass = true;
             int amountCrafted = 0;
-            //TODO
-            //            CommonHooks.setCraftingPlayer(player);
             RecipeHolder<CraftingRecipe> recipe = null;
             List<ItemStack> results = null;
 
@@ -433,8 +431,6 @@ public class BlueprintEntity extends HangingEntity implements SpecialEntityItemR
                         } else {
                             amountCrafted += result.getCount();
                             result.onCraftedBy(player, 1);
-                            //TODO
-                            //                        EventHooks.firePlayerCraftingEvent(player, result, craftingInventory);
 
                             results = new ArrayList<>();
                             results.add(result);
@@ -484,8 +480,6 @@ public class BlueprintEntity extends HangingEntity implements SpecialEntityItemR
                 }
 
             } while (player.isShiftKeyDown());
-            //TODO
-            //            CommonHooks.setCraftingPlayer(null);
             PREVIEW_CACHE.invalidate(getId() + "_" + section.index + "_" + player.getId() + (player.isShiftKeyDown() ?
                 "_sneaking" : ""));
             return InteractionResult.SUCCESS;

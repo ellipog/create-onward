@@ -12,7 +12,6 @@ import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.content.fluids.drain.ItemDrainRenderer.ItemDrainRenderState;
 import com.zurrtum.create.client.content.kinetics.base.Radians;
 import com.zurrtum.create.content.fluids.drain.ItemDrainBlockEntity;
-import com.zurrtum.create.content.fluids.transfer.GenericItemEmptying;
 import com.zurrtum.create.content.kinetics.belt.BeltHelper;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
@@ -129,7 +128,7 @@ public class ItemDrainRenderer implements BlockEntityRenderer<ItemDrainBlockEnti
         if (processingTicks == -1) {
             return;
         }
-        FluidStack fluidStack2 = GenericItemEmptying.emptyItem(world, heldItemStack, true).getFirst();
+        FluidStack fluidStack2 = be.getProcessedFluid();
         if (fluidStack2.isEmpty()) {
             if (fluidStack.isEmpty()) {
                 return;

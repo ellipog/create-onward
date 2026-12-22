@@ -35,9 +35,6 @@ import java.util.Locale;
 
 public class LitBlazeBurnerBlock extends Block implements IWrenchable {
 
-    //TODO
-    //    public static final ItemAbility EXTINGUISH_FLAME_ACTION = ItemAbility.get(MOD_ID + ":extinguish_flame");
-
     public static final EnumProperty<FlameType> FLAME_TYPE = EnumProperty.create("flame_type", FlameType.class);
 
     public LitBlazeBurnerBlock(Properties properties) {
@@ -61,7 +58,7 @@ public class LitBlazeBurnerBlock extends Block implements IWrenchable {
         InteractionHand hand,
         BlockHitResult hitResult
     ) {
-        if (stack.is(ItemTags.SHOVELS)/* || stack.getItem().canPerformAction(stack, EXTINGUISH_FLAME_ACTION)*/) {
+        if (stack.is(ItemTags.SHOVELS)) {
             level.playSound(player, pos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 0.5f, 2);
             if (level.isClientSide()) {
                 return InteractionResult.SUCCESS;

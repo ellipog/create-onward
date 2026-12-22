@@ -16,6 +16,7 @@ import com.zurrtum.create.content.trains.graph.TrackNodeLocation.DiscoveredLocat
 import com.zurrtum.create.content.trains.station.StationBlockEntity;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
+import com.zurrtum.create.infrastructure.particle.CubeParticleData;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.ChatFormatting;
@@ -86,12 +87,6 @@ public class TrackBlock extends Block implements IBE<TrackBlockEntity>, IWrencha
     protected void createBlockStateDefinition(Builder<Block, BlockState> p_49915_) {
         super.createBlockStateDefinition(p_49915_.add(SHAPE, HAS_BE, WATERLOGGED));
     }
-
-    //TODO
-    //    @Override
-    //    public @Nullable PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
-    //        return PathType.RAIL;
-    //    }
 
     @Override
     public FluidState getFluidState(BlockState state) {
@@ -423,15 +418,29 @@ public class TrackBlock extends Block implements IBE<TrackBlockEntity>, IWrencha
         return list;
     }
 
-    //TODO if needed
-    //    @Override
-    //    public void randomDisplayTick(BlockState pState, World pLevel, BlockPos pPos, Random pRand) {
-    //        if (!pState.get(SHAPE).isPortal())
-    //            return;
-    //        Vec3d v = Vec3d.of(pPos).subtract(.125f, 0, .125f);
-    //        CubeParticleData data = new CubeParticleData(1, pRand.nextFloat(), 1, .0125f + .0625f * pRand.nextFloat(), 30, false);
-    //        pLevel.addParticleClient(data, v.x + pRand.nextFloat() * 1.5f, v.y + .25f, v.z + pRand.nextFloat() * 1.5f, 0.0D, 0.04D, 0.0D);
-    //    }
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(SHAPE).isPortal()) {
+            return;
+        }
+        CubeParticleData data = new CubeParticleData(
+            1,
+            random.nextFloat(),
+            1,
+            0.0125f + 0.0625f * random.nextFloat(),
+            30,
+            false
+        );
+        level.addParticle(
+            data,
+            pos.getX() - 0.125f + random.nextFloat() * 1.5f,
+            pos.getY() + 0.25f,
+            pos.getZ() - 0.125f + random.nextFloat() * 1.5f,
+            0,
+            0.04,
+            0
+        );
+    }
 
     @Override
     public void affectNeighborsAfterRemoval(BlockState pState, ServerLevel pLevel, BlockPos pPos, boolean pIsMoving) {

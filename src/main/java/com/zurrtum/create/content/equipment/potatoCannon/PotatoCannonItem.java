@@ -258,12 +258,6 @@ public class PotatoCannonItem extends ProjectileWeaponItem implements SwingContr
         return false;
     }
 
-    //TODO
-    //    @Override
-    //    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
-    //        return slotChanged || newStack.getItem() != oldStack.getItem();
-    //    }
-
     @Override
     public Predicate<ItemStack> getAllSupportedProjectiles() {
         return AMMO_PREDICATE;

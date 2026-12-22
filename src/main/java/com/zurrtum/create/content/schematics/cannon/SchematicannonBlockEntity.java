@@ -906,12 +906,6 @@ public class SchematicannonBlockEntity extends SmartBlockEntity implements MenuP
         findInventories();
     }
 
-    //TODO
-    //    @Override
-    //    public AABB getRenderBoundingBox() {
-    //        return AABB.INFINITE;
-    //    }
-
     @Override
     protected void applyImplicitComponents(DataComponentGetter componentInput) {
         SchematicannonOptions options = componentInput.getOrDefault(

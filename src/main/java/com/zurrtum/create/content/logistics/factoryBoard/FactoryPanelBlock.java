@@ -11,6 +11,7 @@ import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem;
 import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import com.zurrtum.create.foundation.advancement.AdvancementBehaviour;
+import com.zurrtum.create.foundation.block.BlockBreakEvents;
 import com.zurrtum.create.foundation.block.BlockSounds;
 import com.zurrtum.create.foundation.block.BreakControlBlock;
 import com.zurrtum.create.foundation.block.IBE;
@@ -139,11 +140,9 @@ public class FactoryPanelBlock extends FaceAttachedHorizontalDirectionalBlock im
                     return InteractionResult.SUCCESS;
                 }
 
-                //TODO
-                //                BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(world, pos, world.getBlockState(pos), player);
-                //                NeoForge.EVENT_BUS.post(event);
-                //                if (event.isCanceled())
-                //                    return ActionResult.SUCCESS;
+                if (!BlockBreakEvents.isAllowed(world, player, pos, state, be)) {
+                    return InteractionResult.SUCCESS;
+                }
 
                 if (!be.removePanel(slot)) {
                     return InteractionResult.SUCCESS;

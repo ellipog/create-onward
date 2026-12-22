@@ -13,10 +13,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class SymmetryPlacementContext extends CustomBlockPlaceContext {
     private final BlockState replace;
     private final BlockState state;
+    private final boolean singleItem;
 
     public SymmetryPlacementContext(
         Level world,
@@ -45,6 +47,16 @@ public class SymmetryPlacementContext extends CustomBlockPlaceContext {
         }
         this.replace = replace;
         this.state = state;
+        singleItem = stack.getCount() == 1;
+    }
+
+    /**
+     * The mirrored state, when one item is enough to place it. Blocks that take more items, such as double slabs, build
+     * up their state item by item.
+     */
+    @Nullable
+    public BlockState getMirroredState() {
+        return singleItem ? state : null;
     }
 
     @Override

@@ -6,35 +6,51 @@ import static com.zurrtum.create.gametest.CreateGameTestHelper.TEN_SECONDS;
 import com.mojang.authlib.GameProfile;
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllFluids;
 import com.zurrtum.create.AllItems;
+import com.zurrtum.create.api.equipment.potatoCannon.PotatoProjectileBlockHitAction;
+import com.zurrtum.create.api.registry.SimpleRegistry;
 import com.zurrtum.create.content.decoration.copycat.CopycatBlockEntity;
+import com.zurrtum.create.content.equipment.potatoCannon.AllPotatoProjectileBlockHitActions.PlantCrop;
+import com.zurrtum.create.content.equipment.symmetryWand.mirror.PlaneMirror;
+import com.zurrtum.create.content.fluids.drain.ItemDrainBlockEntity;
 import com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock;
+import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlock;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
+import com.zurrtum.create.content.kinetics.simpleRelays.ShaftBlock;
 import com.zurrtum.create.content.logistics.itemHatch.ItemHatchBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.foundation.utility.BlockHelper;
 import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
+import com.zurrtum.create.impl.registry.TagProviderImpl;
 
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.tags.TagLoader;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -45,12 +61,16 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Things NeoForge asks a block, a fluid or an item about and the vanilla game doesn't.
@@ -242,6 +262,136 @@ public class TestBehaviour extends CreateGameTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public static void sandpaperOnlyCleansCopper(CreateGameTestHelper helper) {
+		ServerPlayer player = joinInSurvival(helper);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AllItems.SAND_PAPER));
+		assertUsedOn(helper, player, Blocks.OAK_LOG, Blocks.OAK_LOG);
+		helper.assertValueEqual(player.getMainHandItem().getDamageValue(), 0, "wear");
+		assertUsedOn(helper, player, Blocks.COPPER_BLOCK.weathering().exposed(), Blocks.COPPER_BLOCK.weathering().unaffected());
+		assertUsedOn(helper, player, Blocks.COPPER_BLOCK.waxed().exposed(), Blocks.COPPER_BLOCK.weathering().exposed());
+		assertUsedOn(
+			helper,
+			player,
+			AllBlocks.COPPER_SHINGLES.weathering().exposed(),
+			AllBlocks.COPPER_SHINGLES.weathering().unaffected()
+		);
+		helper.assertValueEqual(player.getMainHandItem().getDamageValue(), 3, "wear");
+		leave(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public static void potatoCannonPlantsCrops(CreateGameTestHelper helper) {
+		BlockPos stone = CENTER.east();
+		helper.setBlock(CENTER, Blocks.FARMLAND);
+		helper.setBlock(stone, Blocks.STONE);
+		PotatoProjectileBlockHitAction plant = new PlantCrop(Blocks.POTATOES);
+		ItemStack potato = new ItemStack(Items.POTATO);
+		helper.assertTrue(plant.execute(helper.getLevel(), potato, hit(helper, CENTER, Direction.UP)), "Not planted");
+		helper.assertBlockPresent(Blocks.POTATOES, CENTER.above());
+		helper.assertFalse(plant.execute(helper.getLevel(), potato, hit(helper, stone, Direction.UP)), "Potato is gone");
+		helper.assertBlockPresent(Blocks.AIR, stone.above());
+		helper.succeed();
+	}
+
+	@GameTest
+	public static void wandMirrorsTheExactState(CreateGameTestHelper helper) {
+		ServerPlayer player = joinWithWand(helper);
+		player.setYRot(0);
+		helper.setBlock(CENTER.south(), Blocks.STONE);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_STAIRS, 3));
+		click(helper, player, CENTER.south(), Direction.UP);
+		helper.assertBlockProperty(CENTER.south().above(), StairBlock.FACING, Direction.SOUTH);
+		helper.assertBlockProperty(CENTER.north().above(), StairBlock.FACING, Direction.NORTH);
+		helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "stairs left");
+
+		helper.setBlock(CENTER.south().above(), Blocks.AIR);
+		helper.setBlock(CENTER.north().above(), Blocks.STONE);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_SLAB, 3));
+		click(helper, player, CENTER.south(), Direction.UP);
+		helper.assertBlockPresent(Blocks.OAK_SLAB, CENTER.south().above());
+		helper.assertBlockPresent(Blocks.STONE, CENTER.north().above());
+		helper.assertValueEqual(player.getMainHandItem().getCount(), 2, "slabs left");
+		leave(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public static void wandMirrorsAssistedPlacement(CreateGameTestHelper helper) {
+		ServerPlayer player = joinWithWand(helper);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AllItems.SHAFT, 3));
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(AllItems.EXTENDO_GRIP));
+		helper.setBlock(CENTER.south(), AllBlocks.SHAFT.defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X));
+		click(helper, player, CENTER.south(), Direction.EAST);
+		helper.assertBlockProperty(CENTER.south().east(), ShaftBlock.AXIS, Direction.Axis.X);
+		helper.assertBlockProperty(CENTER.north().east(), ShaftBlock.AXIS, Direction.Axis.X);
+		helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "shafts left");
+
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AllItems.WRENCH));
+		player.setShiftKeyDown(true);
+		click(helper, player, CENTER.south().east(), Direction.UP);
+		helper.assertBlockPresent(Blocks.AIR, CENTER.south().east());
+		helper.assertBlockPresent(Blocks.AIR, CENTER.north().east());
+		helper.assertTrue(player.getOffhandItem().getDamageValue() > 1, "The extendo grip isn't worn");
+		leave(player);
+		helper.succeed();
+	}
+
+	@GameTest
+	public static void drainTellsClientsAboutTheFluid(CreateGameTestHelper helper) {
+		helper.setBlock(CENTER, AllBlocks.ITEM_DRAIN);
+		ItemDrainBlockEntity drain = helper.getBlockEntity(AllBlockEntityTypes.ITEM_DRAIN, CENTER);
+		drain.setHeldItem(new TransportedItemStack(new ItemStack(Items.HONEY_BOTTLE)), Direction.NORTH);
+		drain.processingTicks = 10;
+		String fluid = drain.getUpdateTag(helper.getLevel().registryAccess()).getCompoundOrEmpty("ProcessedFluid")
+			.getStringOr("id", "");
+		helper.assertValueEqual(fluid, "create:honey", "fluid");
+		helper.succeed();
+	}
+
+	@GameTest
+	public static void tagProvidersFollowReloads(CreateGameTestHelper helper) {
+		int[] lookups = {0};
+		SimpleRegistry<Item, String> registry = SimpleRegistry.create();
+		registry.registerProvider(new TagProviderImpl<>(
+			ItemTags.LOGS, item -> {
+			lookups[0]++;
+			return BuiltInRegistries.ITEM.wrapAsHolder(item);
+		}, "log"
+		));
+		helper.assertValueEqual(registry.get(Items.OAK_LOG), "log", "value");
+		helper.assertValueEqual(registry.get(Items.OAK_LOG), "log", "value");
+		helper.assertValueEqual(lookups[0], 1, "lookups");
+		Map<TagKey<Item>, List<Holder<Item>>> tags = BuiltInRegistries.ITEM.listTags()
+			.collect(Collectors.toMap(HolderSet.Named::key, tag -> tag.stream().toList()));
+		BuiltInRegistries.ITEM.prepareTagReload(new TagLoader.LoadResult<>(Registries.ITEM, tags)).apply();
+		helper.assertValueEqual(registry.get(Items.OAK_LOG), "log", "value");
+		helper.assertValueEqual(lookups[0], 2, "lookups");
+		helper.succeed();
+	}
+
+	private static void assertUsedOn(CreateGameTestHelper helper, ServerPlayer player, Block before, Block after) {
+		helper.setBlock(CENTER, before);
+		use(helper, player, CENTER);
+		helper.assertBlockPresent(after, CENTER);
+	}
+
+	/**
+	 * A player with a wand of symmetry in the hotbar that mirrors north and south of the center.
+	 */
+	private static ServerPlayer joinWithWand(CreateGameTestHelper helper) {
+		ServerPlayer player = joinInSurvival(helper);
+		ItemStack wand = new ItemStack(AllItems.WAND_OF_SYMMETRY);
+		wand.set(
+			AllDataComponents.SYMMETRY_WAND,
+			new PlaneMirror(Vec3.atLowerCornerOf(helper.absolutePos(CENTER)))
+		);
+		wand.set(AllDataComponents.SYMMETRY_WAND_ENABLE, true);
+		player.getInventory().setItem(8, wand);
+		return player;
+	}
+
 	private static void placeCopycat(CreateGameTestHelper helper, BlockPos pos, Block copycat, Block material) {
 		helper.setBlock(pos, copycat);
 		CopycatBlockEntity be = helper.getBlockEntity(AllBlockEntityTypes.COPYCAT, pos);
@@ -268,14 +418,22 @@ public class TestBehaviour extends CreateGameTests {
 	}
 
 	private static void use(CreateGameTestHelper helper, ServerPlayer player, BlockPos relative) {
-		BlockPos pos = helper.absolutePos(relative);
+		click(helper, player, relative, Direction.NORTH);
+	}
+
+	private static void click(CreateGameTestHelper helper, ServerPlayer player, BlockPos relative, Direction face) {
 		player.gameMode.useItemOn(
 			player,
 			helper.getLevel(),
 			player.getMainHandItem(),
 			InteractionHand.MAIN_HAND,
-			new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false)
+			hit(helper, relative, face)
 		);
+	}
+
+	private static BlockHitResult hit(CreateGameTestHelper helper, BlockPos relative, Direction face) {
+		BlockPos pos = helper.absolutePos(relative);
+		return new BlockHitResult(Vec3.atCenterOf(pos).relative(face, 0.5), face, pos, false);
 	}
 
 	private static ServerPlayer joinInSurvival(CreateGameTestHelper helper) {

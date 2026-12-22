@@ -125,7 +125,7 @@ public class ServerPlayerGameModeMixin {
         Operation<Void> original
     ) {
         original.call(stack, level, state, pos, owner);
-        if (!level.isClientSide() && state.getDestroySpeed(level, pos) != 0) {
+        if (!level.isClientSide()) {
             ExtendoGripItem.postMine(owner, stack);
         }
     }

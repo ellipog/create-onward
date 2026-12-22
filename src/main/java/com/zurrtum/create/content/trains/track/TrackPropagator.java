@@ -148,8 +148,6 @@ public class TrackPropagator {
                 if (graph == null) {
                     graph = other;
                 } else {
-                    //TODO
-                    //                    NeoForge.EVENT_BUS.post(new TrackGraphMergeEvent(other, graph));
                     other.transferAll(graph);
                     manager.removeGraphAndGroup(server, other);
                     sync.graphRemoved(other);

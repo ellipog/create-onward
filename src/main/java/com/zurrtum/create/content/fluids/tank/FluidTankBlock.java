@@ -275,14 +275,6 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
                     BlockParticleOption blockParticleData = new BlockParticleOption(ParticleTypes.BLOCK, fluidState);
                     float fluidLevel = (float) fluidInTank.getAmount() / tankCapability.getMaxAmountPerStack();
 
-                    //TODO
-                    //                    boolean reversed = fluidInTank.getFluid()
-                    //                        .getFluidType()
-                    //                        .isLighterThanAir();
-                    if (false/*reversed*/) {
-                        fluidLevel = 1 - fluidLevel;
-                    }
-
                     Vec3 vec = hitResult.getLocation();
                     vec = new Vec3(
                         vec.x,

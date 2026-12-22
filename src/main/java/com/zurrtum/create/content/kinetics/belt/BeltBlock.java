@@ -412,12 +412,6 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
         super.createBlockStateDefinition(builder);
     }
 
-    //TODO
-    //    @Override
-    //    public PathType getBlockPathType(BlockState state, BlockView world, BlockPos pos, Mob entity) {
-    //        return PathType.RAIL;
-    //    }
-
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {
         return BeltShapes.getShape(state);

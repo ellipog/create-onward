@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 import static com.zurrtum.create.Create.MOD_ID;
@@ -61,11 +62,11 @@ public class AllPotatoProjectileBlockHitActions {
             if (!level.getBlockState(placePos).canBeReplaced()) {
                 return false;
             }
-            //TODO
-            //            if (!(cropBlock.value() instanceof SpecialPlantable specialPlantable))
-            //                return false;
-            //            if (specialPlantable.canPlacePlantAtPosition(projectile, level, placePos, null))
-            //                specialPlantable.spawnPlantAtPosition(projectile, level, placePos, null);
+            BlockState crop = cropBlock.value().defaultBlockState();
+            if (!crop.canSurvive(level, placePos)) {
+                return false;
+            }
+            level.setBlock(placePos, crop, Block.UPDATE_ALL);
             return true;
         }
 

@@ -70,21 +70,11 @@ public class FluidHelper {
     }
 
     public static SoundEvent getFillSound(FluidStack fluid) {
-        //TODO
-        SoundEvent soundevent = null;//fluid.getFluid().getFluidType().getSound(fluid, SoundActions.BUCKET_FILL);
-        if (soundevent == null) {
-            soundevent = isTag(fluid, FluidTags.LAVA) ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL;
-        }
-        return soundevent;
+        return isTag(fluid, FluidTags.LAVA) ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL;
     }
 
     public static SoundEvent getEmptySound(FluidStack fluid) {
-        //TODO
-        SoundEvent soundevent = null;//fluid.getFluid().getFluidType().getSound(fluid, SoundActions.BUCKET_EMPTY);
-        if (soundevent == null) {
-            soundevent = isTag(fluid, FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
-        }
-        return soundevent;
+        return isTag(fluid, FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
     }
 
     public static boolean hasBlockState(Fluid fluid) {

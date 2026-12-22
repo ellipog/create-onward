@@ -40,11 +40,6 @@ public class TagProviderImpl<K, V> implements SimpleRegistry.Provider<K, V> {
 
     @Override
     public void onRegister(Runnable invalidate) {
-        //TODO
-        //        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> {
-        //            if (event.shouldUpdateStaticData()) {
-        //                invalidate.run();
-        //            }
-        //        });
+        TagUpdates.listen(invalidate);
     }
 }

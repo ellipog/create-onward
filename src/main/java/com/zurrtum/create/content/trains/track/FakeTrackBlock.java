@@ -34,12 +34,6 @@ public class FakeTrackBlock extends Block implements EntityBlock, ProperWaterlog
         return Shapes.empty();
     }
 
-    //TODO
-    //    @Override
-    //    public @Nullable PathType getBlockPathType(BlockState state, BlockView level, BlockPos pos, @Nullable Mob mob) {
-    //        return PathType.DAMAGE_OTHER;
-    //    }
-
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
         super.createBlockStateDefinition(pBuilder.add(WATERLOGGED));

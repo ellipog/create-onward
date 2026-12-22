@@ -214,6 +214,9 @@ public class SymmetryWandItem extends Item {
                 if (toReplace.getDestroySpeed(world, position) == -1) {
                     continue;
                 }
+                if (!toReplace.canBeReplaced() && !toReplace.is(blockState.getBlock())) {
+                    continue;
+                }
 
                 ItemStack current;
                 List<Runnable> tasks;

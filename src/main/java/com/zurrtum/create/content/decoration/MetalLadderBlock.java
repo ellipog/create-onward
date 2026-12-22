@@ -38,11 +38,6 @@ public class MetalLadderBlock extends LadderBlock implements IWrenchable {
         super(p_54345_);
     }
 
-    //TODO
-    //    public boolean supportsExternalFaceHiding(BlockState state) {
-    //        return false;
-    //    }
-
     @SuppressWarnings("deprecation")
     @Override
     public boolean skipRendering(BlockState pState, BlockState pAdjacentBlockState, Direction pDirection) {

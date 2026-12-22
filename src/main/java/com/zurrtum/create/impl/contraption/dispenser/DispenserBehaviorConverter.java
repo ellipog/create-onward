@@ -6,6 +6,7 @@ import com.zurrtum.create.api.contraption.dispenser.DefaultMountedDispenseBehavi
 import com.zurrtum.create.api.contraption.dispenser.MountedDispenseBehavior;
 import com.zurrtum.create.api.contraption.dispenser.MountedProjectileDispenseBehavior;
 import com.zurrtum.create.api.registry.SimpleRegistry;
+import com.zurrtum.create.impl.registry.TagUpdates;
 import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -78,12 +79,7 @@ public enum DispenserBehaviorConverter implements SimpleRegistry.Provider<Item, 
     @Override
     public void onRegister(Runnable invalidate) {
         // invalidate if the blacklist tag might've changed
-        //TODO
-        //        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> {
-        //            if (event.shouldUpdateStaticData()) {
-        //                invalidate.run();
-        //            }
-        //        });
+        TagUpdates.listen(invalidate);
     }
 
     private static final class FallbackBehavior extends DefaultMountedDispenseBehavior {

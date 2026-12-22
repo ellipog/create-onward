@@ -2,10 +2,14 @@ package com.zurrtum.create.content.equipment.wrench;
 
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.catnip.math.VoxelShaper;
+import com.zurrtum.create.content.equipment.extendoGrip.ExtendoGripItem;
+import com.zurrtum.create.content.equipment.symmetryWand.SymmetryHandler;
 import com.zurrtum.create.content.kinetics.base.*;
+import com.zurrtum.create.foundation.block.BlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -58,12 +62,13 @@ public interface IWrenchable {
         }
 
         BlockEntity be = world.getBlockEntity(pos);
-        //TODO
-        //        boolean shouldBreak = PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(world, player, pos, state, be);
-        //        if (!shouldBreak) {
-        //            PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(world, player, pos, state, be);
-        //            return ActionResult.SUCCESS;
-        //        }
+        if (!BlockBreakEvents.isAllowed(world, player, pos, state, be)) {
+            return InteractionResult.SUCCESS;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            ExtendoGripItem.postMine(serverPlayer, serverPlayer.getMainHandItem());
+            SymmetryHandler.onBlockDestroyed(serverPlayer, pos, state);
+        }
 
         if (player != null && !player.isCreative()) {
             Block.getDrops(state, serverLevel, pos, world.getBlockEntity(pos), player, context.getItemInHand())
@@ -75,7 +80,7 @@ public interface IWrenchable {
         state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, true, player);
         world.destroyBlock(pos, false);
         playRemoveSound(world, pos);
-        //        PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(world, player, pos, state, be);
+        BlockBreakEvents.removed(world, player, pos, state, be);
         return InteractionResult.SUCCESS;
     }
 

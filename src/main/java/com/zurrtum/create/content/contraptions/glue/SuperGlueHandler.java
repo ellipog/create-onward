@@ -29,6 +29,15 @@ import java.util.Set;
 public class SuperGlueHandler {
 
     public static void glueListensForBlockPlacement(ServerLevel world, Player player, BlockPos pos) {
+        showGlueAtPlacedBlock(world, player, pos);
+        glueInOffHandAppliesOnBlockPlace(world, player, pos);
+    }
+
+    /**
+     * Shows the glue a new block touches. Blocks placed with a placement helper only get this, glue in the off hand
+     * isn't applied to them.
+     */
+    public static void showGlueAtPlacedBlock(ServerLevel world, Player player, BlockPos pos) {
         Set<SuperGlueEntity> cached = new HashSet<>();
         for (Direction direction : Iterate.directions) {
             BlockPos relative = pos.relative(direction);
@@ -40,8 +49,6 @@ public class SuperGlueHandler {
                 world.getChunkSource().sendToTrackingPlayersAndSelf(player, new GlueEffectPacket(pos, direction, true));
             }
         }
-
-        glueInOffHandAppliesOnBlockPlace(world, player, pos);
     }
 
     public static void glueInOffHandAppliesOnBlockPlace(ServerLevel world, Player placer, BlockPos pos) {
@@ -56,9 +63,6 @@ public class SuperGlueHandler {
         if (placer.getMainHandItem().is(AllItems.WRENCH)) {
             return;
         }
-        //TODO
-        //        if (event.getPlacedAgainst() == IPlacementHelper.ID)
-        //            return;
 
         double distance = reachAttribute.getValue();
         Vec3 start = placer.getEyePosition(1);
