@@ -137,6 +137,9 @@ public class RedstoneRequesterPeripheral extends SyncedPeripheral<RedstoneReques
                         if (count > 256) {
                             throw new LuaException("Count for item " + itemName + " exceeds 256");
                         }
+                        if (count < 1) {
+                            throw new LuaException("Count for item " + itemName + " must be positive");
+                        }
                     }
                     Identifier resourceLocation = Identifier.tryParse(itemName);
                     ItemLike item = BuiltInRegistries.ITEM.getValue(resourceLocation);

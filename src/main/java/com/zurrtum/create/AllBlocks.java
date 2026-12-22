@@ -221,7 +221,7 @@ public class AllBlocks {
     public static final GearboxBlock GEARBOX = (GearboxBlock) register(
         AllBlockItemIds.GEARBOX,
         GearboxBlock::new,
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL).pushReaction(PushReaction.PUSH)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL).noOcclusion().pushReaction(PushReaction.PUSH)
     );
     public static final WaterWheelBlock WATER_WHEEL = (WaterWheelBlock) register(
         AllBlockItemIds.WATER_WHEEL,
@@ -293,22 +293,22 @@ public class AllBlocks {
     public static final ClutchBlock CLUTCH = (ClutchBlock) register(
         AllBlockItemIds.CLUTCH,
         ClutchBlock::new,
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL).noOcclusion()
     );
     public static final GearshiftBlock GEARSHIFT = (GearshiftBlock) register(
         AllBlockItemIds.GEARSHIFT,
         GearshiftBlock::new,
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL).noOcclusion()
     );
     public static final ChainDriveBlock ENCASED_CHAIN_DRIVE = (ChainDriveBlock) register(
         AllBlockItemIds.ENCASED_CHAIN_DRIVE,
         ChainDriveBlock::new,
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL).noOcclusion()
     );
     public static final ChainGearshiftBlock ADJUSTABLE_CHAIN_GEARSHIFT = (ChainGearshiftBlock) register(
         AllBlockItemIds.ADJUSTABLE_CHAIN_GEARSHIFT,
         ChainGearshiftBlock::new,
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.NETHER)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.NETHER).noOcclusion()
     );
     public static final ChainConveyorBlock CHAIN_CONVEYOR = (ChainConveyorBlock) register(
         AllBlockItemIds.CHAIN_CONVEYOR,
@@ -318,32 +318,32 @@ public class AllBlocks {
     public static final EncasedShaftBlock ANDESITE_ENCASED_SHAFT = (EncasedShaftBlock) register(
         AllBlockItemIds.ANDESITE_ENCASED_SHAFT,
         EncasedShaftBlock::andesite,
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL).noOcclusion()
     );
     public static final EncasedShaftBlock BRASS_ENCASED_SHAFT = (EncasedShaftBlock) register(
         AllBlockItemIds.BRASS_ENCASED_SHAFT,
         EncasedShaftBlock::brass,
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.TERRACOTTA_BROWN)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.TERRACOTTA_BROWN).noOcclusion()
     );
     public static final EncasedCogwheelBlock ANDESITE_ENCASED_COGWHEEL = (EncasedCogwheelBlock) register(
         AllBlockItemIds.ANDESITE_ENCASED_COGWHEEL,
         p -> new EncasedCogwheelBlock(p, false, ANDESITE_CASING),
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL).noOcclusion()
     );
     public static final EncasedCogwheelBlock BRASS_ENCASED_COGWHEEL = (EncasedCogwheelBlock) register(
         AllBlockItemIds.BRASS_ENCASED_COGWHEEL,
         p -> new EncasedCogwheelBlock(p, false, BRASS_CASING),
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.TERRACOTTA_BROWN)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.TERRACOTTA_BROWN).noOcclusion()
     );
     public static final EncasedCogwheelBlock ANDESITE_ENCASED_LARGE_COGWHEEL = (EncasedCogwheelBlock) register(
         AllBlockItemIds.ANDESITE_ENCASED_LARGE_COGWHEEL,
         p -> new EncasedCogwheelBlock(p, true, ANDESITE_CASING),
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.PODZOL).noOcclusion()
     );
     public static final EncasedCogwheelBlock BRASS_ENCASED_LARGE_COGWHEEL = (EncasedCogwheelBlock) register(
         AllBlockItemIds.BRASS_ENCASED_LARGE_COGWHEEL,
         p -> new EncasedCogwheelBlock(p, true, BRASS_CASING),
-        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.TERRACOTTA_BROWN)
+        Properties.ofFullCopy(Blocks.ANDESITE).mapColor(MapColor.TERRACOTTA_BROWN).noOcclusion()
     );
     public static final HandCrankBlock HAND_CRANK = (HandCrankBlock) register(
         AllBlockItemIds.HAND_CRANK,

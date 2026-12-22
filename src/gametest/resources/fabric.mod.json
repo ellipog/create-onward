@@ -16,7 +16,8 @@
       "com.zurrtum.create.gametest.tests.TestMisc",
       "com.zurrtum.create.gametest.tests.TestProcessing",
       "com.zurrtum.create.gametest.tests.TestRegressions",
-      "com.zurrtum.create.gametest.tests.TestStructures"
+      "com.zurrtum.create.gametest.tests.TestStructures",
+      "com.zurrtum.create.gametest.tests.TestTrains"
     ]
   },
   "mixins": [

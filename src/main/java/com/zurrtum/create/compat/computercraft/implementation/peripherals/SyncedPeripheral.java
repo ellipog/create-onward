@@ -61,6 +61,11 @@ public abstract class SyncedPeripheral<T extends SmartBlockEntity> implements IP
         return this == other;
     }
 
+    @Override
+    public @Nullable Object getTarget() {
+        return blockEntity;
+    }
+
     public void prepareComputerEvent(ComputerEvent event) {
     }
 

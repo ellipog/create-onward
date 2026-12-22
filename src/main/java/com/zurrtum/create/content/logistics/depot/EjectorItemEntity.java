@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerEntity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -281,7 +282,7 @@ public class EjectorItemEntity extends ItemEntity {
     }
 
     @Override
-    public void moveOrInterpolateTo(Vec3 pos, float yaw, float pitch) {
+    public void moveOrInterpolateTo(@Nullable PositionPath position, float yaw, float pitch, boolean hasRotation) {
     }
 
     public class RenderData {

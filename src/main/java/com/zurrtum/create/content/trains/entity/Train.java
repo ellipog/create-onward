@@ -834,7 +834,7 @@ public class Train {
         }
     }
 
-    public boolean disassemble(ServerPlayer sender, Direction assemblyDirection, BlockPos pos) {
+    public boolean disassemble(Direction assemblyDirection, BlockPos pos) {
         if (!canDisassemble()) {
             return false;
         }
@@ -894,7 +894,7 @@ public class Train {
         }
 
         Create.RAILWAYS.removeTrain(id);
-        sender.level().getServer().getPlayerList().broadcastAll(new RemoveTrainPacket(this));
+        level.getServer().getPlayerList().broadcastAll(new RemoveTrainPacket(this));
         return true;
     }
 

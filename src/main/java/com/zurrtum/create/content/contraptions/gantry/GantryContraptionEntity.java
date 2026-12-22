@@ -19,12 +19,14 @@ import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class GantryContraptionEntity extends AbstractContraptionEntity {
 
@@ -196,7 +198,7 @@ public class GantryContraptionEntity extends AbstractContraptionEntity {
     }
 
     @Override
-    public void moveOrInterpolateTo(Vec3 pos, float yaw, float pitch) {
+    public void moveOrInterpolateTo(@Nullable PositionPath position, float yaw, float pitch, boolean hasRotation) {
     }
 
     @Override

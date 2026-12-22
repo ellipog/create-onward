@@ -84,7 +84,7 @@ public class BlueprintEntity extends HangingEntity implements SpecialEntityItemR
     );
 
     public int size;
-    protected Direction verticalOrientation;
+    protected Direction verticalOrientation = Direction.DOWN;
 
     public BlueprintEntity(EntityType<? extends BlueprintEntity> p_i50221_1_, Level p_i50221_2_) {
         super(p_i50221_1_, p_i50221_2_);
@@ -132,6 +132,14 @@ public class BlueprintEntity extends HangingEntity implements SpecialEntityItemR
         view.read("Recipes", CompoundTag.CODEC).ifPresent(nbt -> entityData.set(RECIPES, nbt));
         super.readAdditionalSaveData(view);
         Direction direction = view.read("Facing", Direction.CODEC).orElse(Direction.DOWN);
+        updateFacingWithBoundingBox(direction, verticalOrientation);
+    }
+
+    /**
+     * Vanilla only allows walls here, but blueprints also lie on floors and ceilings.
+     */
+    @Override
+    protected void setDirection(Direction direction) {
         updateFacingWithBoundingBox(direction, verticalOrientation);
     }
 
@@ -247,7 +255,7 @@ public class BlueprintEntity extends HangingEntity implements SpecialEntityItemR
             }
         }
 
-        return canCoexist(true);
+        return canCoexist(false);
     }
 
     public int getEntityWidth() {
@@ -327,12 +335,6 @@ public class BlueprintEntity extends HangingEntity implements SpecialEntityItemR
     }
 
     @Override
-    public void moveOrInterpolateTo(Vec3 pos, float yaw, float pitch) {
-        BlockPos blockpos = this.pos.offset(BlockPos.containing(pos.x() - getX(), pos.y() - getY(), pos.z() - getZ()));
-        setPos(blockpos.getX(), blockpos.getY(), blockpos.getZ());
-    }
-
-    @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entityTrackerEntry) {
         try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(
             problemPath(),
@@ -357,6 +359,7 @@ public class BlueprintEntity extends HangingEntity implements SpecialEntityItemR
         )) {
             readAdditionalSaveData(TagValueInput.create(logging, registryAccess(), nbt));
         }
+        setOldPosAndRot();
     }
 
     @Override

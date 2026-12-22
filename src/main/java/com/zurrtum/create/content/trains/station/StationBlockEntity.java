@@ -429,7 +429,7 @@ public class StationBlockEntity extends SmartBlockEntity implements Transformabl
         }
 
         BlockPos trackPosition = edgePoint.getGlobalPosition();
-        if (!train.disassemble(sender, getAssemblyDirection(), trackPosition.above())) {
+        if (!train.disassemble(getAssemblyDirection(), trackPosition.above())) {
             return false;
         }
 

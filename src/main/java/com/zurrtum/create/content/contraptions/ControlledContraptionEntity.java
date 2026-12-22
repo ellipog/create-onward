@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
@@ -153,7 +154,7 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 
     // Always noop this. Controlled Contraptions are given their position on the client from the BE
     @Override
-    public void moveOrInterpolateTo(Vec3 pos, float yaw, float pitch) {
+    public void moveOrInterpolateTo(@Nullable PositionPath position, float yaw, float pitch, boolean hasRotation) {
     }
 
     @Override

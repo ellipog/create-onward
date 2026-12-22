@@ -48,7 +48,7 @@ public class BlueprintItem extends Item {
                 TypedEntityData.of(hangingentity.getType(), customData.copyTag())
             );
         }
-        if (!hangingentity.survives()) {
+        if (!hangingentity.canBePlaced()) {
             return InteractionResult.CONSUME;
         }
         if (!world.isClientSide()) {
