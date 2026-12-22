@@ -15,10 +15,14 @@ import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllEntityTypes;
 import com.zurrtum.create.AllHandle;
 import com.zurrtum.create.AllItems;
+import com.zurrtum.create.Create;
+import com.zurrtum.create.api.contraption.storage.item.MountedItemStorage;
 import com.zurrtum.create.catnip.data.IntAttached;
+import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.actors.seat.SeatBlock;
 import com.zurrtum.create.content.contraptions.bearing.MechanicalBearingBlock;
 import com.zurrtum.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
+import com.zurrtum.create.content.equipment.toolbox.ToolboxInventory;
 import com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock;
 import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
@@ -46,6 +50,8 @@ import com.zurrtum.create.content.logistics.stockTicker.StockTickerInteractionHa
 import com.zurrtum.create.content.logistics.tableCloth.ShoppingListItem;
 import com.zurrtum.create.content.logistics.tableCloth.TableClothBlock;
 import com.zurrtum.create.content.logistics.tableCloth.TableClothBlockEntity;
+import com.zurrtum.create.content.logistics.vault.ItemVaultBlock;
+import com.zurrtum.create.content.logistics.vault.ItemVaultBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.trains.entity.Train;
@@ -71,6 +77,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -79,6 +86,10 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -86,13 +97,16 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.AABB;
 
@@ -705,6 +719,154 @@ public class TestLostItems extends CreateGameTests {
 	private static boolean isActive(CreateGameTestHelper helper, BlockPos pos) {
 		return helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof FactoryPanelBlockEntity be
 			&& be.panels.get(PanelSlot.BOTTOM_LEFT).isActive();
+	}
+
+	// contraptions
+
+	@GameTest
+	public static void movingDeployerKeepsWhatItHolds(CreateGameTestHelper helper) {
+		ServerPlayer player = joinInSurvival(helper);
+		Inventory inventory = player.getInventory();
+		helper.setBlock(CENTER.above(2), AllBlocks.DEPLOYER.defaultBlockState().setValue(DirectionalKineticBlock.FACING, Direction.UP));
+		AbstractContraptionEntity contraption = assemble(helper, CENTER).getMovedContraption();
+		inventory.setItem(0, new ItemStack(Items.EMERALD, 3));
+		swap(player, contraption);
+		helper.assertValueEqual(inventory.countItem(Items.EMERALD), 0, "emeralds after giving them");
+		contraption = reload(helper, contraption);
+		swap(player, contraption);
+		helper.assertValueEqual(inventory.countItem(Items.EMERALD), 3, "emeralds taken out after loading it");
+		contraption = reload(helper, reload(helper, contraption));
+		inventory.clearContent();
+		swap(player, contraption);
+		helper.assertValueEqual(inventory.countItem(Items.EMERALD), 0, "emeralds in a hand that was emptied before");
+		contraption.discard();
+		leave(player);
+		helper.succeed();
+	}
+
+	private static void swap(ServerPlayer player, AbstractContraptionEntity contraption) {
+		contraption.handlePlayerInteraction(player, BlockPos.ZERO.above(), Direction.UP, InteractionHand.MAIN_HAND);
+	}
+
+	/** Saves an entity and loads it again, as happens with its chunk. */
+	private static AbstractContraptionEntity reload(CreateGameTestHelper helper, AbstractContraptionEntity entity) {
+		ServerLevel level = helper.getLevel();
+		try (ProblemReporter.ScopedCollector problems = new ProblemReporter.ScopedCollector(entity.problemPath(), Create.LOGGER)) {
+			TagValueOutput output = TagValueOutput.createWithContext(problems, level.registryAccess());
+			entity.save(output);
+			entity.setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+			return (AbstractContraptionEntity) EntityType.create(
+				TagValueInput.create(problems, level.registryAccess(), output.buildResult()),
+				level,
+				new EntitySpawnRequest(EntitySpawnReason.LOAD, false)
+			).orElseThrow();
+		}
+	}
+
+	@GameTest
+	public static void blocksThatCannotBePlacedDropWhatTheyHold(CreateGameTestHelper helper) {
+		BlockPos pos = CENTER.above(2);
+		for (Block block : List.of(
+			Blocks.CHEST, Blocks.BARREL, Blocks.DISPENSER, Blocks.SHULKER_BOX, AllBlocks.TOOLBOX.brown(), AllBlocks.ITEM_VAULT, AllBlocks.DEPOT,
+			AllBlocks.DEPLOYER, AllBlocks.MILLSTONE, AllBlocks.SMART_CHUTE
+		)) {
+			String name = block.getName().getString();
+			helper.setBlock(pos, block);
+			BlockEntity entity = helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+			ItemStack apples = new ItemStack(Items.APPLE, 3);
+			if (block == AllBlocks.DEPLOYER) {
+				merge(helper, pos, "{Inventory:{Inventory:[{Slot:0b,id:\"minecraft:apple\",count:3}]}}");
+			} else if (block == AllBlocks.SMART_CHUTE) {
+				merge(helper, pos, "{Item:{id:\"minecraft:apple\",count:3}}");
+			} else if (block == AllBlocks.DEPOT) {
+				helper.getBehavior(pos, DepotBehaviour.TYPE).setHeldItem(new TransportedItemStack(apples));
+			} else if (entity instanceof ItemVaultBlockEntity vault) {
+				vault.getInventoryOfBlock().setItem(0, apples);
+			} else {
+				helper.itemStorageAt(pos).setItem(0, apples);
+			}
+			MechanicalBearingBlockEntity bearing = assemble(helper, CENTER);
+			helper.assertBlockPresent(Blocks.AIR, pos);
+
+			helper.setBlock(pos, Blocks.COMMAND_BLOCK);
+			BlockEntity inTheWay = helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+			bearing.disassemble();
+			helper.assertBlockPresent(Blocks.COMMAND_BLOCK, pos);
+			helper.assertTrue(
+				helper.getLevel().getBlockEntity(helper.absolutePos(pos)) == inTheWay,
+				"The command block lost its data to: " + name
+			);
+			helper.assertValueEqual(takeDrops(helper, Items.APPLE), 3, "apples dropped from: " + name);
+			helper.setBlock(pos, Blocks.AIR);
+			helper.setBlock(CENTER.above(), Blocks.AIR);
+			helper.setBlock(CENTER, Blocks.AIR);
+		}
+		helper.succeed();
+	}
+
+	/** Takes away what lies around, and says how many of an item that were. */
+	private static int takeDrops(CreateGameTestHelper helper, Item item) {
+		int count = 0;
+		for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(CENTER)).inflate(4))) {
+			count += countIn(entity.getItem(), item);
+			entity.discard();
+		}
+		return count;
+	}
+
+	// How many there are in a stack, or in what the block it's of holds.
+	private static int countIn(ItemStack stack, Item item) {
+		if (stack.is(item)) {
+			return stack.getCount();
+		}
+		int count = 0;
+		for (ItemStack stored : stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().toList()) {
+			count += countIn(stored, item);
+		}
+		ToolboxInventory toolbox = stack.get(AllDataComponents.TOOLBOX_INVENTORY);
+		return toolbox == null ? count : count + toolbox.countItem(item);
+	}
+
+	@GameTest
+	public static void vaultsKeepTheRestWithoutOnePart(CreateGameTestHelper helper) {
+		BlockState vault = AllBlocks.ITEM_VAULT.defaultBlockState().setValue(ItemVaultBlock.HORIZONTAL_AXIS, Direction.Axis.X);
+		BlockPos first = new BlockPos(1, 2, 1);
+		BlockPos second = new BlockPos(1, 2, 5);
+		for (BlockPos bearing : List.of(first, second)) {
+			for (int x = 0; x < 2; x++) {
+				helper.setBlock(bearing.offset(x, 2, 0), vault);
+			}
+		}
+		helper.runAfterDelay(5, () -> {
+			for (BlockPos bearing : List.of(first, second)) {
+				BlockPos pos = bearing.above(2);
+				helper.getBlockEntity(AllBlockEntityTypes.ITEM_VAULT, pos).getInventoryOfBlock().setItem(0, new ItemStack(Items.APPLE, 3));
+				helper.getBlockEntity(AllBlockEntityTypes.ITEM_VAULT, pos.east()).getInventoryOfBlock().setItem(0, new ItemStack(Items.APPLE, 3));
+				MechanicalBearingBlockEntity assembled = assemble(helper, bearing);
+				helper.assertBlockPresent(Blocks.AIR, pos.east());
+				helper.setBlock(bearing == first ? pos : pos.east(), Blocks.BEDROCK);
+				assembled.disassemble();
+			}
+			helper.assertValueEqual(takeDrops(helper, Items.APPLE), 6, "apples from the parts that weren't placed");
+		});
+		helper.runAfterDelay(10, () -> {
+			helper.assertValueEqual(helper.itemStorageAt(first.offset(1, 2, 0)).countItem(Items.APPLE), 3, "apples in the vault without its first block");
+			helper.assertValueEqual(helper.itemStorageAt(second.above(2)).countItem(Items.APPLE), 3, "apples in the vault without its last block");
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public static void savedStorageIsOnlySoBig(CreateGameTestHelper helper) {
+		for (String type : List.of("simple", "chest", "dispenser", "vault", "fallback")) {
+			MountedItemStorage storage = MountedItemStorage.CODEC.parse(
+				helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE),
+				parse("{type:\"create:" + type + "\",value:{size:1000000,items:{\"0\":{id:\"minecraft:apple\",count:3}}}}")
+			).getOrThrow();
+			helper.assertValueEqual(storage.getContainerSize(), 2048, "slots of: " + type);
+			helper.assertValueEqual(storage.countItem(Items.APPLE), 3, "apples in: " + type);
+		}
+		helper.succeed();
 	}
 
 	// trains
