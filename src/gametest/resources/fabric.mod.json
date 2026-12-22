@@ -14,6 +14,7 @@
       "com.zurrtum.create.gametest.tests.RegistryDump",
       "com.zurrtum.create.gametest.tests.TestBehaviour",
       "com.zurrtum.create.gametest.tests.TestContraptions",
+      "com.zurrtum.create.gametest.tests.TestData",
       "com.zurrtum.create.gametest.tests.TestFluids",
       "com.zurrtum.create.gametest.tests.TestItems",
       "com.zurrtum.create.gametest.tests.TestMisc",

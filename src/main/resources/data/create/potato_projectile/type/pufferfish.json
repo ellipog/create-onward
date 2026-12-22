@@ -5,46 +5,30 @@
   "on_entity_hit": {
     "type": "create:food_effects",
     "food_property": {
-      "effects": [
+      "on_consume_effects": [
         {
-          "effect": {
-            "amplifier": 1,
-            "duration": 1200,
-            "id": "minecraft:poison",
-            "neoforge:cures": [
-              "protected_by_totem",
-              "milk",
-              "honey"
-            ],
-            "show_icon": true
-          }
-        },
-        {
-          "effect": {
-            "amplifier": 2,
-            "duration": 300,
-            "id": "minecraft:hunger",
-            "neoforge:cures": [
-              "protected_by_totem",
-              "milk"
-            ],
-            "show_icon": true
-          }
-        },
-        {
-          "effect": {
-            "duration": 300,
-            "id": "minecraft:nausea",
-            "neoforge:cures": [
-              "protected_by_totem",
-              "milk"
-            ],
-            "show_icon": true
-          }
+          "type": "minecraft:apply_effects",
+          "effects": [
+            {
+              "id": "minecraft:poison",
+              "amplifier": 1,
+              "duration": 1200,
+              "show_icon": true
+            },
+            {
+              "id": "minecraft:hunger",
+              "amplifier": 2,
+              "duration": 300,
+              "show_icon": true
+            },
+            {
+              "id": "minecraft:nausea",
+              "duration": 300,
+              "show_icon": true
+            }
+          ]
         }
-      ],
-      "nutrition": 1,
-      "saturation": 0.2
+      ]
     },
     "recoverable": false
   },
