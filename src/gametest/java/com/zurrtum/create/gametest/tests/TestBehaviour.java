@@ -21,12 +21,15 @@ import com.zurrtum.create.content.kinetics.deployer.DeployerBlock;
 import com.zurrtum.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.zurrtum.create.content.kinetics.simpleRelays.ShaftBlock;
 import com.zurrtum.create.content.logistics.itemHatch.ItemHatchBlock;
+import com.zurrtum.create.content.logistics.vault.ItemVaultBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.zurrtum.create.foundation.item.ItemHelper;
 import com.zurrtum.create.foundation.utility.BlockHelper;
 import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
 import com.zurrtum.create.impl.registry.TagProviderImpl;
+import com.zurrtum.create.infrastructure.items.CombinedInvWrapper;
 
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -44,7 +47,9 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -429,6 +434,40 @@ public class TestBehaviour extends CreateGameTests {
 			InteractionHand.MAIN_HAND,
 			hit(helper, relative, face)
 		);
+	}
+
+	// What's taken in an exact amount comes out of each part it was counted in.
+	@GameTest(maxTicks = FIVE_SECONDS)
+	public static void exactAmountsAreTakenOnce(CreateGameTestHelper helper) {
+		BlockPos vault = new BlockPos(2, 2, 3);
+		for (int i = 0; i < 3; i++) {
+			helper.setBlock(vault.east(i), AllBlocks.ITEM_VAULT.defaultBlockState().setValue(ItemVaultBlock.HORIZONTAL_AXIS, Direction.Axis.X));
+		}
+		helper.runAfterDelay(10, () -> {
+			Container inventory = ItemHelper.getInventory(helper.getLevel(), helper.absolutePos(vault), null);
+			int part = inventory.getContainerSize() / 3;
+			takeSixtyFour(helper, inventory, part, part * 2);
+			takeSixtyFour(helper, new CombinedInvWrapper(new SimpleContainer(2), new SimpleContainer(2), new SimpleContainer(2)), 2, 4);
+			helper.succeed();
+		});
+	}
+
+	private static void takeSixtyFour(CreateGameTestHelper helper, Container inventory, int second, int third) {
+		inventory.setItem(second, new ItemStack(Items.DIAMOND, 40));
+		inventory.setItem(third, new ItemStack(Items.DIAMOND, 40));
+		ItemStack taken = inventory.preciseExtract(stack -> stack.is(Items.DIAMOND), 64);
+		helper.assertValueEqual(taken.getCount(), 64, "diamonds taken");
+		helper.assertValueEqual(inventory.countItem(Items.DIAMOND), 16, "diamonds left");
+		helper.assertTrue(inventory.preciseExtract(stack -> stack.is(Items.DIAMOND), 64).isEmpty(), "Too few were taken");
+		helper.assertValueEqual(inventory.countItem(Items.DIAMOND), 16, "diamonds left");
+		inventory.clearContent();
+		inventory.setItem(0, new ItemStack(Items.DIAMOND, 40));
+		inventory.setItem(second, new ItemStack(Items.DIAMOND, 40));
+		inventory.setItem(third, new ItemStack(Items.DIAMOND, 40));
+		taken = inventory.extract(stack -> stack.is(Items.DIAMOND), 64);
+		helper.assertValueEqual(taken.getCount(), 64, "diamonds taken");
+		helper.assertValueEqual(inventory.countItem(Items.DIAMOND), 56, "diamonds left");
+		inventory.clearContent();
 	}
 
 	private static BlockHitResult hit(CreateGameTestHelper helper, BlockPos relative, Direction face) {

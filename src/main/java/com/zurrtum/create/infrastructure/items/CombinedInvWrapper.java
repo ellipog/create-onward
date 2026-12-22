@@ -219,12 +219,12 @@ public class CombinedInvWrapper implements SidedItemInventory {
                 markInventoryDirty();
                 return findStack;
             }
+            int[] extracts = new int[size];
+            extracts[i] = count;
             i++;
             if (i == size) {
                 break;
             }
-            int[] extracts = new int[size];
-            extracts[i] = count;
             int remaining = maxAmount - count;
             for (; i < size; i++) {
                 int extract = itemHandler[i].count(findStack, remaining, side);

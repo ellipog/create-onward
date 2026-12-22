@@ -651,6 +651,7 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
                     return findStack;
                 }
                 int remaining = maxAmount - extract;
+                findStack.setCount(remaining);
                 for (; i < size; i++) {
                     extract = itemHandler[i].extract(findStack);
                     if (remaining == extract) {
@@ -686,6 +687,7 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
                     incrementVersion();
                     return findStack;
                 }
+                int first = i;
                 i++;
                 if (i == size) {
                     break;
@@ -702,8 +704,8 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
                         remaining -= extract;
                         continue;
                     }
-                    itemHandler[0].extract(findStack);
-                    for (int j = 1; j <= i; j++) {
+                    itemHandler[first].extract(findStack);
+                    for (int j = first + 1; j <= i; j++) {
                         extract = extracts[j];
                         if (extract == 0) {
                             continue;

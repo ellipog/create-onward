@@ -223,7 +223,7 @@ public class EjectorBlockEntity extends KineticBlockEntity {
                 if (remainder != null) {
                     if (remainder.isEmpty()) {
                         iterator.remove();
-                    } else if (!ItemStack.isSameItem(remainder, stack)) {
+                    } else if (remainder.getCount() != stack.getCount()) {
                         transportedItemStack.stack = remainder;
                     }
                 }
