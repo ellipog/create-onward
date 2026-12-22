@@ -39,7 +39,10 @@ public class CreateCodecs {
         }, String::valueOf
     );
 
-    public static final Codec<ItemStackHandler> ITEM_STACK_HANDLER = Codec.lazyInitialized(() -> ItemSlots.CODEC.xmap(slots -> slots.toHandler(ItemStackHandler::new),
+    // As many as a vault can be set to have. The size can come from an item, and then it can be anything.
+    private static final int MAX_SLOTS = 2048;
+    public static final Codec<ItemStackHandler> ITEM_STACK_HANDLER = Codec.lazyInitialized(() -> ItemSlots.CODEC.xmap(
+        slots -> slots.toHandler(size -> new ItemStackHandler(Math.min(size, MAX_SLOTS))),
         ItemSlots::fromHandler
     ));
 
