@@ -309,6 +309,8 @@ public class DeployerMovementBehaviour extends MovementBehaviour {
         }
         ItemStack stack = player.cast().getMainHandItem();
         if (stack.isEmpty()) {
+            // What it held before would be in its hand again once this is loaded
+            context.data.remove("HeldItem");
             return;
         }
         RegistryOps<Tag> ops = context.world.registryAccess().createSerializationContext(NbtOps.INSTANCE);
@@ -316,7 +318,7 @@ public class DeployerMovementBehaviour extends MovementBehaviour {
     }
 
     @Nullable
-    private DeployerPlayer getPlayer(MovementContext context) {
+    static DeployerPlayer getPlayer(MovementContext context) {
         if (!(context.temporaryData instanceof DeployerPlayer) && context.world instanceof ServerLevel) {
             RegistryAccess registryManager = context.world.registryAccess();
             UUID owner = context.blockEntityData.read("Owner", UUIDUtil.CODEC).orElse(null);
