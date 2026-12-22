@@ -56,6 +56,8 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.content.trains.station.GlobalPackagePort;
+import com.zurrtum.create.content.trains.station.GlobalStation;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
 import com.zurrtum.create.foundation.gui.menu.MenuProvider;
 import com.zurrtum.create.gametest.CreateGameTestHelper;
@@ -102,7 +104,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -964,6 +968,79 @@ public class TestLostItems extends CreateGameTests {
 			.thenSucceed();
 	}
 
+	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
+	public static void postboxHasItsMailOnceItLoads(CreateGameTestHelper helper) {
+		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
+		BlockPos box = new BlockPos(6, 2, 5);
+		BlockPos below = box.below();
+		postbox(helper, box, new BlockPos(-2, -1, 0), "shed", box(Items.STICK, 3, "shed"));
+		// With a signal it does nothing by itself
+		helper.setBlock(below.north(), Blocks.REDSTONE_BLOCK);
+		helper.setBlock(below, Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.ENABLED, false));
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(port(helper, line, box) != null, "The station doesn't know the postbox"))
+			.thenExecute(() -> {
+				PostboxBlockEntity postbox = loadedAfterMail(helper, line, box);
+				HopperBlockEntity hopper = (HopperBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(below));
+				HopperBlockEntity.suckInItems(helper.getLevel(), hopper);
+				helper.assertValueEqual(inBoxes(hopper, Items.STICK), 3, "sticks in the hopper");
+				ItemStack left = HopperBlockEntity.addItem(null, postbox.inventory, box(Items.FLINT, 4, "elsewhere"), Direction.DOWN);
+				helper.assertTrue(left.isEmpty(), "The hopper can't put its package in");
+			})
+			.thenExecuteAfter(25, () -> {
+				Container mail = helper.getBlockEntity(AllBlockEntityTypes.PACKAGE_POSTBOX, box).inventory;
+				Container known = port(helper, line, box).offlineBuffer;
+				for (Container container : List.of(mail, known)) {
+					String place = container == mail ? " in the postbox" : " the station knows of";
+					helper.assertValueEqual(inBoxes(container, Items.STICK), 0, "sticks" + place);
+					helper.assertValueEqual(inBoxes(container, Items.APPLE), 2, "apples" + place);
+					helper.assertValueEqual(inBoxes(container, Items.FLINT), 4, "flint" + place);
+				}
+			})
+			.thenSucceed();
+	}
+
+	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
+	public static void postboxDropsItsMailOnceItLoads(CreateGameTestHelper helper) {
+		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
+		BlockPos box = new BlockPos(6, 1, 5);
+		postbox(helper, box, new BlockPos(-2, 0, 0), "shed", box(Items.STICK, 3, "shed"));
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(port(helper, line, box) != null, "The station doesn't know the postbox"))
+			.thenExecute(() -> {
+				GlobalStation station = line.start.getStation();
+				loadedAfterMail(helper, line, box);
+				// The station's block is there, but it doesn't know its place on the track yet
+				unload(helper, line.start);
+				helper.destroyBlock(box);
+				helper.assertValueEqual(lyingAround(helper, Items.STICK), 3, "sticks from the postbox");
+				helper.assertValueEqual(lyingAround(helper, Items.APPLE), 2, "apples from the postbox");
+				helper.assertTrue(station.connectedPorts.isEmpty(), "The station still has what was dropped");
+			})
+			.thenSucceed();
+	}
+
+	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
+	public static void postboxWithoutItsStationStaysOpen(CreateGameTestHelper helper) {
+		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
+		BlockPos box = new BlockPos(6, 1, 5);
+		postbox(helper, box, new BlockPos(-2, 0, 0), "shed", box(Items.STICK, 3, "shed"));
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(port(helper, line, box) != null, "The station doesn't know the postbox"))
+			.thenExecute(() -> {
+				helper.getLevel().destroyBlock(line.start.getBlockPos(), false);
+				PostboxBlockEntity postbox = loaded(helper, unload(helper, helper.getBlockEntity(AllBlockEntityTypes.PACKAGE_POSTBOX, box)));
+				helper.assertValueEqual(inBoxes(postbox.inventory, Items.STICK), 3, "sticks in the postbox");
+				ItemStack left = HopperBlockEntity.addItem(null, postbox.inventory, box(Items.FLINT, 4, "elsewhere"), Direction.DOWN);
+				helper.assertTrue(left.isEmpty(), "The hopper can't put its package in");
+			})
+			.thenExecuteAfter(25, () -> {
+				Container mail = helper.getBlockEntity(AllBlockEntityTypes.PACKAGE_POSTBOX, box).inventory;
+				helper.assertValueEqual(inBoxes(mail, Items.FLINT), 4, "flint in the postbox");
+			})
+			.thenSucceed();
+	}
+
 	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = THIRTY_SECONDS, skyAccess = true)
 	public static void ridersOfRidersComeBackWithTheTrain(CreateGameTestHelper helper) {
 		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
@@ -1108,6 +1185,29 @@ public class TestLostItems extends CreateGameTests {
 		bearing.assemble();
 		helper.assertTrue(bearing.getMovedContraption() != null, "Nothing was assembled");
 		return bearing;
+	}
+
+	/** The postbox as it is when its chunk loads, before it ticks. A train left apples while it wasn't loaded. */
+	private static PostboxBlockEntity loadedAfterMail(CreateGameTestHelper helper, TrainLine line, BlockPos pos) {
+		BlockEntity saved = unload(helper, helper.getBlockEntity(AllBlockEntityTypes.PACKAGE_POSTBOX, pos));
+		GlobalPackagePort port = port(helper, line, pos);
+		port.offlineBuffer.insert(box(Items.APPLE, 2, "shed"));
+		port.mailMoved(null);
+		return loaded(helper, saved);
+	}
+
+	/** Takes it out of the world as its chunk does. Gives what is loaded from what was saved. */
+	private static BlockEntity unload(CreateGameTestHelper helper, SmartBlockEntity be) {
+		ServerLevel level = helper.getLevel();
+		CompoundTag saved = be.saveWithFullMetadata(level.registryAccess());
+		be.onChunkUnloaded();
+		level.removeBlockEntity(be.getBlockPos());
+		return BlockEntity.loadStatic(be.getBlockPos(), be.getBlockState(), saved, level.registryAccess());
+	}
+
+	private static PostboxBlockEntity loaded(CreateGameTestHelper helper, BlockEntity saved) {
+		helper.getLevel().setBlockEntity(saved);
+		return (PostboxBlockEntity) saved;
 	}
 
 	private static void postbox(CreateGameTestHelper helper, BlockPos pos, BlockPos station, String address, ItemStack mail) {
