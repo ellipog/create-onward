@@ -27,6 +27,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -506,6 +507,7 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 
     public void discardPlayer() {
         if (player == null) {
+            dropDeferredInventory();
             return;
         }
         ServerPlayer serverPlayer = player.cast();
@@ -520,6 +522,25 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
         }
         serverPlayer.discard();
         player = null;
+    }
+
+    // What the player would have got in the first tick
+    private void dropDeferredInventory() {
+        if (deferredInventoryList == null || level.isClientSide()) {
+            return;
+        }
+        try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(problemPath(), LOGGER)) {
+            TagValueInput.create(logging, level.registryAccess(), deferredInventoryList)
+                .listOrEmpty("Inventory", ItemStackWithSlot.CODEC)
+                .forEach(item -> drop(item.stack()));
+        }
+        overflowItems.forEach(this::drop);
+        deferredInventoryList = null;
+        overflowItems.clear();
+    }
+
+    private void drop(ItemStack stack) {
+        Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), stack);
     }
 
     @Override

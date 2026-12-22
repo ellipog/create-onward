@@ -76,6 +76,9 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IMultiBloc
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState oldState) {
         super.preRemoveSideEffects(pos, oldState);
+        if (level.getBlockEntity(pos) != this) {
+            return; // it was never placed
+        }
         level.removeBlockEntity(pos);
         ConnectivityHandler.splitMulti(this);
     }

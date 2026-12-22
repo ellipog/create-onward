@@ -1173,6 +1173,7 @@ public abstract class Contraption {
         boolean shouldDropBlocks = !AllConfigs.server().kinetics.noDropWhenContraptionReplaceBlocks.get();
 
         translateMultiblockControllers(transform);
+        separateIncompleteMultiblocks(world, transform);
 
         for (boolean nonBrittles : Iterate.trueAndFalse) {
             for (StructureBlockInfo block : blocks.values()) {
@@ -1201,16 +1202,12 @@ public abstract class Contraption {
                     }
                 }
 
-                BlockState blockState = world.getBlockState(targetPos);
-                if (blockState.getDestroySpeed(world, targetPos) == -1 || state.getCollisionShape(world, targetPos)
-                    .isEmpty() && !blockState.getCollisionShape(world, targetPos).isEmpty()) {
-                    if (targetPos.getY() == world.getMinY()) {
-                        targetPos = targetPos.above();
+                if (!hasRoomFor(world, targetPos, state)) {
+                    if (targetPos.getY() <= world.getMinY()) {
+                        targetPos = targetPos.atY(world.getMinY() + 1);
                     }
                     world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, targetPos, Block.getId(state));
-                    if (shouldDropBlocks) {
-                        Block.dropResources(state, world, targetPos, null);
-                    }
+                    dropBlock(world, targetPos, state, block, shouldDropBlocks);
                     continue;
                 }
                 if (state.getBlock() instanceof SimpleWaterloggedBlock && state.hasProperty(BlockStateProperties.WATERLOGGED)) {
@@ -1240,39 +1237,8 @@ public abstract class Contraption {
 
                 BlockEntity blockEntity = world.getBlockEntity(targetPos);
 
-                CompoundTag tag = block.nbt();
-
-                // Temporary fix: Calling load(CompoundTag tag) on a Sculk sensor causes it to not react to vibrations.
-                if (state.is(Blocks.SCULK_SENSOR) || state.is(Blocks.SCULK_SHRIEKER)) {
-                    tag = null;
-                }
-
                 if (blockEntity != null) {
-                    tag = NBTProcessors.process(state, blockEntity, tag, false);
-                }
-                if (blockEntity != null && tag != null) {
-                    tag.putInt("x", targetPos.getX());
-                    tag.putInt("y", targetPos.getY());
-                    tag.putInt("z", targetPos.getZ());
-
-                    if (verticalRotation && blockEntity instanceof PulleyBlockEntity) {
-                        tag.remove("Offset");
-                        tag.remove("InitialOffset");
-                    }
-
-                    if (blockEntity instanceof IMultiBlockEntityContainer) {
-                        if (tag.contains("LastKnownPos") || capturedMultiblocks.isEmpty()) {
-                            tag.store("LastKnownPos", BlockPos.CODEC, BlockPos.ZERO.below(Integer.MAX_VALUE - 1));
-                            tag.remove("Controller");
-                        }
-                    }
-
-                    try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(
-                        blockEntity.problemPath(),
-                        LOGGER
-                    )) {
-                        blockEntity.loadWithComponents(TagValueInput.create(logging, world.registryAccess(), tag));
-                    }
+                    loadBlockEntity(world, targetPos, state, block, blockEntity, verticalRotation);
                 }
 
                 storage.unmount(world, block, targetPos, blockEntity);
@@ -1307,6 +1273,87 @@ public abstract class Contraption {
                 world.addFreshEntity(new SuperGlueEntity(world, box));
             }
         }
+    }
+
+    private static boolean hasRoomFor(Level world, BlockPos pos, BlockState state) {
+        if (world.isOutsideBuildHeight(pos)) {
+            return false;
+        }
+        BlockState there = world.getBlockState(pos);
+        return there.getDestroySpeed(world, pos) != -1 &&
+            (!state.getCollisionShape(world, pos).isEmpty() || there.getCollisionShape(world, pos).isEmpty());
+    }
+
+    private void loadBlockEntity(
+        Level world,
+        BlockPos pos,
+        BlockState state,
+        StructureBlockInfo block,
+        BlockEntity blockEntity,
+        boolean verticalRotation
+    ) {
+        CompoundTag tag = block.nbt();
+
+        // Temporary fix: Calling load(CompoundTag tag) on a Sculk sensor causes it to not react to vibrations.
+        if (state.is(Blocks.SCULK_SENSOR) || state.is(Blocks.SCULK_SHRIEKER)) {
+            tag = null;
+        }
+
+        tag = NBTProcessors.process(state, blockEntity, tag, false);
+        if (tag == null) {
+            return;
+        }
+        tag.putInt("x", pos.getX());
+        tag.putInt("y", pos.getY());
+        tag.putInt("z", pos.getZ());
+
+        if (verticalRotation && blockEntity instanceof PulleyBlockEntity) {
+            tag.remove("Offset");
+            tag.remove("InitialOffset");
+        }
+
+        if (blockEntity instanceof IMultiBlockEntityContainer) {
+            if (tag.contains("LastKnownPos") || capturedMultiblocks.isEmpty()) {
+                tag.store("LastKnownPos", BlockPos.CODEC, BlockPos.ZERO.below(Integer.MAX_VALUE - 1));
+                tag.remove("Controller");
+            }
+        }
+
+        try (ProblemReporter.ScopedCollector logging = new ProblemReporter.ScopedCollector(
+            blockEntity.problemPath(),
+            LOGGER
+        )) {
+            blockEntity.loadWithComponents(TagValueInput.create(logging, world.registryAccess(), tag));
+        }
+    }
+
+    // Drops what breaking the block would have dropped, had it been placed
+    private void dropBlock(Level world, BlockPos pos, BlockState state, StructureBlockInfo block, boolean dropItem) {
+        BlockEntity blockEntity = null;
+        if (!world.isClientSide() && state.getBlock() instanceof EntityBlock entityBlock) {
+            blockEntity = entityBlock.newBlockEntity(pos, state);
+        }
+        if (blockEntity != null) {
+            blockEntity.setLevel(world);
+            loadBlockEntity(world, pos, state, block, blockEntity, false);
+            storage.unmount(world, block, pos, blockEntity);
+        }
+        if (dropItem) {
+            Block.dropResources(state, world, pos, blockEntity);
+        }
+        if (blockEntity != null) {
+            blockEntity.preRemoveSideEffects(pos, state);
+        }
+    }
+
+    // The parts of a tank or vault that can be placed don't make up the whole any more
+    private void separateIncompleteMultiblocks(Level world, StructureTransform transform) {
+        capturedMultiblocks.asMap().values().forEach(parts -> {
+            if (parts.stream().anyMatch(info -> !hasRoomFor(world, transform.apply(info.pos()), transform.apply(info.state())))) {
+                parts.forEach(info -> info.nbt()
+                    .store("LastKnownPos", BlockPos.CODEC, BlockPos.ZERO.below(Integer.MAX_VALUE - 1)));
+            }
+        });
     }
 
     protected void translateMultiblockControllers(StructureTransform transform) {

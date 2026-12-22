@@ -60,6 +60,9 @@ public class ItemVaultBlockEntity extends SmartBlockEntity implements IMultiBloc
     public void preRemoveSideEffects(BlockPos pos, BlockState oldState) {
         super.preRemoveSideEffects(pos, oldState);
         Containers.dropContents(level, pos, inventory);
+        if (level.getBlockEntity(pos) != this) {
+            return; // it was never placed
+        }
         level.removeBlockEntity(pos);
         ConnectivityHandler.splitMulti(this);
     }
