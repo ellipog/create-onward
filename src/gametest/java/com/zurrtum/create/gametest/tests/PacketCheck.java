@@ -12,6 +12,7 @@ import net.minecraft.network.VarInt;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -80,6 +81,9 @@ public class PacketCheck extends CreateGameTests {
 		String script = file.getFileName().toString();
 		ByteBuffer in = ByteBuffer.wrap(Files.readAllBytes(file)).order(ByteOrder.LITTLE_ENDIAN);
 		Map<Integer, EntityType<?>> entities = new HashMap<>();
+		// What came for an entity before it did, which a client passes over. A player isn't told that they came
+		// themselves, so what's left at the end is theirs.
+		Map<Integer, List<SynchedEntityData.DataValue<?>>> early = new HashMap<>();
 		while (in.hasRemaining()) {
 			byte[] record = new byte[in.getInt()];
 			in.get(record);
@@ -110,23 +114,44 @@ public class PacketCheck extends CreateGameTests {
 			read.merge(name, 1, Integer::sum);
 			if (packet instanceof ClientboundAddEntityPacket added) {
 				entities.put(added.getId(), added.getType());
-			} else if (packet instanceof ClientboundSetEntityDataPacket data) {
-				// A player isn't told that they came themselves.
-				EntityType<?> type = entities.getOrDefault(data.id(), EntityTypes.PLAYER);
-				SynchedEntityData.DataItem<?>[] known = slotsOf(helper, type);
-				for (SynchedEntityData.DataValue<?> value : data.packedItems()) {
-					String where = name + " " + BuiltInRegistries.ENTITY_TYPE.getKey(type) + " slot " + value.id();
-					if (value.id() >= known.length) {
-						wrong(script, where, "no such slot");
-					} else if (known[value.id()].getAccessor().serializer() != value.serializer()) {
-						wrong(
-							script,
-							where,
-							"serializer " + EntityDataSerializers.getSerializedId(value.serializer()) + ", not " + EntityDataSerializers.getSerializedId(known[value.id()].getAccessor()
-								.serializer())
-						);
-					}
+				List<SynchedEntityData.DataValue<?>> before = early.remove(added.getId());
+				if (before != null) {
+					checkData(helper, script, added.getType(), before);
 				}
+			} else if (packet instanceof ClientboundRemoveEntitiesPacket removed) {
+				removed.entityIds().forEach((int id) -> entities.remove(id));
+			} else if (packet instanceof ClientboundSetEntityDataPacket data) {
+				EntityType<?> type = entities.get(data.id());
+				if (type == null) {
+					early.computeIfAbsent(data.id(), id -> new ArrayList<>()).addAll(data.packedItems());
+				} else {
+					checkData(helper, script, type, data.packedItems());
+				}
+			}
+		}
+		for (List<SynchedEntityData.DataValue<?>> values : early.values()) {
+			checkData(helper, script, EntityTypes.PLAYER, values);
+		}
+	}
+
+	private void checkData(
+		CreateGameTestHelper helper,
+		String script,
+		EntityType<?> type,
+		List<SynchedEntityData.DataValue<?>> values
+	) throws ReflectiveOperationException {
+		SynchedEntityData.DataItem<?>[] known = slotsOf(helper, type);
+		for (SynchedEntityData.DataValue<?> value : values) {
+			String where = "set_entity_data " + BuiltInRegistries.ENTITY_TYPE.getKey(type) + " slot " + value.id();
+			if (value.id() >= known.length) {
+				wrong(script, where, "no such slot");
+			} else if (known[value.id()].getAccessor().serializer() != value.serializer()) {
+				wrong(
+					script,
+					where,
+					"serializer " + EntityDataSerializers.getSerializedId(value.serializer()) + ", not " + EntityDataSerializers.getSerializedId(known[value.id()].getAccessor()
+						.serializer())
+				);
 			}
 		}
 	}
