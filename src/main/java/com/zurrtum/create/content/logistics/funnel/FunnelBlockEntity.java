@@ -40,6 +40,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class FunnelBlockEntity extends SmartBlockEntity implements Clearable {
 
@@ -232,20 +233,28 @@ public class FunnelBlockEntity extends SmartBlockEntity implements Clearable {
         int amountToExtract = getAmountToExtract();
         ExtractionCountMode mode = getModeToExtract();
         MutableBoolean deniedByInsertion = new MutableBoolean(false);
-        ItemStack stack = invManipulation.extract(
-            mode, amountToExtract, s -> {
-                ItemStack handleInsertion = inputBehaviour.handleInsertion(s, facing, true);
-                if (handleInsertion.isEmpty()) {
-                    return true;
-                }
-                deniedByInsertion.setTrue();
-                return false;
+        Predicate<ItemStack> fits = s -> {
+            ItemStack handleInsertion = inputBehaviour.handleInsertion(s, facing, true);
+            if (handleInsertion.isEmpty()) {
+                return true;
             }
-        );
-        if (stack.isEmpty()) {
+            deniedByInsertion.setTrue();
+            return false;
+        };
+        ItemStack found = invManipulation.simulate().extract(mode, amountToExtract, fits);
+        if (found.isEmpty()) {
             if (deniedByInsertion.isFalse()) {
                 invVersionTracker.awaitNewVersion(invManipulation.getInventory());
             }
+            return;
+        }
+        // Each slot's stack fits, but they may not all together
+        int amount = found.getCount() - inputBehaviour.handleInsertion(found, facing, true).getCount();
+        if (amount <= 0 || amount < found.getCount() && mode == ExtractionCountMode.EXACTLY) {
+            return;
+        }
+        ItemStack stack = invManipulation.extract(mode, amount, fits);
+        if (stack.isEmpty()) {
             return;
         }
         flap(false);
