@@ -954,8 +954,9 @@ public class Carriage {
                             return e;
                         }
                     );
-                    if (passenger != null) {
-                        sLevel.tryAddFreshEntityWithPassengers(passenger);
+                    if (passenger != null && !sLevel.tryAddFreshEntityWithPassengers(passenger)) {
+                        // Another entity has its ID, or that of a rider. It stays here until that one is gone.
+                        continue;
                     }
                 }
 
@@ -995,10 +996,19 @@ public class Carriage {
                     TagValueOutput view = TagValueOutput.createWithContext(logging, entity.registryAccess());
                     passenger.saveAsPassenger(view);
                     serialisedPassengers.put(seat, view.buildResult());
-                    passenger.discard();
+                    discardWithRiders(passenger);
                 }
             }
 
+        }
+
+        // The riders are saved with it. One that stayed would keep its ID, and then neither could come back.
+        private static void discardWithRiders(Entity passenger) {
+            for (Entity rider : passenger.getSelfAndPassengers().toList()) {
+                if (!(rider instanceof Player)) {
+                    rider.discard();
+                }
+            }
         }
 
         private void dismountPlayer(ServerLevel sLevel, ServerPlayer sp, Integer seat, boolean capture) {
@@ -1109,7 +1119,7 @@ public class Carriage {
 
             for (Entity passenger : entity.getPassengers()) {
                 if (!(passenger instanceof Player)) {
-                    passenger.discard();
+                    discardWithRiders(passenger);
                 }
             }
 
