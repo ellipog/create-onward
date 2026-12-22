@@ -10,7 +10,10 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
@@ -19,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * Joins the server {@code -PjoinServer=<host:port>} and does what the lines of {@code -PjoinScript=<file>} say. Without a server, passes and does nothing.
@@ -36,6 +40,8 @@ import java.nio.file.Path;
  * shot name                   takes a screenshot
  * block 1 -60 2               prints a block's state and its block entity's data
  * screen                      prints the open screen
+ * entity create:package       prints the nearest entity of a type: where it is and what's synced of it
+ * until 1 120 2               waits for a block to be there, and joins again where the connection's lost before
  * </pre>
  */
 public class TestJoin implements FabricClientGameTest {
@@ -46,23 +52,18 @@ public class TestJoin implements FabricClientGameTest {
 			return;
 		}
 		System.out.println("TEST TestJoin " + address);
-		context.runOnClient(client -> ConnectScreen.startConnecting(
-			new TitleScreen(),
-			client,
-			ServerAddress.parseString(address),
-			new ServerData("Server", address, ServerData.Type.OTHER),
-			false,
-			null
-		));
-		context.waitFor(client -> client.player != null && client.level != null && client.gui.screen() == null, 2400);
-		System.out.println("JOIN in the world");
+		connect(context, address);
 		try {
 			for (String line : Files.readAllLines(Path.of(System.getProperty("gearwright.joinScript")))) {
 				if (line.isBlank() || line.startsWith("#")) {
 					continue;
 				}
 				System.out.println("JOIN > " + line);
-				run(context, line, line.split(" "));
+				if (line.startsWith("until ")) {
+					until(context, address, pos(line.split(" ")));
+				} else {
+					run(context, line, line.split(" "));
+				}
 				if (context.computeOnClient(client -> client.level == null)) {
 					String why = context.computeOnClient(client -> screen(client));
 					throw new AssertionError("Lost the connection after \"" + line + "\": " + why);
@@ -73,6 +74,34 @@ public class TestJoin implements FabricClientGameTest {
 		}
 		context.runOnClient(client -> client.disconnectFromWorld(Component.empty()));
 		context.waitFor(client -> client.level == null);
+	}
+
+	private static void connect(ClientGameTestContext context, String address) {
+		context.runOnClient(client -> ConnectScreen.startConnecting(
+			new TitleScreen(),
+			client,
+			ServerAddress.parseString(address),
+			new ServerData("Server", address, ServerData.Type.OTHER),
+			false,
+			null
+		));
+		context.waitFor(client -> client.player != null && client.level != null && client.gui.screen() == null, 2400);
+		System.out.println("JOIN in the world");
+	}
+
+	private static void until(ClientGameTestContext context, String address, BlockPos pos) {
+		while (true) {
+			context.waitFor(
+				client -> client.level == null || client.player == null || !client.level.getBlockState(pos).isAir(),
+				ClientGameTestContext.NO_TIMEOUT
+			);
+			if (context.computeOnClient(client -> client.level != null && client.player != null)) {
+				return;
+			}
+			context.waitTicks(20);
+			System.out.println("JOIN LOST " + context.computeOnClient(TestJoin::screen));
+			connect(context, address);
+		}
 	}
 
 	private static void run(ClientGameTestContext context, String line, String[] words) {
@@ -119,12 +148,28 @@ public class TestJoin implements FabricClientGameTest {
 					" " + entity.saveWithoutMetadata(client.level.registryAccess())));
 			});
 			case "screen" -> System.out.println("JOIN " + context.computeOnClient(client -> screen(client)));
+			case "entity" -> System.out.println("JOIN " + context.computeOnClient(client -> entity(client, words[1])));
 			default -> throw new AssertionError("Unknown line: " + line);
 		}
 	}
 
 	private static BlockPos pos(String[] words) {
 		return new BlockPos(Integer.parseInt(words[1]), Integer.parseInt(words[2]), Integer.parseInt(words[3]));
+	}
+
+	private static String entity(Minecraft client, String type) {
+		Entity nearest = null;
+		for (Entity entity : client.level.entitiesForRendering()) {
+			if (EntityType.getKey(entity.getType()).toString().equals(type) && (nearest == null || entity.distanceToSqr(client.player) < nearest.distanceToSqr(
+				client.player))) {
+				nearest = entity;
+			}
+		}
+		if (nearest == null) {
+			return "no " + type;
+		}
+		List<SynchedEntityData.DataValue<?>> data = nearest.getEntityData().getNonDefaultValues();
+		return type + " " + nearest.position() + " rides " + nearest.getVehicle() + ", ridden by " + nearest.getPassengers() + " " + (data == null ? "" : data);
 	}
 
 	private static String screen(Minecraft client) {
