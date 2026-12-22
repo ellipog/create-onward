@@ -85,6 +85,10 @@ loom {
             source = sourceSets.clientGametest
             runDir = "build/clientGametest"
             vmArgs "-Xmx4G", "-XX:-OmitStackTraceInFastThrow", "-Dfabric.client.gametest"
+            programArgs "--width", "1280", "--height", "720"
+            if (project.hasProperty("clientTests")) {
+                vmArg "-Dgearwright.clientTests=$clientTests"
+            }
             if (project.hasProperty("graphicsBackend")) {
                 programArgs "--graphicsBackend", graphicsBackend
             }
@@ -144,12 +148,12 @@ abstract class FetchCreateAssets extends DefaultTask {
     @Input
     abstract Property<String> getCommit()
 
-    // A newer Create commit, and the files to take from it: path in Create -> path here
+    // Create's own commit, and what to take from it instead: path in Create -> path here
     @Input
-    abstract Property<String> getUpdatesCommit()
+    abstract Property<String> getCreateCommit()
 
     @Input
-    abstract MapProperty<String, String> getUpdates()
+    abstract MapProperty<String, String> getFromCreate()
 
     @OutputDirectory
     abstract DirectoryProperty getOutput()
@@ -162,36 +166,49 @@ abstract class FetchCreateAssets extends DefaultTask {
 
     @TaskAction
     void fetch() {
-        def zip = new File(temporaryDir, "create-fly.zip")
-        new URI("https://github.com/ZurrTum/Create-Fly/archive/${commit.get()}.zip").toURL().withInputStream { input ->
-            zip.withOutputStream { it << input }
-        }
-        def root = "Create-Fly-${commit.get()}/src/client/resources/"
+        def fly = download("ZurrTum/Create-Fly", commit.get())
+        def create = download("Creators-of-Create/Create", createCommit.get())
+        def flyRoot = "Create-Fly-${commit.get()}/src/client/resources/"
+        def createRoot = "Create-${createCommit.get()}/"
+        def paths = fromCreate.get()
         fs.sync {
-            from(archives.zipTree(zip)) {
-                include "${root}assets/create/**", "${root}assets/minecraft/**", "${root}assets/pack.png"
-                include "${root}holdmyitems/**", "${root}legacy_copper/**"
-                eachFile { it.path = it.path.substring(root.length()) }
-                includeEmptyDirs = false
+            from(archives.zipTree(fly)) {
+                include "${flyRoot}assets/create/**", "${flyRoot}assets/minecraft/**", "${flyRoot}assets/pack.png"
+                include "${flyRoot}holdmyitems/**", "${flyRoot}legacy_copper/**"
+                exclude paths.values().collect { "${flyRoot}${it}" }
+                eachFile { it.path = it.path.substring(flyRoot.length()) }
             }
+            from(archives.zipTree(create)) {
+                include paths.keySet().collect { "${createRoot}${it}" }
+                eachFile { file ->
+                    def path = file.path.substring(createRoot.length())
+                    def source = paths.keySet().find { path.startsWith(it) }
+                    file.path = paths[source] + path.substring(source.length())
+                }
+            }
+            includeEmptyDirs = false
             into output
         }
-        zip.delete()
-        updates.get().each { source, target ->
-            def file = output.file(target).get().asFile
-            def url = "https://raw.githubusercontent.com/Creators-of-Create/Create/${updatesCommit.get()}/${source}"
-            new URI(url).toURL().withInputStream { input ->
-                file.withOutputStream { it << input }
-            }
+        fly.delete()
+        create.delete()
+    }
+
+    private File download(String repository, String commit) {
+        def zip = new File(temporaryDir, "${commit}.zip")
+        new URI("https://github.com/${repository}/archive/${commit}.zip").toURL().withInputStream { input ->
+            zip.withOutputStream { it << input }
         }
+        return zip
     }
 }
 
 def fetchCreateAssets = tasks.register("fetchCreateAssets", FetchCreateAssets) {
     commit = project.create_assets_commit
-    updatesCommit = project.create_commit
-    updates = [
+    createCommit = project.create_commit
+    fromCreate = [
         "src/generated/resources/assets/minecraft/train_hat_info/cod.json": "assets/minecraft/train_hat_info/cod.json",
+        // Create Fly's copies of these lost the version they were saved in, so old blocks and items can't be updated
+        "src/main/resources/assets/create/ponder/": "assets/create/ponder/",
         "src/main/resources/assets/create/textures/item/incomplete_precision_mechanism.png": "assets/create/textures/item/incomplete_precision_mechanism.png",
         "src/main/resources/assets/create/textures/trims/models/armor/card_coast.png": "assets/create/textures/trims/entity/humanoid/coast.png"
     ]
