@@ -1058,8 +1058,9 @@ public class StationBlockEntity extends SmartBlockEntity implements Transformabl
             globalPackagePort = new GlobalPackagePort();
             globalPackagePort.address = ppbe.addressFilter;
             station.connectedPorts.put(ppbe.getBlockPos(), globalPackagePort);
+            globalPackagePort.saveOfflineBuffer(ppbe.inventory);
         } else {
-            globalPackagePort.restoreOfflineBuffer(ppbe.inventory);
+            globalPackagePort.restoreOfflineBuffer(ppbe);
         }
     }
 
@@ -1069,7 +1070,11 @@ public class StationBlockEntity extends SmartBlockEntity implements Transformabl
             return;
         }
 
-        station.connectedPorts.remove(ppbe.getBlockPos());
+        GlobalPackagePort globalPackagePort = station.connectedPorts.remove(ppbe.getBlockPos());
+        if (globalPackagePort != null) {
+            globalPackagePort.restoreOfflineBuffer(ppbe);
+            Create.RAILWAYS.markTracksDirty();
+        }
     }
 
 }

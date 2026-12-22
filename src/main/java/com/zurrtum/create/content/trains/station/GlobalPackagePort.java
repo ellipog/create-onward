@@ -3,8 +3,11 @@ package com.zurrtum.create.content.trains.station;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.zurrtum.create.Create;
+import com.zurrtum.create.content.logistics.packagePort.PackagePortBlockEntity;
+import com.zurrtum.create.content.logistics.packagePort.postbox.PostboxBlockEntity;
 import com.zurrtum.create.infrastructure.items.ItemStackHandler;
 import net.minecraft.world.Container;
+import org.jspecify.annotations.Nullable;
 
 public class GlobalPackagePort {
     public static final Codec<GlobalPackagePort> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -29,7 +32,7 @@ public class GlobalPackagePort {
         this.primed = primed;
     }
 
-    public void restoreOfflineBuffer(Container inventory) {
+    public void restoreOfflineBuffer(PackagePortBlockEntity ppbe) {
         if (!primed) {
             return;
         }
@@ -37,11 +40,13 @@ public class GlobalPackagePort {
         restoring = true;
 
         for (int slot = 0, size = offlineBuffer.getContainerSize(); slot < size; slot++) {
-            inventory.setItem(slot, offlineBuffer.getItem(slot));
+            ppbe.inventory.setItem(slot, offlineBuffer.getItem(slot).copy());
         }
 
         restoring = false;
         primed = false;
+        ppbe.notifyUpdate();
+        Create.RAILWAYS.markTracksDirty();
     }
 
     public void saveOfflineBuffer(Container inventory) {
@@ -57,9 +62,26 @@ public class GlobalPackagePort {
 
         // TODO: Call save method on individual slots rather than iterating
         for (int slot = 0, size = inventory.getContainerSize(); slot < size; slot++) {
-            offlineBuffer.setItem(slot, inventory.getItem(slot));
+            offlineBuffer.setItem(slot, inventory.getItem(slot).copy());
         }
 
         Create.RAILWAYS.markTracksDirty();
+    }
+
+    /**
+     * A train took packages or brought some.
+     *
+     * @param box the postbox if it's loaded, or null if they went in or out of the buffer
+     */
+    public void mailMoved(@Nullable PostboxBlockEntity box) {
+        if (box == null) {
+            primed = true;
+            Create.RAILWAYS.markTracksDirty();
+            return;
+        }
+        // The postbox only knows its station once it has ticked
+        saveOfflineBuffer(box.inventory);
+        box.setChanged();
+        box.spawnParticles();
     }
 }

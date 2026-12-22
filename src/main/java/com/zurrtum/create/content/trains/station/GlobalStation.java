@@ -173,6 +173,22 @@ public class GlobalStation extends SingleBlockEntityEdgePoint {
         MinecraftServer server = Create.SERVER;
         Level level = server.getLevel(getBlockEntityDimension());
 
+        if (level != null) {
+            connectedPorts.entrySet().removeIf(entry -> {
+                BlockPos pos = entry.getKey();
+                if (!level.isLoaded(pos)) {
+                    return false;
+                }
+                if (level.getBlockEntity(pos) instanceof PostboxBlockEntity box) {
+                    // It may be loaded without having ticked
+                    entry.getValue().restoreOfflineBuffer(box);
+                    return false;
+                }
+                Create.RAILWAYS.markTracksDirty();
+                return true;
+            });
+        }
+
         for (Carriage carriage : train.carriages) {
             Container carriageInventory = carriage.storage.getAllItems();
             if (carriageInventory == null) {
@@ -191,9 +207,10 @@ public class GlobalStation extends SingleBlockEntityEdgePoint {
                     box = ppbe;
                 }
 
+                boolean changed = false;
                 for (int slot = 0, size = postboxInventory.getContainerSize(); slot < size; slot++) {
                     ItemStack stack = postboxInventory.getItem(slot);
-                    if (PackageItem.matchAddress(stack, port.address)) {
+                    if (stack.isEmpty() || PackageItem.matchAddress(stack, port.address)) {
                         continue;
                     }
 
@@ -208,12 +225,10 @@ public class GlobalStation extends SingleBlockEntityEdgePoint {
                     } else {
                         stack.setCount(count - insert);
                     }
-                    if (box == null) {
-                        port.primed = true;
-                    } else {
-                        box.spawnParticles();
-                    }
-                    Create.RAILWAYS.markTracksDirty();
+                    changed = true;
+                }
+                if (changed) {
+                    port.mailMoved(box);
                 }
             }
 
@@ -250,12 +265,7 @@ public class GlobalStation extends SingleBlockEntityEdgePoint {
                     if (extract != insert) {
                         postboxInventory.extract(stack, insert - extract);
                     }
-                    if (box == null) {
-                        port.primed = true;
-                    } else {
-                        box.spawnParticles();
-                    }
-                    Create.RAILWAYS.markTracksDirty();
+                    port.mailMoved(box);
                     break;
                 }
             }

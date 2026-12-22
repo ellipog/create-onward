@@ -2,6 +2,7 @@ package com.zurrtum.create.content.logistics.packagePort.postbox;
 
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.Create;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.catnip.animation.LerpedFloat.Chaser;
 import com.zurrtum.create.content.logistics.packagePort.PackagePortBlockEntity;
@@ -99,6 +100,16 @@ public class PostboxBlockEntity extends PackagePortBlockEntity {
     protected void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
         sendParticles = clientPacket && view.getBooleanOr("Particles", false);
+    }
+
+    /** Not only when it's broken: a contraption that takes it has what's in it. */
+    @Override
+    public void remove() {
+        super.remove();
+        GlobalStation station = trackedGlobalStation.get();
+        if (station != null && station.connectedPorts.remove(worldPosition) != null) {
+            Create.RAILWAYS.markTracksDirty();
+        }
     }
 
     @Override
