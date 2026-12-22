@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.gametest;
 
+import com.zurrtum.create.AllPackets;
+import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
@@ -9,7 +11,9 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -22,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HexFormat;
 import java.util.List;
 
 /**
@@ -41,6 +46,7 @@ import java.util.List;
  * block 1 -60 2               prints a block's state and its block entity's data
  * screen                      prints the open screen
  * entity create:package       prints the nearest entity of a type: where it is and what's synced of it
+ * payload create:x 00{create:package}01   sends a packet of the mod's, with the number of the nearest entity of a type in it
  * until 1 120 2               waits for a block to be there, and joins again where the connection's lost before
  * </pre>
  */
@@ -147,6 +153,7 @@ public class TestJoin implements FabricClientGameTest {
 				System.out.println("JOIN " + client.level.getBlockState(pos) + (entity == null ? "" :
 					" " + entity.saveWithoutMetadata(client.level.registryAccess())));
 			});
+			case "payload" -> context.runOnClient(client -> client.player.connection.send(packet(client, words[1], words[2])));
 			case "screen" -> System.out.println("JOIN " + context.computeOnClient(client -> screen(client)));
 			case "entity" -> System.out.println("JOIN " + context.computeOnClient(client -> entity(client, words[1])));
 			default -> throw new AssertionError("Unknown line: " + line);
@@ -157,7 +164,19 @@ public class TestJoin implements FabricClientGameTest {
 		return new BlockPos(Integer.parseInt(words[1]), Integer.parseInt(words[2]), Integer.parseInt(words[3]));
 	}
 
-	private static String entity(Minecraft client, String type) {
+	private static Packet<?> packet(Minecraft client, String channel, String text) {
+		int from = text.indexOf('{');
+		String hex = text;
+		if (from >= 0) {
+			int to = text.indexOf('}');
+			hex = text.substring(0, from) + HexFormat.of().toHexDigits(nearest(client, text.substring(from + 1, to)).getId()) + text.substring(to + 1);
+		}
+		RegistryFriendlyByteBuf bytes = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(HexFormat.of().parseHex(hex)), client.level.registryAccess());
+		return AllPackets.C2S.entrySet().stream().filter(entry -> entry.getKey().id().toString().equals(channel)).findFirst().orElseThrow().getValue()
+			.decode(bytes);
+	}
+
+	private static Entity nearest(Minecraft client, String type) {
 		Entity nearest = null;
 		for (Entity entity : client.level.entitiesForRendering()) {
 			if (EntityType.getKey(entity.getType()).toString().equals(type) && (nearest == null || entity.distanceToSqr(client.player) < nearest.distanceToSqr(
@@ -165,6 +184,11 @@ public class TestJoin implements FabricClientGameTest {
 				nearest = entity;
 			}
 		}
+		return nearest;
+	}
+
+	private static String entity(Minecraft client, String type) {
+		Entity nearest = nearest(client, type);
 		if (nearest == null) {
 			return "no " + type;
 		}
