@@ -195,8 +195,8 @@ public class ServerFactoryPanelBehaviour extends ServerFilteringBehaviour implem
         if (isAddedToOtherGauge && existingState != blockEntity.getBlockState()) {
             return;
         }
-        if (!isAddedToOtherGauge) {
-            level.setBlock(newPos.pos(), blockEntity.getBlockState(), Block.UPDATE_ALL);
+        if (!canMoveTo(newPos.pos(), player)) {
+            return;
         }
 
         for (BlockPos blockPos : targetedByLinks.keySet()) {
@@ -213,6 +213,13 @@ public class ServerFactoryPanelBehaviour extends ServerFilteringBehaviour implem
             if (!blockPos.pos().closerThan(newPos.pos(), 24)) {
                 return;
             }
+        }
+
+        if (!isAddedToOtherGauge && !level.setBlock(newPos.pos(), blockEntity.getBlockState(), Block.UPDATE_ALL)) {
+            return;
+        }
+        if (!(level.getBlockEntity(newPos.pos()) instanceof FactoryPanelBlockEntity)) {
+            return;
         }
 
         // Disconnect links
@@ -277,6 +284,24 @@ public class ServerFactoryPanelBehaviour extends ServerFilteringBehaviour implem
         player.sendOverlayMessage(Component.translatable("create.factory_panel.relocated")
             .withStyle(ChatFormatting.GREEN));
         player.level().playSound(null, newPos.pos(), BlockSounds.event(player.level(), BlockSoundSets.COPPER, BlockSoundSet::breakSound), SoundSource.BLOCKS, 1.0f, 1.0f);
+    }
+
+    /**
+     * What the client checks before it offers a position, and what any placed block needs.
+     */
+    private boolean canMoveTo(BlockPos pos, ServerPlayer player) {
+        Level level = getLevel();
+        if (!level.isLoaded(pos) || !player.isWithinBlockInteractionRange(pos, 4) || !level.mayInteract(player, pos)) {
+            return false;
+        }
+        BlockState state = blockEntity.getBlockState();
+        Direction facing = FactoryPanelBlock.connectedDirection(state);
+        BlockPos diff = pos.subtract(getPos());
+        if (facing.getAxis().choose(diff.getX(), diff.getY(), diff.getZ()) != 0) {
+            return false;
+        }
+        return AllBlocks.FACTORY_GAUGE.canSurvive(state, level, pos) &&
+            !level.getBlockState(pos.relative(facing.getOpposite())).is(AllBlocks.PACKAGER);
     }
 
     private void moveToSlot(PanelSlot slot) {
