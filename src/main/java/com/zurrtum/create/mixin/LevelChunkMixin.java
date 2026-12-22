@@ -3,11 +3,14 @@ package com.zurrtum.create.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.zurrtum.create.foundation.blockEntity.QuietRemoval;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SyncedBlockEntity;
 import com.zurrtum.create.foundation.item.BlockCaches;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -39,6 +42,20 @@ public abstract class LevelChunkMixin {
     ) {
         if (cir.getReturnValue() != null) {
             BlockCaches.invalidate(getLevel(), pos);
+        }
+    }
+
+    @Inject(method = "setBlockState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunk;removeBlockEntity(Lnet/minecraft/core/BlockPos;)V", ordinal = 0))
+    private void removeQuietly(
+        BlockPos pos,
+        BlockState state,
+        int flags,
+        CallbackInfoReturnable<@Nullable BlockState> cir,
+        @Local(ordinal = 1) BlockState oldState
+    ) {
+        if ((flags & Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS) != 0 && getLevel() instanceof ServerLevel level
+            && level.getBlockEntity(pos) instanceof SmartBlockEntity blockEntity) {
+            QuietRemoval.remove(blockEntity, pos, oldState);
         }
     }
 

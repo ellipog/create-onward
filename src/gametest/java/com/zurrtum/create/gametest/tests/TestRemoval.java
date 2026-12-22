@@ -5,10 +5,13 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.decoration.bracket.BracketBlock;
 import com.zurrtum.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
+import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zurrtum.create.content.kinetics.crafter.ConnectedInputHandler;
 import com.zurrtum.create.content.kinetics.crafter.CrafterHelper;
 import com.zurrtum.create.content.kinetics.crafter.MechanicalCrafterBlock;
 import com.zurrtum.create.content.kinetics.crafter.MechanicalCrafterBlockEntity;
+import com.zurrtum.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.zurrtum.create.content.logistics.depot.DepotBehaviour;
 import com.zurrtum.create.content.logistics.tableCloth.TableClothBlock;
 import com.zurrtum.create.content.redstone.analogLever.AnalogLeverBlock;
 import com.zurrtum.create.content.redstone.analogLever.AnalogLeverBlockEntity;
@@ -26,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -121,6 +125,45 @@ public class TestRemoval extends CreateGameTests {
 			helper.getLevel().getBlockEntity(helper.absolutePos(AT)) == null,
 			"the block entity is gone"
 		);
+		helper.succeed();
+	}
+
+	// As /setblock and /fill take a block away
+	private static void takeAway(CreateGameTestHelper helper, BlockPos pos) {
+		helper.getLevel().setBlock(
+			helper.absolutePos(pos),
+			Blocks.AIR.defaultBlockState(),
+			Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS
+		);
+	}
+
+	private static FluidTankBlockEntity tank(CreateGameTestHelper helper, BlockPos pos) {
+		return helper.getBlockEntity(AllBlockEntityTypes.FLUID_TANK, pos);
+	}
+
+	@GameTest(maxTicks = 60)
+	public static void tankPartsWhereACommandTakesItsMiddle(CreateGameTestHelper helper) {
+		for (int y = 0; y < 3; y++) {
+			helper.setBlock(AT.above(y), AllBlocks.FLUID_TANK);
+		}
+		helper.runAfterDelay(10, () -> {
+			helper.assertValueEqual(tank(helper, AT).getHeight(), 3, "height of the whole tank");
+			takeAway(helper, AT.above());
+		});
+		helper.runAfterDelay(20, () -> {
+			helper.assertValueEqual(tank(helper, AT).getHeight(), 1, "height of what's below");
+			helper.assertTrue(tank(helper, AT.above(2)).isController(), "what's above is still part of the tank");
+			helper.assertValueEqual(tank(helper, AT.above(2)).getHeight(), 1, "height of what's above");
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public static void nothingDropsWhereACommandTakesADepot(CreateGameTestHelper helper) {
+		helper.setBlock(AT, AllBlocks.DEPOT);
+		helper.getBehavior(AT, DepotBehaviour.TYPE).setHeldItem(new TransportedItemStack(new ItemStack(Items.APPLE)));
+		takeAway(helper, AT);
+		helper.assertItemEntityNotPresent(Items.APPLE);
 		helper.succeed();
 	}
 

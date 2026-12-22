@@ -5,6 +5,7 @@ import com.zurrtum.create.content.equipment.armor.CardboardArmorHandler;
 import com.zurrtum.create.content.equipment.armor.DivingBootsItem;
 import com.zurrtum.create.content.equipment.toolbox.ToolboxHandler;
 import com.zurrtum.create.foundation.block.NeighborUpdateListeningBlock;
+import com.zurrtum.create.foundation.blockEntity.QuietRemoval;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -25,6 +26,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin extends Level {
@@ -44,6 +46,13 @@ public abstract class ServerLevelMixin extends Level {
             isClient,
             maxChainedNeighborUpdates
         );
+    }
+
+    @Inject(method = "addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), cancellable = true)
+    private void spawnNothingQuietly(Entity entity, CallbackInfoReturnable<Boolean> cir) {
+        if (QuietRemoval.isActive()) {
+            cir.setReturnValue(false);
+        }
     }
 
     @Inject(method = "tickNonPassenger(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;tick()V"))
