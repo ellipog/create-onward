@@ -7,7 +7,15 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "com.zurrtum.create.client.gametest.TestScreenshots"
+      "com.zurrtum.create.client.gametest.TestModels",
+      "com.zurrtum.create.client.gametest.TestScreens",
+      "com.zurrtum.create.client.gametest.TestEntities",
+      "com.zurrtum.create.client.gametest.TestHud",
+      "com.zurrtum.create.client.gametest.TestSchematics",
+      "com.zurrtum.create.client.gametest.TestWorldgen",
+      "com.zurrtum.create.client.gametest.TestPonder",
+      "com.zurrtum.create.client.gametest.TestScreenshots",
+      "com.zurrtum.create.client.gametest.ClientTest$Result"
     ]
   },
   "depends": {
