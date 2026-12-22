@@ -169,7 +169,8 @@ public class FrogportBlockEntity extends PackagePortBlockEntity {
                 if (value > 0.7 && animatedPackage != null) {
                     animatedPackage = null;
                 }
-                if (animationProgress.getValue(0) < 0.2 && value > 0.2) {
+                // A command can give one a package without a place for it
+                if (target != null && animationProgress.getValue(0) < 0.2 && value > 0.2) {
                     Vec3 v = target.getExactTargetLocation(this, level, worldPosition);
                     level.playLocalSound(v.x, v.y, v.z, BlockSounds.event(level, BlockSoundSets.CHAIN, BlockSoundSet::stepSound), SoundSource.BLOCKS, 0.25f, 1.2f, false);
                 }
@@ -238,7 +239,7 @@ public class FrogportBlockEntity extends PackagePortBlockEntity {
 
             } else {
                 sounds.catchPackage(level, worldPosition);
-                Vec3 vec = target.getExactTargetLocation(this, level, worldPosition);
+                Vec3 vec = target == null ? null : target.getExactTargetLocation(this, level, worldPosition);
                 if (vec != null) {
                     for (int i = 0; i < 5; i++) {
                         level.addParticle(
