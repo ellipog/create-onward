@@ -96,6 +96,14 @@ loom {
                 programArg "--vulkanValidation"
             }
         }
+        // Writes what the mod registers to build/registries.json
+        dumpRegistries {
+            server()
+            source = sourceSets.gametest
+            runDir = "build/gametest"
+            vmArgs "-Xmx3G", "-Dfabric-api.gametest", "-Dfabric-api.gametest.filter=gearwright-gametest:registry_dump*"
+            vmArg "-Dgearwright.dumpRegistries=${layout.buildDirectory.file("registries.json").get().asFile}"
+        }
         auditServerMixins {
             server()
             source = sourceSets.gametest
