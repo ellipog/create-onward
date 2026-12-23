@@ -2,6 +2,7 @@ package com.zurrtum.create.gametest.tests;
 
 import static com.zurrtum.create.gametest.CreateGameTestHelper.TEN_SECONDS;
 
+import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
 
@@ -10,12 +11,32 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
 
 public class TestRegressions extends CreateGameTests {
+	// A stock ticker put down with data that has no network could neither be saved nor sent to clients
+	@GameTest
+	public static void tickerWithoutNetworkKeepsItsOwn(CreateGameTestHelper helper) {
+		BlockPos pos = new BlockPos(1, 2, 1);
+		helper.setBlock(pos, AllBlocks.STOCK_TICKER);
+		BlockEntity ticker = helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+		var registries = helper.getLevel().registryAccess();
+		ticker.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, new CompoundTag()));
+		helper.assertTrue(
+			ticker.saveWithoutMetadata(registries).read("Freq", UUIDUtil.CODEC).isPresent(),
+			"The ticker has no network"
+		);
+		helper.succeed();
+	}
+
 	// https://github.com/Creators-of-Create/Create/issues/9615
 	@GameTest(structure = "create:regressions/issue9615_efficient_deployers", maxTicks = TEN_SECONDS, skyAccess = true)
 	public static void issue9615_efficientDeployers(CreateGameTestHelper helper) {

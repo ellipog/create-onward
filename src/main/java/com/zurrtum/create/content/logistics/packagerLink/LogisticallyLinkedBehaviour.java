@@ -275,7 +275,7 @@ public class LogisticallyLinkedBehaviour extends BlockEntityBehaviour<SmartBlock
     @Override
     public void read(ValueInput view, boolean clientPacket) {
         super.read(view, clientPacket);
-        freqId = view.read("Freq", UUIDUtil.CODEC).orElse(null);
+        view.read("Freq", UUIDUtil.CODEC).ifPresent(id -> freqId = id);
         redstonePower = view.getIntOr("Power", 0);
         addedGlobally = view.getBooleanOr("Added", false);
     }
