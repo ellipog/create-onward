@@ -73,8 +73,8 @@ public class ServerSidedFilteringBehaviour extends ServerFilteringBehaviour {
     @Override
     public void read(ValueInput view, boolean clientPacket) {
         view.childrenListOrEmpty("Filters").forEach(item -> {
-            Direction side = item.read("Side", Direction.CODEC).orElseThrow();
-            ServerFilteringBehaviour filter = sidedFilters.get(side);
+            // Schematics from older versions have the side as a number
+            ServerFilteringBehaviour filter = item.read("Side", Direction.CODEC).map(sidedFilters::get).orElse(null);
             if (filter != null) {
                 filter.read(item, clientPacket);
             }
