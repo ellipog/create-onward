@@ -38,6 +38,7 @@ public class PotatoProjectileRenderer extends EntityRenderer<PotatoProjectileEnt
         super.extractRenderState(entity, state, tickProgress);
         ItemStack stack = entity.getItem();
         if (stack.isEmpty()) {
+            state.item = null;
             return;
         }
         ItemStackRenderState item = state.item = new ItemStackRenderState();
@@ -60,7 +61,7 @@ public class PotatoProjectileRenderer extends EntityRenderer<PotatoProjectileEnt
         SubmitNodeCollector queue,
         CameraRenderState cameraState
     ) {
-        if (state.item.isEmpty()) {
+        if (state.item == null || state.item.isEmpty()) {
             return;
         }
         ms.pushPose();
@@ -73,7 +74,7 @@ public class PotatoProjectileRenderer extends EntityRenderer<PotatoProjectileEnt
     }
 
     public static class PotatoProjectileState extends EntityRenderState {
-        public ItemStackRenderState item;
+        public @Nullable ItemStackRenderState item;
         public float translateY;
         public PotatoProjectileRenderMode mode;
         public @Nullable PotatoProjectileTransform<PotatoProjectileRenderMode> transformer;
