@@ -113,7 +113,7 @@ public class AdvancementBehaviour extends BlockEntityBehaviour<SmartBlockEntity>
         if (playerId == null) {
             return null;
         }
-        return (ServerPlayer) getLevel().getPlayerByUUID(playerId);
+        return getLevel().getPlayerByUUID(playerId) instanceof ServerPlayer player ? player : null;
     }
 
     @Override
