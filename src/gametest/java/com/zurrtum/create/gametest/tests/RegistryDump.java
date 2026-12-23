@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.zurrtum.create.content.kinetics.belt.BeltBlock;
+import com.zurrtum.create.content.kinetics.belt.BeltShapes;
 import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -27,6 +29,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -268,7 +271,7 @@ public class RegistryDump extends CreateGameTests {
 		json.addProperty("light", state.getLightEmission());
 		json.addProperty("dampening", state.getLightDampening());
 		json.addProperty("collision", shape(() -> state.getCollisionShape(EMPTY, BlockPos.ZERO)));
-		askers.forEach((name, entity) -> json.addProperty("collision_" + name, shape(() -> state.getCollisionShape(EMPTY, BlockPos.ZERO, CollisionContext.of(entity)))));
+		askers.forEach((name, entity) -> json.addProperty("collision_" + name, shape(() -> collision(state, entity))));
 		json.addProperty("outline", shape(() -> state.getShape(EMPTY, BlockPos.ZERO)));
 		json.addProperty("occlusion", shape(state::getOcclusionShape));
 		json.addProperty("support", shape(() -> state.getBlockSupportShape(EMPTY, BlockPos.ZERO)));
@@ -303,6 +306,14 @@ public class RegistryDump extends CreateGameTests {
 		flag(flags, "pathfindable", () -> state.isPathfindable(PathComputationType.LAND));
 		json.addProperty("flags", flags.toString());
 		return json;
+	}
+
+	/** A belt asks its controller who rides it. A player's client keeps the lower shape until they do, so theirs is that one. */
+	private static VoxelShape collision(BlockState state, Entity entity) {
+		if (entity instanceof Player && state.getBlock() instanceof BeltBlock) {
+			return BeltShapes.getCollisionShape(state);
+		}
+		return state.getCollisionShape(EMPTY, BlockPos.ZERO, CollisionContext.of(entity));
 	}
 
 	/** One of each kind that some block's collision differs for, above the block. */
