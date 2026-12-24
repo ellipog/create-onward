@@ -1,23 +1,61 @@
-# Gearwright
+# Unofficial port of Create
 
-An unofficial port of [Create](https://github.com/Creators-of-Create/Create) to Fabric for Minecraft 26.4.1, for local
-testing. The Create team doesn't make or support it, so don't report problems with it to them.
+[Create](https://github.com/Creators-of-Create/Create) 6.0.9 on Fabric for Minecraft 26.4.1, with the fixes made in Create
+up to the commit in `create_commit` in `gradle.properties`. The Create team doesn't make or support it, so don't report
+problems with it to them.
 
-It starts from [Create Fly](https://github.com/ZurrTum/Create-Fly) 26.3 (Create 6.0.9) and adds the fixes made in Create
-up to the commit in `create_commit` in `gradle.properties`. Flywheel, Vanillin and Ponder are included. Fabric API isn't
-needed.
+It starts from [Create Fly](https://github.com/ZurrTum/Create-Fly) 26.3. Flywheel, Vanillin and Ponder are included.
+Fabric API isn't needed.
 
-Create's textures, models, sounds and translations are All Rights Reserved. They aren't in this repository: the build
-downloads them from the Create Fly and Create repositories into `create-assets/`, which Git ignores. Don't distribute a
-jar built from this project.
+## Install
 
-## Build
+There's no jar to download. Create's textures, models, sounds and translations are All Rights Reserved, so they aren't in
+this repository. You build the mod yourself, and the build downloads them from the Create Fly and Create repositories.
 
-Java 25 is needed.
+You need [Git](https://git-scm.com/downloads) and a [JDK 25](https://adoptium.net/temurin/releases/?version=25). The Java
+that comes with a Minecraft launcher can't build it.
 
-```sh
-./gradlew build
-```
+1. Get the code and build it. The first build downloads Minecraft and the assets.
+
+   On Windows:
+
+   ```bat
+   git clone https://github.com/ellipog/gearwright.git
+   cd gearwright
+   .\gradlew.bat build
+   ```
+
+   On Linux and macOS:
+
+   ```sh
+   git clone https://github.com/ellipog/gearwright.git
+   cd gearwright
+   ./gradlew build
+   ```
+
+2. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft 26.4.1.
+3. Copy `build/libs/gearwright-26.4.1-6.0.9-3.jar` into the `mods` folder. Take out Create or Create Fly if one of them is
+   there.
+
+On a server, `gearwright-26.4.1-6.0.9-3-server.jar` from the same folder is enough. It has no assets.
+
+Don't share the first jar: it has Create's assets in it.
+
+To update, run `git pull`, build again and replace the jar.
+
+## Worlds and schematics
+
+Don't open worlds made with Create for NeoForge. Block entities are saved in another form here, so their contents can get
+lost. Schematics made with it are converted when they're used.
+
+The mod ID is `gearwright`. Blocks, items and everything else in a registry keep the namespace `create`.
+
+## Missing
+
+- Train maps in FTB Chunks, JourneyMap and Xaero's maps.
+- ComputerCraft peripherals: the code is there, but CC: Tweaked has no 26.4 version to test it with.
+- Compatibility with Dynamic Trees, Framed Blocks, Farmer's Delight and other mods that Create for NeoForge has.
+- With the recipe viewer RRV, looking up an item under the cursor in the stock keeper's screen.
 
 ## Test
 
@@ -40,21 +78,9 @@ tiling compositor.
 The structures of the game tests are converted from Create's with
 `./gradlew convertStructures -Pfrom=<Create>/src/main/resources/data/create/structure/gametest`.
 
-## Names
-
-The mod ID is `gearwright`. Blocks, items and everything else in a registry keep the namespace `create`.
-
-Don't open worlds made with Create for NeoForge. Block entities are saved in another form here, so their contents can get
-lost. Schematics made with it are converted when they're used.
-
-## Missing
-
-- Train maps in FTB Chunks, JourneyMap and Xaero's maps.
-- ComputerCraft peripherals: the code is there, but CC: Tweaked has no 26.4 version to test it with.
-- Compatibility with Dynamic Trees, Framed Blocks, Farmer's Delight and other mods that Create for NeoForge has.
-- With the recipe viewer RRV, looking up an item under the cursor in the stock keeper's screen.
-
 ## Licenses
 
-The code is under the licenses in `licenses/`: Create, Flywheel (with Vanillin), Ponder, and small parts of Fabric API
-and NeoForge.
+The code is under Create's license, MIT, in `LICENSE`. What Create Fly changed is CC0. Flywheel (with Vanillin) and Ponder
+are MIT, and small parts come from Fabric API (Apache 2.0) and NeoForge (LGPL 2.1). Their licenses are in `licenses/`.
+
+Create's assets, which the build puts into `create-assets/`, aren't covered by any of these.
