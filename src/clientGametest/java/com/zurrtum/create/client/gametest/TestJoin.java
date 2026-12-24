@@ -53,14 +53,14 @@ import java.util.List;
 public class TestJoin implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		String address = System.getProperty("gearwright.joinServer");
+		String address = System.getProperty("create-onward.joinServer");
 		if (address == null) {
 			return;
 		}
 		System.out.println("TEST TestJoin " + address);
 		connect(context, address);
 		try {
-			for (String line : Files.readAllLines(Path.of(System.getProperty("gearwright.joinScript")))) {
+			for (String line : Files.readAllLines(Path.of(System.getProperty("create-onward.joinScript")))) {
 				if (line.isBlank() || line.startsWith("#")) {
 					continue;
 				}

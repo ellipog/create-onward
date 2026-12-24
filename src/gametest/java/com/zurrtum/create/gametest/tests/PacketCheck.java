@@ -38,7 +38,7 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
- * With {@code -Dgearwright.packets=<folder>}, reads the packets another server sent, as the client would, from each {@code .bin} in it
+ * With {@code -Dcreate-onward.packets=<folder>}, reads the packets another server sent, as the client would, from each {@code .bin} in it
  * and writes what doesn't read to {@code report.txt} beside them. Each packet is its length as a little-endian int, that of its name as a
  * byte, its name and what's in it.
  */
@@ -49,7 +49,7 @@ public class PacketCheck extends CreateGameTests {
 
 	@GameTest(maxTicks = 20000)
 	public void packetCheck(CreateGameTestHelper helper) throws IOException, ReflectiveOperationException {
-		String folder = System.getProperty("gearwright.packets");
+		String folder = System.getProperty("create-onward.packets");
 		if (folder == null) {
 			helper.succeed();
 			return;

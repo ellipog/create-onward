@@ -13,14 +13,14 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * With {@code -Dgearwright.auditMixins}, applies every mixin of this side, lists the ones that no longer fit and exits before the game starts.
+ * With {@code -Dcreate-onward.auditMixins}, applies every mixin of this side, lists the ones that no longer fit and exits before the game starts.
  */
 public class MixinAudit implements PreLaunchEntrypoint, IMixinErrorHandler {
 	private static final Set<String> FAILURES = new TreeSet<>();
 
 	@Override
 	public void onPreLaunch() {
-		if (System.getProperty("gearwright.auditMixins") == null) {
+		if (System.getProperty("create-onward.auditMixins") == null) {
 			return;
 		}
 		Mixins.registerErrorHandlerClass(MixinAudit.class.getName());

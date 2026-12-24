@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "gearwright-client-gametest",
+  "id": "create-onward-client-gametest",
   "version": "1",
-  "name": "Gearwright client game tests",
+  "name": "Create Onward client game tests",
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
@@ -20,8 +20,8 @@
     ]
   },
   "depends": {
-    "gearwright": "*",
-    "gearwright-gametest": "*",
+    "create-onward": "*",
+    "create-onward-gametest": "*",
     "fabric-client-gametest-api-v1": "*"
   }
 }

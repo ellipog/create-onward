@@ -67,7 +67,7 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 /**
- * With {@code -Dgearwright.dumpRegistries=<file>}, writes what vanilla and the mod register to a JSON file. Without it, passes and does nothing.
+ * With {@code -Dcreate-onward.dumpRegistries=<file>}, writes what vanilla and the mod register to a JSON file. Without it, passes and does nothing.
  */
 public class RegistryDump extends CreateGameTests {
 	private static final EmptyBlockGetter EMPTY = EmptyBlockGetter.INSTANCE;
@@ -78,7 +78,7 @@ public class RegistryDump extends CreateGameTests {
 
 	@GameTest
 	public void registryDump(CreateGameTestHelper helper) throws IOException, ReflectiveOperationException {
-		String target = System.getProperty("gearwright.dumpRegistries");
+		String target = System.getProperty("create-onward.dumpRegistries");
 		if (target == null) {
 			helper.succeed();
 			return;

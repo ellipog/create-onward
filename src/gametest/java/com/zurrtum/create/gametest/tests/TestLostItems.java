@@ -875,7 +875,7 @@ public class TestLostItems extends CreateGameTests {
 
 	// trains
 
-	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = THIRTY_SECONDS, skyAccess = true)
+	@GameTest(structure = "create-onward-gametest:train_line", maxTicks = THIRTY_SECONDS, skyAccess = true)
 	public static void trainTakesMailOnce(CreateGameTestHelper helper) {
 		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
 		BlockPos box = new BlockPos(6, 1, 5);
@@ -926,7 +926,7 @@ public class TestLostItems extends CreateGameTests {
 			.thenSucceed();
 	}
 
-	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
+	@GameTest(structure = "create-onward-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
 	public static void stationKnowsWhatPostboxesHold(CreateGameTestHelper helper) {
 		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
 		BlockPos box = new BlockPos(6, 1, 5);
@@ -952,7 +952,7 @@ public class TestLostItems extends CreateGameTests {
 			.thenSucceed();
 	}
 
-	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
+	@GameTest(structure = "create-onward-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
 	public static void postboxTakesItsMailAlong(CreateGameTestHelper helper) {
 		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
 		BlockPos bearing = new BlockPos(8, 1, 5);
@@ -968,7 +968,7 @@ public class TestLostItems extends CreateGameTests {
 			.thenSucceed();
 	}
 
-	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
+	@GameTest(structure = "create-onward-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
 	public static void postboxHasItsMailOnceItLoads(CreateGameTestHelper helper) {
 		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
 		BlockPos box = new BlockPos(6, 2, 5);
@@ -1000,7 +1000,7 @@ public class TestLostItems extends CreateGameTests {
 			.thenSucceed();
 	}
 
-	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
+	@GameTest(structure = "create-onward-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
 	public static void postboxDropsItsMailOnceItLoads(CreateGameTestHelper helper) {
 		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
 		BlockPos box = new BlockPos(6, 1, 5);
@@ -1020,7 +1020,7 @@ public class TestLostItems extends CreateGameTests {
 			.thenSucceed();
 	}
 
-	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
+	@GameTest(structure = "create-onward-gametest:train_line", maxTicks = TEN_SECONDS, skyAccess = true)
 	public static void postboxWithoutItsStationStaysOpen(CreateGameTestHelper helper) {
 		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
 		BlockPos box = new BlockPos(6, 1, 5);
@@ -1041,7 +1041,7 @@ public class TestLostItems extends CreateGameTests {
 			.thenSucceed();
 	}
 
-	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = THIRTY_SECONDS, skyAccess = true)
+	@GameTest(structure = "create-onward-gametest:train_line", maxTicks = THIRTY_SECONDS, skyAccess = true)
 	public static void ridersOfRidersComeBackWithTheTrain(CreateGameTestHelper helper) {
 		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
 		BlockPos seat = new BlockPos(2, 2, 3);

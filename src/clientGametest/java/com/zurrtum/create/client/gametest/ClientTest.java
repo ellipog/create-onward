@@ -25,7 +25,7 @@ public abstract class ClientTest implements FabricClientGameTest {
 
 	@Override
 	public final void runTest(ClientGameTestContext context) {
-		String only = System.getProperty("gearwright.clientTests");
+		String only = System.getProperty("create-onward.clientTests");
 		if (only != null && !List.of(only.split(",")).contains(getClass().getSimpleName())) {
 			return;
 		}

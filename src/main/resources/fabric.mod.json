@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "gearwright",
+  "id": "create-onward",
   "version": "${version}",
-  "name": "Gearwright",
-  "description": "Unofficial Fabric port of Create for local testing. Not made or supported by the Create team.",
+  "name": "Create Onward",
+  "description": "Unofficial Fabric port of Create. Not made or supported by the Create team.",
   "authors": [
     "Elliot"
   ],

@@ -12,7 +12,7 @@ import net.minecraft.core.BlockPos;
  * Create has no working train test, so these are written for this port.
  */
 public class TestTrains extends CreateGameTests {
-	@GameTest(structure = "gearwright-gametest:train_line", maxTicks = CreateGameTestHelper.THIRTY_SECONDS, skyAccess = true)
+	@GameTest(structure = "create-onward-gametest:train_line", maxTicks = CreateGameTestHelper.THIRTY_SECONDS, skyAccess = true)
 	public void trainFollowsSchedule(CreateGameTestHelper helper) {
 		TrainLine line = new TrainLine(helper.getLevel(), helper.absolutePos(BlockPos.ZERO));
 		Train[] train = new Train[1];

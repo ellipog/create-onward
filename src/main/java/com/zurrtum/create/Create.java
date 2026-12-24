@@ -41,8 +41,8 @@ import org.slf4j.Logger;
 
 public class Create implements ModInitializer {
     public static final String MOD_ID = "create";
-    public static final String CONTAINER_ID = "gearwright";
-    public static final String NAME = "Gearwright";
+    public static final String CONTAINER_ID = "create-onward";
+    public static final String NAME = "Create Onward";
     public static final Logger LOGGER = LogUtils.getLogger();
     public static final String VERSION = FabricLoader.getInstance().getModContainer(CONTAINER_ID).orElseThrow().getMetadata()
         .getVersion().getFriendlyString().split("\\+")[0];

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "gearwright-gametest",
+  "id": "create-onward-gametest",
   "version": "1",
-  "name": "Gearwright game tests",
+  "name": "Create Onward game tests",
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
@@ -28,10 +28,10 @@
     ]
   },
   "mixins": [
-    "gearwright-gametest.mixins.json"
+    "create-onward-gametest.mixins.json"
   ],
   "depends": {
-    "gearwright": "*",
+    "create-onward": "*",
     "fabric-gametest-api-v1": "*"
   }
 }

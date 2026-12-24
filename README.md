@@ -1,8 +1,8 @@
-# Unofficial port of Create
+# Create Onward
 
-[Create](https://github.com/Creators-of-Create/Create) 6.0.9 on Fabric for Minecraft 26.4.1, with the fixes made in Create
-up to the commit in `create_commit` in `gradle.properties`. The Create team doesn't make or support it, so don't report
-problems with it to them.
+An unofficial port of [Create](https://github.com/Creators-of-Create/Create) 6.0.9 to Fabric for Minecraft 26.4.1, with
+the fixes made in Create up to the commit in `create_commit` in `gradle.properties`. The Create team doesn't make or
+support it, so don't report problems with it to them.
 
 It starts from [Create Fly](https://github.com/ZurrTum/Create-Fly) 26.3. Flywheel, Vanillin and Ponder are included.
 Fabric API isn't needed.
@@ -20,24 +20,24 @@ that comes with a Minecraft launcher can't build it.
    On Windows:
 
    ```bat
-   git clone https://github.com/ellipog/gearwright.git
-   cd gearwright
+   git clone https://github.com/ellipog/create-onward.git
+   cd create-onward
    .\gradlew.bat build
    ```
 
    On Linux and macOS:
 
    ```sh
-   git clone https://github.com/ellipog/gearwright.git
-   cd gearwright
+   git clone https://github.com/ellipog/create-onward.git
+   cd create-onward
    ./gradlew build
    ```
 
 2. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft 26.4.1.
-3. Copy `build/libs/gearwright-26.4.1-6.0.9-3.jar` into the `mods` folder. Take out Create or Create Fly if one of them is
-   there.
+3. Copy `build/libs/create-onward-26.4.1-6.0.9-3.jar` into the `mods` folder. Take out Create or Create Fly if one of
+   them is there.
 
-On a server, `gearwright-26.4.1-6.0.9-3-server.jar` from the same folder is enough. It has no assets.
+On a server, `create-onward-26.4.1-6.0.9-3-server.jar` from the same folder is enough. It has no assets.
 
 Don't share the first jar: it has Create's assets in it.
 
@@ -48,7 +48,7 @@ To update, run `git pull`, build again and replace the jar.
 Don't open worlds made with Create for NeoForge. Block entities are saved in another form here, so their contents can get
 lost. Schematics made with it are converted when they're used.
 
-The mod ID is `gearwright`. Blocks, items and everything else in a registry keep the namespace `create`.
+The mod ID is `create-onward`. Blocks, items and everything else in a registry keep the namespace `create`.
 
 ## Missing
 
@@ -63,7 +63,7 @@ The mod ID is `gearwright`. Blocks, items and everything else in a registry keep
 # Create's game tests
 ./gradlew runGametest
 # only some of them
-./gradlew runGametest -Ptests="gearwright-gametest:test_items_*"
+./gradlew runGametest -Ptests="create-onward-gametest:test_items_*"
 # client tests: models, screens, entities, ponder scenes and more, with screenshots
 ./gradlew runClientGametest -PgraphicsBackend=opengl
 # only some of them, by class name

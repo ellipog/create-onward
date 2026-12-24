@@ -73,7 +73,7 @@ loom {
             runDir = "build/gametest"
             vmArgs "-Xmx3G", "-XX:-OmitStackTraceInFastThrow", "-Dfabric-api.gametest", "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("gametest-report.xml").get().asFile}"
             if (project.hasProperty("dumpFailures")) {
-                vmArg "-Dgearwright.dumpFailures=true"
+                vmArg "-Dcreate-onward.dumpFailures=true"
             }
             if (project.hasProperty("tests")) {
                 vmArg "-Dfabric-api.gametest.filter=$tests"
@@ -87,11 +87,11 @@ loom {
             vmArgs "-Xmx4G", "-XX:-OmitStackTraceInFastThrow", "-Dfabric.client.gametest"
             programArgs "--width", "1280", "--height", "720"
             if (project.hasProperty("clientTests")) {
-                vmArg "-Dgearwright.clientTests=$clientTests"
+                vmArg "-Dcreate-onward.clientTests=$clientTests"
             }
             if (project.hasProperty("joinServer")) {
                 // The clock is the server's, not the test's
-                vmArgs "-Dgearwright.joinServer=$joinServer", "-Dgearwright.joinScript=$joinScript", "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
+                vmArgs "-Dcreate-onward.joinServer=$joinServer", "-Dcreate-onward.joinScript=$joinScript", "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
             }
             if (project.hasProperty("graphicsBackend")) {
                 programArgs "--graphicsBackend", graphicsBackend
@@ -105,31 +105,31 @@ loom {
             server()
             source = sourceSets.gametest
             runDir = "build/gametest"
-            vmArgs "-Xmx3G", "-Dfabric-api.gametest", "-Dfabric-api.gametest.filter=gearwright-gametest:registry_dump*"
-            vmArg "-Dgearwright.dumpRegistries=${layout.buildDirectory.file("registries.json").get().asFile}"
+            vmArgs "-Xmx3G", "-Dfabric-api.gametest", "-Dfabric-api.gametest.filter=create-onward-gametest:registry_dump*"
+            vmArg "-Dcreate-onward.dumpRegistries=${layout.buildDirectory.file("registries.json").get().asFile}"
         }
         // Reads what another server sent, which its test host wrote down, as the client would: gradle runCheckPackets -Ppackets=<folder>
         checkPackets {
             server()
             source = sourceSets.gametest
             runDir = "build/gametest"
-            vmArgs "-Xmx3G", "-Dfabric-api.gametest", "-Dfabric-api.gametest.filter=gearwright-gametest:packet_check*"
+            vmArgs "-Xmx3G", "-Dfabric-api.gametest", "-Dfabric-api.gametest.filter=create-onward-gametest:packet_check*"
             def packets = project.findProperty("packets")
             if (packets != null) {
-                vmArg "-Dgearwright.packets=$packets"
+                vmArg "-Dcreate-onward.packets=$packets"
             }
         }
         auditServerMixins {
             server()
             source = sourceSets.gametest
             runDir = "build/gametest"
-            vmArg "-Dgearwright.auditMixins"
+            vmArg "-Dcreate-onward.auditMixins"
         }
         auditClientMixins {
             client()
             source = sourceSets.clientGametest
             runDir = "build/gametest"
-            vmArg "-Dgearwright.auditMixins"
+            vmArg "-Dcreate-onward.auditMixins"
         }
     }
 }

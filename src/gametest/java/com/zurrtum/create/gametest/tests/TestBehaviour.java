@@ -611,7 +611,7 @@ public class TestBehaviour extends CreateGameTests {
 
 	static ServerPlayer joinInSurvival(CreateGameTestHelper helper) {
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(
-			new GameProfile(UUID.randomUUID(), "gearwright-test"),
+			new GameProfile(UUID.randomUUID(), "onward-test"),
 			false
 		);
 		ServerPlayer player = new ServerPlayer(

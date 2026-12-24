@@ -21,7 +21,7 @@ import java.nio.file.Path;
  * Writes the blocks and entities of a failed test to {@code dumps/}, with positions counted the way the tests count them.
  */
 public class FailureDump implements GameTestListener {
-	public static final boolean ENABLED = Boolean.getBoolean("gearwright.dumpFailures");
+	public static final boolean ENABLED = Boolean.getBoolean("create-onward.dumpFailures");
 
 	@Override
 	public void testStructureLoaded(GameTestInfo test) {
