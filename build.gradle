@@ -108,7 +108,8 @@ loom {
             vmArgs "-Xmx3G", "-Dfabric-api.gametest", "-Dfabric-api.gametest.filter=create-onward-gametest:registry_dump*"
             vmArg "-Dcreate-onward.dumpRegistries=${layout.buildDirectory.file("registries.json").get().asFile}"
         }
-        // Reads what another server sent, which its test host wrote down, as the client would: gradle runCheckPackets -Ppackets=<folder>
+        // Reads what another server sent, which its test host wrote down, as the client would, and what its test scripts send, as the
+        // server would: gradle runCheckPackets -Ppackets=<folder>
         checkPackets {
             server()
             source = sourceSets.gametest

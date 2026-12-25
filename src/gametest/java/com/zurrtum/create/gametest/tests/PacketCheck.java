@@ -1,8 +1,10 @@
 package com.zurrtum.create.gametest.tests;
 
+import com.zurrtum.create.AllPackets;
 import com.zurrtum.create.gametest.CreateGameTestHelper;
 import com.zurrtum.create.gametest.CreateGameTests;
 import io.netty.buffer.ByteBuf;
+import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,6 +17,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.GameProtocols;
+import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
@@ -32,8 +35,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -41,8 +46,12 @@ import java.util.stream.Stream;
  * With {@code -Dcreate-onward.packets=<folder>}, reads the packets another server sent, as the client would, from each {@code .bin} in it
  * and writes what doesn't read to {@code report.txt} beside them. Each packet is its length as a little-endian int, that of its name as a
  * byte, its name and what's in it.
+ * <p>
+ * It reads the {@code payload CHANNEL HEX} lines of each {@code .txt} in there too, a server's test scripts, as the server would. A line has
+ * to be just what a client writes for what it says. {@code sent.txt} says what that is.
  */
 public class PacketCheck extends CreateGameTests {
+	private static final Set<String> OWN = Set.of("report.txt", "sent.txt");
 	private final Map<EntityType<?>, SynchedEntityData.DataItem<?>[]> slots = new HashMap<>();
 	private final Map<String, Integer> read = new TreeMap<>();
 	private final Map<String, Integer> wrong = new TreeMap<>();
@@ -64,6 +73,17 @@ public class PacketCheck extends CreateGameTests {
 		}
 		for (Path file : files) {
 			check(helper, protocol, ids, file);
+		}
+		List<Path> scripts;
+		try (Stream<Path> all = Files.list(Path.of(folder))) {
+			scripts = all.filter(path -> path.toString().endsWith(".txt") && !OWN.contains(path.getFileName().toString())).sorted().toList();
+		}
+		List<String> sent = new ArrayList<>();
+		for (Path script : scripts) {
+			checkSent(helper, script, sent);
+		}
+		if (!scripts.isEmpty()) {
+			Files.write(Path.of(folder, "sent.txt"), sent);
 		}
 		List<String> lines = new ArrayList<>();
 		wrong.forEach((what, count) -> lines.add("WRONG " + count + " " + what));
@@ -131,6 +151,52 @@ public class PacketCheck extends CreateGameTests {
 		}
 		for (List<SynchedEntityData.DataValue<?>> values : early.values()) {
 			checkData(helper, script, EntityTypes.PLAYER, values);
+		}
+	}
+
+	private void checkSent(CreateGameTestHelper helper, Path file, List<String> sent) throws IOException {
+		String script = file.getFileName().toString();
+		int number = 0;
+		for (String line : Files.readAllLines(file)) {
+			number++;
+			String[] words = line.trim().split(" ");
+			if (!words[0].equals("payload") || !words[1].startsWith("create:")) {
+				continue;
+			}
+			String where = script + ":" + number;
+			String name = words[1];
+			String hex = words.length > 2 ? words[2] : "";
+			var codec = AllPackets.C2S.entrySet().stream().filter(entry -> entry.getKey().id().toString().equals(name)).map(Map.Entry::getValue)
+				.findFirst().orElse(null);
+			if (codec == null) {
+				wrong(where, name, "no client sends this");
+				continue;
+			}
+			if (hex.length() % 2 != 0) {
+				wrong(where, name, "half a byte");
+				continue;
+			}
+			RegistryFriendlyByteBuf body = new RegistryFriendlyByteBuf(
+				Unpooled.wrappedBuffer(HexFormat.of().parseHex(hex)),
+				helper.getLevel().registryAccess()
+			);
+			RegistryFriendlyByteBuf again = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+			Packet<ServerGamePacketListener> packet;
+			try {
+				packet = codec.decode(body);
+				codec.encode(again, packet);
+			} catch (Exception | OutOfMemoryError e) {
+				wrong(where, name, e.toString());
+				continue;
+			}
+			if (body.isReadable()) {
+				wrong(where, name, body.readableBytes() + " bytes left over");
+			} else if (!ByteBufUtil.hexDump(again).equals(hex)) {
+				wrong(where, name, "a client writes " + ByteBufUtil.hexDump(again));
+			} else {
+				read.merge(name, 1, Integer::sum);
+			}
+			sent.add(where + " " + packet);
 		}
 	}
 
