@@ -1,5 +1,7 @@
 # Create Onward
 
+![A windmill drives a workshop of Create's machines beside a wheat field](https://calcite-media.aaen.studio/media/70dfa80a87df44a3e9833bcb54f2bf1f4d279e80ec9aa2c530a25479be7f9feb.png)
+
 An unofficial port of [Create](https://github.com/Creators-of-Create/Create) 6.0.9 to Fabric for Minecraft 26.4.1, with
 the fixes made in Create up to the commit in `create_commit` in `gradle.properties`. The Create team doesn't make or
 support it, so don't report problems with it to them.
@@ -37,7 +39,10 @@ that comes with a Minecraft launcher can't build it.
 3. Copy `build/libs/create-onward-26.4.1-6.0.9-3.jar` into the `mods` folder. Take out Create or Create Fly if one of
    them is there.
 
-On a server, `create-onward-26.4.1-6.0.9-3-server.jar` from the same folder is enough. It has no assets.
+On a Fabric server, `create-onward-26.4.1-6.0.9-3-server.jar` from the same folder is enough. It has no assets.
+
+A [Calcite](https://calcitemc.com) server doesn't take the jar. Install the plugin
+[Create Onward](https://calcitemc.com/plugins/create) there with `/plugin install create`.
 
 Don't share the first jar: it has Create's assets in it.
 
