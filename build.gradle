@@ -167,7 +167,9 @@ sourceSets {
     }
 }
 
-// Create's assets are All Rights Reserved. They are fetched for local builds and never committed.
+// Create's assets are All Rights Reserved. They are fetched for the build and never committed, and none of the jars has them.
+def createAssets = ["assets/create/**", "assets/minecraft/**", "assets/pack.png", "holdmyitems/**", "legacy_copper/**"]
+
 abstract class FetchCreateAssets extends DefaultTask {
     @Input
     abstract Property<String> getCommit()
@@ -241,6 +243,70 @@ def fetchCreateAssets = tasks.register("fetchCreateAssets", FetchCreateAssets) {
 
 sourceSets.client.resources.srcDir(fetchCreateAssets)
 
+// The jar says where the client gets the assets from, and has their hash. CreateAssets reads it.
+abstract class WriteAssetsSource extends DefaultTask {
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getAssets()
+
+    @Input
+    abstract Property<String> getCreateFlyCommit()
+
+    @Input
+    abstract Property<String> getCreateCommit()
+
+    @Input
+    abstract MapProperty<String, String> getFromCreate()
+
+    @OutputFile
+    abstract RegularFileProperty getOutput()
+
+    @TaskAction
+    void write() {
+        def root = assets.get().asFile.toPath()
+        def hashes = new TreeMap<String, String>()
+        assets.get().asFileTree.each {
+            def name = root.relativize(it.toPath()).toString().replace('\\', '/')
+            hashes[name] = sha256(it.bytes)
+        }
+        def all = hashes.collect { name, hash -> "$hash $name\n" }.join("")
+        def lines = [
+            "createFlyCommit=${createFlyCommit.get()}",
+            "createCommit=${createCommit.get()}",
+            "sha256=${sha256(all.getBytes("UTF-8"))}"
+        ]
+        fromCreate.get().each { from, to -> lines << "create\\:$from=$to" }
+        output.get().asFile.setText(lines.join("\n") + "\n", "UTF-8")
+    }
+
+    static String sha256(byte[] bytes) {
+        return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes))
+    }
+}
+
+def writeAssetsSource = tasks.register("writeAssetsSource", WriteAssetsSource) {
+    assets = fetchCreateAssets.flatMap { it.output }
+    createFlyCommit = fetchCreateAssets.flatMap { it.commit }
+    createCommit = fetchCreateAssets.flatMap { it.createCommit }
+    fromCreate = fetchCreateAssets.flatMap { it.fromCreate }
+    output = layout.buildDirectory.file("create-assets.properties")
+}
+
+// Start the client with the built jar, as a player would: gradle runJar -PrunArgs="--quickPlayMultiplayer localhost"
+tasks.register("runJar", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(tasks.jar)
+    runDir = layout.buildDirectory.dir("run-jar")
+    programArgs.addAll((project.findProperty("runArgs") ?: "").tokenize())
+}
+
+tasks.register("runJarWithFabricApi", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    def fabricApiJar = configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"))
+    fabricApiJar.transitive = false
+    mods.from(tasks.jar, fabricApiJar)
+    runDir = layout.buildDirectory.dir("run-jar-fabric-api")
+    programArgs.addAll((project.findProperty("runArgs") ?: "").tokenize())
+}
+
 tasks.register("serverJar", Jar) {
     archiveClassifier = "server"
     from sourceSets.main.output
@@ -250,8 +316,35 @@ tasks.register("serverJar", Jar) {
     }
 }
 
+// Fails if one of the jars has Create's assets
+abstract class CheckJars extends DefaultTask {
+    @InputFiles
+    abstract ConfigurableFileCollection getJars()
+
+    @Input
+    abstract ListProperty<String> getForbidden()
+
+    @Inject
+    abstract ArchiveOperations getArchives()
+
+    @TaskAction
+    void check() {
+        jars.each { jar ->
+            def found = archives.zipTree(jar).matching { include forbidden.get() }.files
+            if (!found.empty) {
+                throw new GradleException("${jar.name} has ${found.size()} of Create's assets, such as ${found.first()}")
+            }
+        }
+    }
+}
+
+def checkJars = tasks.register("checkJars", CheckJars) {
+    jars.from(tasks.named("jar"), tasks.named("serverJar"), tasks.named("sourcesJar"))
+    forbidden = createAssets
+}
+
 tasks.build {
-    dependsOn tasks.serverJar
+    dependsOn tasks.serverJar, checkJars
 }
 
 dependencies {
@@ -327,12 +420,16 @@ java {
         exclude '_data'
         exclude 'assets'
         exclude 'data'
+        exclude createAssets
     }
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {
+    exclude createAssets
+    from(writeAssetsSource)
+
     inputs.property "archivesName", project.base.archivesName
 
     from("LICENSE")

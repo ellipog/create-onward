@@ -1,5 +1,6 @@
 package com.zurrtum.create.client.mixin;
 
+import com.zurrtum.create.foundation.pack.CreateAssets;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.ModMetadata;
@@ -23,6 +24,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -37,7 +39,11 @@ public abstract class ClientPackSourceMixin {
     private void loadResourcePack(BiConsumer<String, Function<String, Pack>> discoveredPacks, CallbackInfo ci) {
         FabricLoader loader = FabricLoader.getInstance();
         ModContainer mod = loader.getModContainer(CONTAINER_ID).orElseThrow();
-        List<Path> rootPaths = mod.getRootPaths();
+        List<Path> rootPaths = new ArrayList<>(mod.getRootPaths());
+        Path assets = CreateAssets.root();
+        if (assets != null) {
+            rootPaths.add(assets);
+        }
         ModMetadata metadata = mod.getMetadata();
         String version = metadata.getVersion().getFriendlyString();
         if (!loader.isModLoaded("fabric-resource-loader-v1")) {
@@ -60,6 +66,17 @@ public abstract class ClientPackSourceMixin {
                         "ponder",
                         "fabric"
                     );
+                }
+            );
+        } else if (assets != null) {
+            // Fabric API loads what's in the jar
+            discoveredPacks.accept(
+                MOD_ID, id -> {
+                    String directory = PackType.CLIENT_RESOURCES.getDirectory();
+                    PackLocationInfo info = createInfo(id, "Create's assets", id, directory, version);
+                    ResourceMetadata meta = createMeta(Component.translatable("advancement.create.root"));
+                    PackSelectionConfig position = new PackSelectionConfig(true, Pack.Position.BOTTOM, false);
+                    return createPacket(List.of(assets), directory, info, meta, position, id, "minecraft");
                 }
             );
         }

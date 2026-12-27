@@ -1,0 +1,59 @@
+name: Build
+
+# Builds the jars on every push. A tag such as v26.4.1-6.0.9-3 also puts them in a release.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: jars
+          path: jars
+      - name: Check that the tag is the jar's version
+        run: test -f "jars/create-onward-${GITHUB_REF_NAME#v}.jar"
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<NOTES
+          Needs Minecraft 26.4.1 and [Fabric Loader](https://fabricmc.net/use/). Fabric API isn't needed.
+
+          - \`create-onward-${GITHUB_REF_NAME#v}.jar\` goes into the \`mods\` folder of a client.
+          - \`create-onward-${GITHUB_REF_NAME#v}-server.jar\` is enough on a Fabric server.
+
+          The first start of a client downloads Create's textures, models, sounds and translations from GitHub, about 35 MB.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" jars/*.jar --repo "$GITHUB_REPOSITORY" --title "Create Onward ${GITHUB_REF_NAME#v}" --notes-file notes.md

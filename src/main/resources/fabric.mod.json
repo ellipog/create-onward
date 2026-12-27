@@ -20,6 +20,9 @@
   ],
   "environment": "*",
   "entrypoints": {
+    "preLaunch": [
+      "com.zurrtum.create.foundation.pack.CreateAssets"
+    ],
     "main": [
       "com.zurrtum.create.Create"
     ],

@@ -11,42 +11,32 @@ Fabric API isn't needed.
 
 ## Install
 
-There's no jar to download. Create's textures, models, sounds and translations are All Rights Reserved, so they aren't in
-this repository. You build the mod yourself, and the build downloads them from the Create Fly and Create repositories.
+1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft 26.4.1.
+2. Download `create-onward-26.4.1-6.0.9-3.jar` from the [latest release](https://github.com/ellipog/create-onward/releases/latest)
+   and put it into the `mods` folder. Take out Create or Create Fly if one of them is there.
+3. Start the game. The first start needs the internet and takes a little longer.
 
-You need [Git](https://git-scm.com/downloads) and a [JDK 25](https://adoptium.net/temurin/releases/?version=25). The Java
-that comes with a Minecraft launcher can't build it.
+Create's textures, models, sounds and translations are All Rights Reserved, so they aren't in this repository or in the
+jar. The first start downloads them from the Create Fly and Create repositories on GitHub, about 35 MB, and keeps them in
+`create-onward/assets.zip` in the game folder. Don't share that file.
 
-1. Get the code and build it. The first build downloads Minecraft and the assets.
-
-   On Windows:
-
-   ```bat
-   git clone https://github.com/ellipog/create-onward.git
-   cd create-onward
-   .\gradlew.bat build
-   ```
-
-   On Linux and macOS:
-
-   ```sh
-   git clone https://github.com/ellipog/create-onward.git
-   cd create-onward
-   ./gradlew build
-   ```
-
-2. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft 26.4.1.
-3. Copy `build/libs/create-onward-26.4.1-6.0.9-3.jar` into the `mods` folder. Take out Create or Create Fly if one of
-   them is there.
-
-On a Fabric server, `create-onward-26.4.1-6.0.9-3-server.jar` from the same folder is enough. It has no assets.
+On a Fabric server, `create-onward-26.4.1-6.0.9-3-server.jar` from the same release is enough. It downloads nothing.
 
 A [Calcite](https://calcitemc.com) server doesn't take the jar. Install the plugin
 [Create Onward](https://calcitemc.com/plugins/create) there with `/plugin install create`.
 
-Don't share the first jar: it has Create's assets in it.
+## Build
 
-To update, run `git pull`, build again and replace the jar.
+You need [Git](https://git-scm.com/downloads) and a [JDK 25](https://adoptium.net/temurin/releases/?version=25).
+
+```sh
+git clone https://github.com/ellipog/create-onward.git
+cd create-onward
+./gradlew build
+```
+
+On Windows the last line is `.\gradlew.bat build`. The jars are in `build/libs`. `./gradlew runJar` starts the game with
+the built jar.
 
 ## Worlds and schematics
 
@@ -88,4 +78,5 @@ The structures of the game tests are converted from Create's with
 The code is under Create's license, MIT, in `LICENSE`. What Create Fly changed is CC0. Flywheel (with Vanillin) and Ponder
 are MIT, and small parts come from Fabric API (Apache 2.0) and NeoForge (LGPL 2.1). Their licenses are in `licenses/`.
 
-Create's assets, which the build puts into `create-assets/`, aren't covered by any of these.
+Create's assets, which the build puts into `create-assets/` and the game into `create-onward/assets.zip`, aren't covered by
+any of these.
